@@ -34,6 +34,8 @@ Here is an example testng.xml file:
 
 ==== Declaring the XSD instead of a DTD
 
+NOTE: Declaring the XSD is available starting with TestNG 7.13.0. Earlier versions only support the DTD.
+
 A suite file can declare the XML Schema https://testng.org/testng-1.1.xsd[testng-1.1.xsd] instead of a doctype.
 The schema mirrors `testng-1.1.dtd`: it changes what a suite file may _declare_, not what it may contain.
 The recommended prologue is:
@@ -54,6 +56,7 @@ The recommended prologue is:
 
 To move an existing suite from the DTD to the XSD:
 
+. If the doctype declares entities (an internal DTD subset) that the suite file uses, replace each reference with its value first, because removing the doctype removes the declaration.
 . Remove the `<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">` line.
 . Add `xmlns:xsi` and `xsi:noNamespaceSchemaLocation` to the `<suite>` element, as shown above.
 
