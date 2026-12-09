@@ -64,9 +64,9 @@ A few things to know:
 
 * The schema has no target namespace, so the `<suite>` element stays un-namespaced and you use `xsi:noNamespaceSchemaLocation` (not `xsi:schemaLocation`).
 * Declare one grammar, not both. The DTD does not declare `xmlns:xsi` or `xsi:noNamespaceSchemaLocation`, so a file that carries a doctype and the schema attributes is not valid against the DTD.
-* A suite that declares a doctype is validated against the DTD, exactly as before. A suite that declares neither is validated against the schema.
-* TestNG validates against the copy of the schema bundled with it. It does not download the file the document points to, so running a suite does not depend on reaching testng.org.
-* Schema validation needs a namespace-aware parser. In a suite that declares no doctype, an undeclared XML prefix is now an error where it used to be read as part of the name. Setting the system property `testng.xml.validation` to `off` restores the previous behavior.
+* A suite that declares a doctype is validated against the DTD. The `testng.xml.validation` system property controls DTD validation: the default `warn` mode reports violations without failing the run, `strict` fails the run when validation finds violations, and `off` disables validation. A suite that declares neither is validated against the bundled schema.
+* Bundled-schema validation is available starting with TestNG 7.13.0. Earlier versions, including 7.12.0, do not apply this behavior. TestNG validates against the copy of the schema bundled with it. It does not download the file the document points to, so running a suite does not depend on reaching testng.org.
+* Schema validation needs a namespace-aware parser. In a suite that declares no doctype, an undeclared XML prefix is now an error where it used to be read as part of the name. This namespace-aware validation change applies to TestNG 7.13.0 and later.
 * IDEs and standalone XML validators read the `xsi:noNamespaceSchemaLocation` declaration, so you get completion and validation while editing the file. TestNG itself writes this declaration into the suite files it generates, such as `testng-failed.xml`.
 
 You can specify package names instead of class names:
