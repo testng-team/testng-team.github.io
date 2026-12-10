@@ -66,7 +66,11 @@
 <ul class="sectlevel2">
 <li><a href="#_introduction">3.1. Introduction</a></li>
 <li><a href="#_annotations">3.2. Annotations</a></li>
-<li><a href="#_testng_xml">3.3. <code>testng.xml</code></a></li>
+<li><a href="#_testng_xml">3.3. <code>testng.xml</code></a>
+<ul class="sectlevel3">
+<li><a href="#_declaring_the_xsd_instead_of_a_dtd">3.3.1. Declaring the XSD instead of a DTD</a></li>
+</ul>
+</li>
 <li><a href="#_running_testng">3.4. Running TestNG</a>
 <ul class="sectlevel3">
 <li><a href="#_command_line_parameters">3.4.1. Command Line Parameters</a></li>
@@ -916,6 +920,79 @@ Here is an example testng.xml file:</p>
 &lt;/suite&gt;</code></pre>
 </div>
 </div>
+<div class="sect3">
+<h4 id="_declaring_the_xsd_instead_of_a_dtd">3.3.1. Declaring the XSD instead of a DTD</h4>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+Declaring the XSD is available starting with TestNG 7.13.0. Earlier versions only support the DTD.
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p>A suite file can declare the XML Schema <a href="https://testng.org/testng-1.1.xsd">testng-1.1.xsd</a> instead of a doctype.
+The schema mirrors <code>testng-1.1.dtd</code>: it changes what a suite file may <em>declare</em>, not what it may contain.
+The recommended prologue is:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="xml">&lt;suite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:noNamespaceSchemaLocation="https://testng.org/testng-1.1.xsd"
+       name="Suite1" verbose="1"&gt;
+  &lt;test name="Nopackage"&gt;
+    &lt;classes&gt;
+      &lt;class name="NoPackageTest"/&gt;
+    &lt;/classes&gt;
+  &lt;/test&gt;
+&lt;/suite&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>To move an existing suite from the DTD to the XSD:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>If the doctype declares entities (an internal DTD subset) that the suite file uses, replace each reference with its value first, because removing the doctype removes the declaration.</p>
+</li>
+<li>
+<p>Remove the <code>&lt;!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd"&gt;</code> line.</p>
+</li>
+<li>
+<p>Add <code>xmlns:xsi</code> and <code>xsi:noNamespaceSchemaLocation</code> to the <code>&lt;suite&gt;</code> element, as shown above.</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>A few things to know:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>The schema has no target namespace, so the <code>&lt;suite&gt;</code> element stays un-namespaced and you use <code>xsi:noNamespaceSchemaLocation</code> (not <code>xsi:schemaLocation</code>).</p>
+</li>
+<li>
+<p>Declare one grammar, not both. The DTD does not declare <code>xmlns:xsi</code> or <code>xsi:noNamespaceSchemaLocation</code>, so a file that carries a doctype and the schema attributes is not valid against the DTD.</p>
+</li>
+<li>
+<p>A suite that declares a doctype is validated against the DTD. The <code>testng.xml.validation</code> system property controls DTD validation: the default <code>warn</code> mode reports violations without failing the run, <code>strict</code> fails the run when validation finds violations, and <code>off</code> disables validation. A suite that declares neither is validated against the bundled schema.</p>
+</li>
+<li>
+<p>Bundled-schema validation is available starting with TestNG 7.13.0. Earlier versions, including 7.12.0, do not apply this behavior. TestNG validates against the copy of the schema bundled with it. It does not download the file the document points to, so running a suite does not depend on reaching testng.org.</p>
+</li>
+<li>
+<p>Schema validation needs a namespace-aware parser. In a suite that declares no doctype, an undeclared XML prefix is now an error where it used to be read as part of the name. This namespace-aware validation change applies to TestNG 7.13.0 and later.</p>
+</li>
+<li>
+<p>IDEs and standalone XML validators read the <code>xsi:noNamespaceSchemaLocation</code> declaration, so you get completion and validation while editing the file. TestNG itself writes this declaration into the suite files it generates, such as <code>testng-failed.xml</code>.</p>
+</li>
+</ul>
+</div>
 <div class="paragraph">
 <p>You can specify package names instead of class names:</p>
 </div>
@@ -981,6 +1058,7 @@ Here is an example testng.xml file:</p>
 </div>
 <div class="paragraph">
 <p>Please see the DTD for a complete list of the features, or read on.</p>
+</div>
 </div>
 </div>
 <div class="sect2">
@@ -6210,7 +6288,7 @@ tng.run();</code></pre>
 <div id="footer">
 <div id="footer-text">
 7.9.0 <br>
-Last updated 2026-11-25 13:36:42 UTC
+Last updated 2026-12-10 20:26:09 UTC
 </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/run_prettify.min.js"></script>
