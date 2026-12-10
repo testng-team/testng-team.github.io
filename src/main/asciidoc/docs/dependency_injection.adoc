@@ -285,3 +285,44 @@ As you see `ParentModule` declares binding for `MyService` and `MyContext` class
 * MySession - binding taken from TestModule
 
 This configuration ensures you that all tests in this suite will be run with same session instance, the `MyContextImpl` object is only created once per suite, this give you possibility to configure common environment state for all tests in suite.
+
+===== Custom injector factory
+
+By default, TestNG creates the Guice injectors itself. To control how an injector is created, implement {javadocs-base-url}/org/testng/IInjectorFactory.html[org.testng.IInjectorFactory]. TestNG calls `getInjector()` with the parent injector (`null` when there is none), the Guice `Stage`, and the modules for the test class.
+
+The following factory does the same as the default one. Change it to build the injector the way you need:
+
+[source, java]
+----
+import com.google.inject.Guice;
+import com.google.inject.Injector;
+import com.google.inject.Module;
+import com.google.inject.Stage;
+import org.testng.IInjectorFactory;
+
+public class MyInjectorFactory implements IInjectorFactory {
+
+  @Override
+  public Injector getInjector(Injector parent, Stage stage, Module... modules) {
+    if (parent == null) {
+      return Guice.createInjector(stage, modules);
+    }
+    return parent.createChildInjector(modules);
+  }
+}
+----
+
+To use the factory, pass its class name on the command line:
+
+[source]
+----
+java org.testng.TestNG -dependencyinjectorfactory com.example.MyInjectorFactory testng.xml
+----
+
+Or set it on the `TestNG` object when you run TestNG from Java:
+
+[source, java]
+----
+TestNG testng = new TestNG();
+testng.setInjectorFactory(new MyInjectorFactory());
+----
