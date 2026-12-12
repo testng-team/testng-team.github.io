@@ -38,20 +38,17 @@ This mechanism is already in place for test methods, so TestNG users are already
 This approach addresses Eugene's remark by enabling both "class-level injection" and "test method parameter injection", but a few hours later, Eugene offered further refinement on the mailing-list:
 
 ____
---
 Better approach will be to have these "parameters" (actually dependencies) declared in the constructor. Something like:
 
-____
-@Test +
-public class Test1 \{
-____
-
-  public Test1( @Dependency( "xml-file") String xmlFile) \{ +
-    // ... +
-  } +
+[source,java]
+----
+@Test
+public class Test1 {
+  public Test1( @Dependency( "xml-file") String xmlFile) {
+    // ...
+  }
 }
-
---
+----
 ____
 
 Indeed, this is even better, but the problem here is that I want to keep supporting JDK 1.4 for a little while and QDox doesn't support parameter annotations.  But at some point in the future, this is most likely how this feature will be implemented.
