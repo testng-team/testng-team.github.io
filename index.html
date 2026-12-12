@@ -284,7 +284,7 @@
 <p>TestNG is designed to cover all categories of tests:  unit, functional, end-to-end, integration, etc&#8230;&#8203;</p>
 </div>
 <div class="paragraph">
-<p>I started TestNG out of frustration for some JUnit deficiencies which I have documented on my weblog here and here Reading these entries might give you a better idea of the goal I am trying to achieve with TestNG.  You can also check out a quick <a href="https://beust.com/posts/announcing-testng-1-0/">overview of the main features</a> and an <a href="https://beust.com/posts/using-annotation-inheritance-for-testing/">article</a> describing a very concrete example where the combined use of several TestNG&#8217;s features provides for a very intuitive and maintainable testing design.</p>
+<p>I started TestNG out of frustration for some JUnit deficiencies which I have documented on my weblog <a href="https://beust.com/posts/junit-pain/">here</a> and <a href="https://beust.com/posts/testsetup-and-evil-static-methods/">here</a>. Reading these entries might give you a better idea of the goal I am trying to achieve with TestNG.  You can also check out a quick <a href="https://beust.com/posts/announcing-testng-1-0/">overview of the main features</a> and an <a href="https://beust.com/posts/using-annotation-inheritance-for-testing/">article</a> describing a very concrete example where the combined use of several TestNG&#8217;s features provides for a very intuitive and maintainable testing design.</p>
 </div>
 <div class="paragraph">
 <p>Here is a very simple test:</p>
@@ -1174,11 +1174,6 @@ Additionally, the following command-line switches are available:</p>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Similar to the <code>-listener</code> option, except that it allows the configuration of JavaBeans-style properties on the reporter instance.
 Example: <code>-reporter com.test.MyReporter:methodFilter=<strong>insert</strong>,enableFiltering=true</code>
 You can have as many occurrences of this option, one for each reporter that needs to be added.</p></td>
-</tr>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>-sourcedir</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">A semicolon separated list of directories.</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">The directories where your javadoc annotated test sources are. This option is only necessary if you are using javadoc type annotations. (e.g. <code>src/test</code> or <code>src/test/org/testng/eclipse-plugin;src/test/org/testng/testng</code>).</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>-suitename</code></p></td>
@@ -2397,7 +2392,7 @@ as stated before, the order of invocation for methods that belong in the same gr
 <p>Both <code>dependsOnGroups</code> and <code>dependsOnMethods</code> accept regular expressions as parameters.  For <code>dependsOnMethods</code>, if you are depending on a method which happens to have several overloaded versions, all the overloaded methods will be invoked.  If you only want to invoke one of the overloaded methods, you should use <code>dependsOnGroups</code>.</p>
 </div>
 <div class="paragraph">
-<p>For a more advanced example of dependent methods, please refer to <a href="https://beust.com/weblog2/archives/000171.html">this article</a>, which uses inheritance to provide an elegant solution to the problem of multiple dependencies.</p>
+<p>For a more advanced example of dependent methods, please refer to <a href="https://beust.com/posts/dependent-test-methods/">this article</a>, which uses inheritance to provide an elegant solution to the problem of multiple dependencies.</p>
 </div>
 <div class="paragraph">
 <p>By default, dependent methods are grouped by class.</p>
@@ -2478,7 +2473,8 @@ signOut("uk")</code></pre>
 <div class="listingblock">
 <div class="content">
 <pre class="prettyprint highlight"><code data-lang="java">public class TestWebServer {
-  @Test(parameters = { "number-of-times" })
+  @Parameters("number-of-times")
+  @Test
   public void accessPage(int numberOfTimes) {
     while (numberOfTimes-- &gt; 0) {
      // access the web page
@@ -4702,7 +4698,7 @@ One example of where this is useful is if you need to your test methods with a s
 <div class="content">
 <pre class="prettyprint highlight"><code data-lang="java">public class MyHook implements IHookable {
   public void run(final IHookCallBack icb, ITestResult testResult) {
-    // Preferably initialized in a @Configuration method
+    // Preferably initialized in a @BeforeClass method
     mySubject = authenticateWithJAAs();
 
     Subject.doAs(mySubject, new PrivilegedExceptionAction() {
@@ -5345,7 +5341,7 @@ tests:
 <p>Here is TestNG&#8217;s own <a href="https://github.com/testng-team/testng/blob/master/testng-core/src/test/resources/testng.xml">suite file</a>, and its <a href="https://github.com/testng-team/testng/blob/master/testng-core/src/test/resources/testng.yaml">YAML counterpart</a>.</p>
 </div>
 <div class="paragraph">
-<p>You might find the YAML file format easier to read and to maintain. YAML files are also recognized by the TestNG Eclipse plug-in. You can find more information about YAML and TestNG in <a href="https://beust.com/weblog/2010/08/15/yaml-the-forgotten-victim-of-the-format-wars/">this blog post</a>.</p>
+<p>You might find the YAML file format easier to read and to maintain. YAML files are also recognized by the TestNG Eclipse plug-in. You can find more information about YAML and TestNG in <a href="https://beust.com/posts/yaml-the-forgotten-victim-of-the-format-wars/">this blog post</a>.</p>
 </div>
 <div class="admonitionblock warning">
 <table>
@@ -6004,13 +6000,13 @@ tng.run();</code></pre>
 <p><a href="https://www-128.ibm.com/developerworks/forums/dw_thread.jsp?forum=812&amp;thread=110765&amp;cat=10">Code coverage of TestNG tests with Cobertura (Andrew Glover, March 2006)</a></p>
 </li>
 <li>
-<p><a href="https://web.archive.org/web/20171127113655/http://beust.com/weblog2/archives/000369.html">Statistical Testing (Cédric Beust, February 2006)</a></p>
+<p><a href="https://beust.com/posts/statistical-testing/">Statistical Testing (Cédric Beust, February 2006)</a></p>
 </li>
 <li>
 <p><a href="https://bill.dudney.net/roller/page/bill?entry=testng_is_a_leap_beyond">TestNG and JUnit (Bill Dudney, February 2006)</a></p>
 </li>
 <li>
-<p><a href="https://web.archive.org/web/20170804222513/https://beust.com/weblog2/archives/000362.html">Distributed TestNG (Cédric Beust, January 2006)</a></p>
+<p><a href="https://beust.com/posts/distributed-testng/">Distributed TestNG (Cédric Beust, February 2006)</a></p>
 </li>
 <li>
 <p><a href="https://erik.thauvin.net/blog/news.jsp?date=2006-01-29#418">Testing private methods (Erik Thauvin, January 2006)</a></p>
@@ -6052,13 +6048,13 @@ tng.run();</code></pre>
 <p><a href="https://pcal.net/blog/archives/2005/03/a_great_new_ide.html">Solving the JUnit dependency problem (March 2005)</a></p>
 </li>
 <li>
-<p><a href="https://web.archive.org/web/20200121235401/http://beust.com/weblog/2005/03/17/are-dependent-test-methods-really-evil/">Are dependent test methods really evil?  (March 2005)</a></p>
+<p><a href="https://beust.com/posts/are-dependent-test-methods-really-evil/">Are dependent test methods really evil?  (March 2005)</a></p>
 </li>
 <li>
-<p><a href="https://web.archive.org/web/20170804222719/http://beust.com/weblog2/archives/000252.html">The "call super" anti-pattern (March 2005)</a></p>
+<p><a href="https://beust.com/posts/the-call-super-anti-pattern/">The "call super" anti-pattern (March 2005)</a></p>
 </li>
 <li>
-<p><a href="https://web.archive.org/web/20170806171130/http://beust.com/weblog/2005/02/01/testing-asynchronous-code/">Testing asynchronous code with TestNG (February 2005)</a></p>
+<p><a href="https://beust.com/posts/testing-asynchronous-code/">Testing asynchronous code with TestNG (February 2005)</a></p>
 </li>
 <li>
 <p><a href="https://www-106.ibm.com/developerworks/java/library/j-testng/">Making Testing a Breeze with TestNG (DeveloperWorks, January 2005) (also in Chinese)</a></p>
@@ -6067,7 +6063,7 @@ tng.run();</code></pre>
 <p><a href="https://www.theserverside.com/news/thread.tss?thread_id=31214">TestNG:  Catch the Testing Fever (TheServerSide, January 2005)</a></p>
 </li>
 <li>
-<p><a href="https://web.archive.org/web/20170804222520/http://beust.com/weblog2/archives/000230.html">Why use XML to configure tests?  (January 2005)</a></p>
+<p><a href="https://beust.com/posts/xml-is-not-human-editable/">Why use XML to configure tests?  (January 2005)</a></p>
 </li>
 <li>
 <p><a href="https://www.javapolis.com/confluence/display/JP04/Beyond+JUnit+,+introducing+TestNG,+the+next+generation+in+testing">TestNG:  Beyond JUnit (Presentation at JavaPolis, Belgium, December 2004)</a></p>
@@ -6079,10 +6075,10 @@ tng.run();</code></pre>
 <p><a href="https://www.javalobby.org/articles/testng/">TestNG:  Catching the TestNG fever (JavaLobby, December 2004)</a></p>
 </li>
 <li>
-<p><a href="https://web.archive.org/web/20160304173137/http://beust.com/weblog2/archives/000170.html">Using inheritance of annotations for flexible testing (August 2004)</a></p>
+<p><a href="https://beust.com/posts/using-annotation-inheritance-for-testing/">Using inheritance of annotations for flexible testing (August 2004)</a></p>
 </li>
 <li>
-<p><a href="https://web.archive.org/web/20200107104056/http://beust.com/weblog2/archives/000175.html">Multiple instantations of tests (August 2004)</a></p>
+<p><a href="https://beust.com/posts/more-on-junit-and-multiple-instantiations/">Multiple instantiations of tests (August 2004)</a></p>
 </li>
 <li>
 <p><a href="https://theserverside.com/blogs/showblog.tss?id=Unitized">Don&#8217;t get unitized (July 2004)</a></p>
@@ -6338,7 +6334,7 @@ tng.run();</code></pre>
 <div id="footer">
 <div id="footer-text">
 7.9.0 <br>
-Last updated 2026-12-10 20:27:06 UTC
+Last updated 2026-12-12 23:39:26 UTC
 </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/run_prettify.min.js"></script>
