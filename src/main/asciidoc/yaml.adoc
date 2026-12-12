@@ -42,7 +42,7 @@ tests:
 
 Here is TestNG's own https://github.com/testng-team/testng/blob/master/testng-core/src/test/resources/testng.xml[suite file], and its https://github.com/testng-team/testng/blob/master/testng-core/src/test/resources/testng.yaml[YAML counterpart].
 
-You might find the YAML file format easier to read and to maintain. YAML files are also recognized by the TestNG Eclipse plug-in. You can find more information about YAML and TestNG in https://beust.com/weblog/2010/08/15/yaml-the-forgotten-victim-of-the-format-wars/[this blog post].
+You might find the YAML file format easier to read and to maintain. YAML files are also recognized by the TestNG Eclipse plug-in. You can find more information about YAML and TestNG in https://beust.com/posts/yaml-the-forgotten-victim-of-the-format-wars/[this blog post].
 
 WARNING: TestNG by default does not bring in the YAML related library into your classpath. So depending upon your build system (Gradle/Maven) you need to add an explicit reference to YAML library in your build file.
 

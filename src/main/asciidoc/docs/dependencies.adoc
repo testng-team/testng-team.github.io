@@ -52,7 +52,7 @@ If a method depended upon fails and you have a hard dependency on it (`alwaysRun
 
 Both `dependsOnGroups` and `dependsOnMethods` accept regular expressions as parameters.  For `dependsOnMethods`, if you are depending on a method which happens to have several overloaded versions, all the overloaded methods will be invoked.  If you only want to invoke one of the overloaded methods, you should use `dependsOnGroups`.
 
-For a more advanced example of dependent methods, please refer to https://beust.com/weblog2/archives/000171.html[this article], which uses inheritance to provide an elegant solution to the problem of multiple dependencies.
+For a more advanced example of dependent methods, please refer to https://beust.com/posts/dependent-test-methods/[this article], which uses inheritance to provide an elegant solution to the problem of multiple dependencies.
 
 By default, dependent methods are grouped by class.
 
