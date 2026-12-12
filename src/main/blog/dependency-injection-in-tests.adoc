@@ -1,0 +1,62 @@
+= Dependency injection in tests
+Cédric Beust
+2005-04-07
+:page-original: https://beust.com/posts/dependency-injection-in-tests/
+:nofooter:
+
+[NOTE]
+====
+Written by Cédric Beust and first published on 2005-04-07 on https://beust.com/posts/dependency-injection-in-tests/[his blog]. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.
+
+This is a historical article. Some of the APIs or options it shows no longer exist: see the link:../index.html[current documentation].
+====
+
+link:index.html[All articles]
+
+I came across this http://www.jroller.com/page/ara_e/20040717[old entry from Ara about dependency injection in tests].
+
+The idea is to define your beans in XML with a framework like Spring and then use his decorator to inject the beans inside your tests.  The problem with this approach can be summed up in three words:  "too much magic".
+
+Ara's solution uses reflection to enumerate the fields in your test class and match them against the name of the bean as declared in your XML file.  Another problem with this approach is that you need to declare this field inside your class whereas only a few methods might need it, but I agree that JUnit doesn't leave you much choice there.
+
+I believe a better solution is simply to pass the resolved bean as a parameter to the test method.
+
+Ara's test case can then simply be rewritten like this:
+
+____
+public void testSomething(UserDAO userDao) throws Exception \{ +
+  userDao.createAdmin(); +
+}
+____
+
+The advantages of this approach are:
+
+* No more reflection magic and mysterious naming.
+* `userDao` is scoped to the method that uses it, which makes for better isolation.
+* Uses the standard Java way to pass parameters.
+* No need to declare it as a field.
+
+Now, how do we get the testing framework to pass this parameter to the method?
+
+It's pretty easy to do with TestNG, but as of today, passing parameters is limited to primitive types (no XML bean support such as in Spring), so TestNG only solves half of this problem.
+
+In the future, I am definitely considering adding support for Spring's bean factory so that the limitation to primitive types can be entirely lifted.  Then we could have:
+
+____
+@Test(parameters = \{ "user-dao" }) +
+public void testSomething(UserDAO userDao) throws Exception \{ +
+  userDao.createAdmin(); +
+}
+____
+
+and in testng.xml:
+
+____
+____
+
+The good thing about this approach is that it leverages a well-known and robust framework, but we now have two indirections (one Java file and two XML file), so another possibility would be to offer bean support in `testng.xml` itself:
+
+____
+____
+
+Whatever solution we eventually support, I think that passing parameters to test methods is a very important feature that has been overlooked for too long.

@@ -1,0 +1,16 @@
+= TestNG updated
+Cédric Beust
+2004-05-11
+:page-original: https://beust.com/posts/testng-updated/
+:nofooter:
+
+[NOTE]
+====
+Written by Cédric Beust and first published on 2004-05-11 on https://beust.com/posts/testng-updated/[his blog]. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.
+
+This is a historical article. Some of the APIs or options it shows no longer exist: see the link:../index.html[current documentation].
+====
+
+link:index.html[All articles]
+
+I updated the TestNG distribution to contain the missing source files, let me know if I forgot any other.

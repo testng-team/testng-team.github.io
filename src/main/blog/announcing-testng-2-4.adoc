@@ -1,0 +1,27 @@
+= Announcing TestNG 2.4
+Cédric Beust
+2005-07-05
+:page-original: https://beust.com/posts/announcing-testng-2-4/
+:nofooter:
+
+[NOTE]
+====
+Written by Cédric Beust and first published on 2005-07-05 on https://beust.com/posts/announcing-testng-2-4/[his blog]. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.
+
+This is a historical article. Some of the APIs or options it shows no longer exist: see the link:../index.html[current documentation].
+====
+
+link:index.html[All articles]
+
+The TestNG team is happy to announce the release of http://testng.org[TestNG 2.4].
+
+A lot of fixes and improvements have gone into this release (see the http://groups-beta.google.com/group/testng-users/browse_thread/thread/241a9436e912c899/beab04a45efa14de#beab04a45efa14de[ complete list]) but the most important feature is the new Web site (http://testng.org) and the new packaging (`org.testng.*`).
+
+There are also a couple of items I want to mention briefly:
+
+* A http://www.vanwardtechnologies.com/articles/testng/demo01/TestNGv2_viewlet_swf.html[ Flash demo of the Eclipse plug-in], created by Andrew Glover (who also set up a http://www.vanwardtechnologies.com/articles/testng/demo01/TestNGv2_viewlet_swf.html[ TestNG site with articles and resources]).
+* A http://www.vanwardtechnologies.com/startingwithtestng.php[ TestNG Maven plug-in].  I couldn't include it in this release, but it is now part of our CVS depot and will be included in 2.4.1.
+
+Big thanks go to Alexandru Popescu, Andrew Glover, Thierry Janaudy and Russel Winder for their participation to this new release!
+
+You can https://testng.org/testng-2.4.zip[download TestNG 2.4 here].  The Eclipse plug-in has also been updated to this new version and can be obtained from the update site (</posts/hippie-completion-in-eclipse>).

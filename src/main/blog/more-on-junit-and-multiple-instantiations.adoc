@@ -1,0 +1,71 @@
+= More on JUnit and multiple instantiations
+Cédric Beust
+2004-08-27
+:page-original: https://beust.com/posts/more-on-junit-and-multiple-instantiations/
+:nofooter:
+
+[NOTE]
+====
+Written by Cédric Beust and first published on 2004-08-27 on https://beust.com/posts/more-on-junit-and-multiple-instantiations/[his blog]. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.
+
+This is a historical article. Some of the APIs or options it shows no longer exist: see the link:../index.html[current documentation].
+====
+
+link:index.html[All articles]
+
+In a http://martinfowler.com/bliki/JunitNewInstance.html[recent entry], Martin Fowler explains the reason behind JUnit reinstantiating your JUnit class before invoking each test method. He concludes by showing the following example:
+
+[source,java]
+----
+[TestFixture]
+public class ServerTester
+{
+private IList list = new ArrayList();
+[Test]
+public void first() {
+list.Add(1);
+Assert.AreEqual(1, list.Count);
+}
+[Test]
+public void second() {
+Assert.AreEqual(0, list.Count);
+}
+}
+----
+
+and pointing out that this example passes with JUnit but fails with http://www.google.com/url?sa=X&start=1&q=http://www.nunit.org/[NUnit] and https://testng.org[TestNG].
+
+Here is why.
+
+Remove mentally the annotations from the code above ([TestFixture], [Test]) and read the code just like if it were standard Java/C# code. And now, predict its output, knowing that first() is invoked first and then second().
+
+It seems pretty obvious this code will fail in Java and in C#.
+
+So why should your test framework behave differently?
+
+By the way, here is the correct way to write this test with TestNG:
+
+[source,java]
+----
+@Test
+public class ServerTester
+{
+private IList list = null;
+@Configuration(beforeTestMethod = true)
+public void init() {
+list = new ArrayList();
+}
+public void first() {
+list.Add(1);
+Assert.AreEqual(1, list.Count);
+}
+public void second() {
+Assert.AreEqual(0, list.Count);
+}
+}
+----
+
+Quick explanation:
+
+* The @Test annotation at the class level indicates that all the public methods in this class are test methods, so there is no need to add individual annotations @Test on each method.
+* The @Configuration annotation indicates that the method init() should be invoked every time before a test method is invoked. How would you feel if Java invoked your constructor every time before invoking your methods?

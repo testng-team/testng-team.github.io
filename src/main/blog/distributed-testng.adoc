@@ -1,0 +1,16 @@
+= Distributed TestNG
+Cédric Beust
+2006-02-08
+:page-original: https://beust.com/posts/distributed-testng/
+:nofooter:
+
+[NOTE]
+====
+Written by Cédric Beust and first published on 2006-02-08 on https://beust.com/posts/distributed-testng/[his blog]. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.
+
+This is a historical article. Some of the APIs or options it shows no longer exist: see the link:../index.html[current documentation].
+====
+
+link:index.html[All articles]
+
+And I thought na

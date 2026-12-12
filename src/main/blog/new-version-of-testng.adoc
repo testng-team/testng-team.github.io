@@ -1,0 +1,26 @@
+= New version of TestNG
+Cédric Beust
+2004-05-10
+:page-original: https://beust.com/posts/new-version-of-testng/
+:nofooter:
+
+[NOTE]
+====
+Written by Cédric Beust and first published on 2004-05-10 on https://beust.com/posts/new-version-of-testng/[his blog]. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.
+
+This is a historical article. Some of the APIs or options it shows no longer exist: see the link:../index.html[current documentation].
+====
+
+link:index.html[All articles]
+
+I have just uploaded a new version of https://testng.org[ TestNG], the annotation-based test framework.  A lot has gone into this new release:
+
+* Revamped documentation
+* Transparent support for JUnit tests.
+* HTML reports covering the entire test run.
+* Groups can now be specified as regexps.
+* Support for tests and suites.
+
+Extensible API allowing you to generate your own reports or even your own testing methods (two are supported right now:  annotations and JUnit).
+
+The HTML reports are still fairly basic but they convey the results of the entire test run pretty well.  You can see an example https://testng.org/test-output/index.html[here] or just go directly to the https://testng.org[main documentation page].

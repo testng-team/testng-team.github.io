@@ -1,0 +1,50 @@
+= Announcing TestNG 2.0!
+Cédric Beust
+2004-12-06
+:page-original: https://beust.com/posts/announcing-testng-2-0/
+:nofooter:
+
+[NOTE]
+====
+Written by Cédric Beust and first published on 2004-12-06 on https://beust.com/posts/announcing-testng-2-0/[his blog]. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.
+
+This is a historical article. Some of the APIs or options it shows no longer exist: see the link:../index.html[current documentation].
+====
+
+link:index.html[All articles]
+
+I am very happy to announce the availability of https://testng.org[TestNG 2.0]!
+
+TestNG is a testing framework that fixes most of JUnit's deficiencies and innovates in a number of ways:  use of annotations, configurable dynamic invocation (no need to recompile), test method groups, dependent methods, external parameters, etc...
+
+There is only one new feature in this release, but it's quite a big one:  JDK 1.4 support.
+
+Thanks to the restless efforts of Alexander "Mindstorm" Popescu, TestNG can now be run with JDK 1.4, using the familiar JavaDoc annotations.
+
+Here is an example:
+
+[source,java]
+----
+import com.beust.testng.annotations.*;
+public class SimpleTest {
+/**
+* @testng.configuration beforeTestClass = "true"
+*/
+public void setUp() {
+// code that will be invoked when this test is instantiated
+}
+/**
+* @testng.test groups = "functest"
+*/
+public void testItWorks() {
+// your test code
+}
+}
+----
+
+Using TestNG with JDK 1.4 is straightforward and very similar to how you invoke it with JDK 1.5, which will make future migrations easy:
+
+* Include the TestNG jdk14 jar file in your classpath
+* Specify a _srcdir_ attribute in the testng ant task, so TestNG can locate your annotated sources
+
+And that's all!  TestNG works exactly the same regardless of whether you use JavaDoc or JDK 1.5 annotations, and all the regression tests have been updated to make sure both versions cover the exact same features.  For the record, we are using the excellent http://qdox.codehaus.org/[QDox] to parse annotations and Doug Lea's original concurrent utilities to implement parallel test runs.

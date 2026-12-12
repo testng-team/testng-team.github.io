@@ -1,0 +1,23 @@
+= TestNG is getting even more Groovy
+Cédric Beust
+2006-10-06
+:page-original: https://beust.com/posts/testng-is-getting-even-more-groovy/
+:nofooter:
+
+[NOTE]
+====
+Written by Cédric Beust and first published on 2006-10-06 on https://beust.com/posts/testng-is-getting-even-more-groovy/[his blog]. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.
+
+This is a historical article. Some of the APIs or options it shows no longer exist: see the link:../index.html[current documentation].
+====
+
+link:index.html[All articles]
+
+The indefatigable Andy Glover strikes again with his copacetic post http://thediscoblog.com/2006/10/05/testng-is-so-groovy/["TestNG is so Groovy"].
+
+We all know that Groovy compiles to standard .class files, and in this post, Andy comes up with a technique that, from now on, will let him write his tests in any combination of
+
+* TestNG / JUnit and
+* Java / Groovy
+
+Write once, test anywhere!

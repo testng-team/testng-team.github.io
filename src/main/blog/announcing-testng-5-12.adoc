@@ -1,0 +1,61 @@
+= Announcing TestNG 5.12
+Cédric Beust
+2010-03-27
+:page-original: https://beust.com/posts/announcing-testng-5-12/
+:nofooter:
+
+[NOTE]
+====
+Written by Cédric Beust and first published on 2010-03-27 on https://beust.com/posts/announcing-testng-5-12/[his blog]. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.
+
+This is a historical article. Some of the APIs or options it shows no longer exist: see the link:../index.html[current documentation].
+====
+
+link:index.html[All articles]
+
+I'm happy to announce the release of https://testng.org[TestNG 5.12].
+
+The most important change is that JDK 1.4 and Javadoc annotations are no longer supported. If you are still using JDK 1.4, you will have to stick with TestNG 5.11.
+
+The most notable new feature in this new release is the annotation https://testng.org/javadocs/index.html[`@Listeners`], which lets you add listeners directly in Java (no need for XML). Any TestNG listener (i.e. any class that extends https://testng.org/javadocs/org/testng/ITestNGListener.html[`ITestNGListener`]) can be used as a value for this annotation, except https://testng.org/javadocs/org/testng/IAnnotationTransformer.html[`IAnnotationTransformer`] which needs to be known before TestNG starts parsing your annotations.
+
+For example, suppose that one test class is failing and you want to share the full report with a coworker, you can use the `EmailableReporter` to generate a single HTML file that you can then email. All you need to do is add the following `@Listeners` annotation:
+
+[source,java]
+----
+@Listeners(EmailableReporter.class)
+public class VerifySampleTest {
+  // ...
+}
+----
+
+and then run the class with TestNG, which will generate the following report:
+
+image:images/emailable-reporter.png[images/emailable-reporter]
+
+I also made a few improvements to the Eclipse plug-in, such as a New File wizard:
+
+image:https://testng.org/pictures/new-2.png[https://testng.org/pictures/new-2]
+
+You can download https://testng.org/doc/download.html[TestNG] and the https://beust.com/posts/hippie-completion-in-eclipse/[TestNG Eclipse plug-in] at the usual places, and the new version will be available in the main Maven repository shortly. Here is the full change log for 5.12:
+
+*Core*
+
+* Removed: JDK 1.4 and Javadoc annotation support
+* Added: `@Listeners`
+* Added: `IAttributes#getAttributeNames` and `IAttributes#removeAttribute`
+* Added: testng-results.xml now includes test duration in the tag (Cosmin Marginean)
+* Added: Injection now works for data providers
+* Added: `TestNG#setObjectFactory(IObjectFactory)`
+* Added: `Priorities: @Test(priority = -1)`
+* Added: New attribute invocation-numbers in
+* Added: testng-failed.xml only contains the data provider invocations that failed
+* Added: `IInvokedMethodListener2` to have access to `ITestContext` in listeners (Karthik Krishnan)
+* Fixed: `@Before*` methods run from factories were not properly interleaved
+* Fixed: The TextReporter reports skipped tests as PASSED (Ankur Agrawal) *Eclipse*
+* Added: New file wizard: can now create a class with annotations, including `@DataProvider`
+* Added: You can now select multiple XML suites to be run in the launch dialog
+* Fixed: `@Test(groups = [constant])` was taking name of the constant instead of its value.
+* Fixed: The custom XML file is now created in the temp directory instead of inside the project
+* Fixed: In the launch dialog, now display an error if trying to pick groups when no project is selected
+* Fixed: Was not setting the parallel attribute correctly on the temporary XML file

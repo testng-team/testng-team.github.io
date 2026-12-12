@@ -1,0 +1,35 @@
+= Announcing TestNG 2.3
+Cédric Beust
+2005-04-12
+:page-original: https://beust.com/posts/announcing-testng-2-3/
+:nofooter:
+
+[NOTE]
+====
+Written by Cédric Beust and first published on 2005-04-12 on https://beust.com/posts/announcing-testng-2-3/[his blog]. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.
+
+This is a historical article. Some of the APIs or options it shows no longer exist: see the link:../index.html[current documentation].
+====
+
+link:index.html[All articles]
+
+The TestNG team is happy to announce the availability of TestNG 2.3.
+
+The version is available at https://testng.org[ https://testng.org] as well as the new documentation, which has been considerably improved (highlighted code snippets, https://testng.org/testng-1.0.dtd.html[detailed DTD], ant task and description of all the new features).
+
+What's new:
+
+* `beforeSuite`, `afterSuite`, `beforeTest`, ` afterTest`
+* Revamped ant task with haltonfailure and other helpful flags
+* Better stack traces and improved level control for verbosity
+* Better syntax for including and excluding methods in `testng.xml`
+* Test classes can be invoked on the command line
+* ... and many bug fixes.
+
+For Eclipse users, a new version (1.1.1) of the Eclipse plug-in that includes this new TestNG version is available on the https://beust.com/posts/hippie-completion-in-eclipse/[ remote update site] or for https://testng.org/testng-eclipse.zip[direct download].
+
+Also, TestNG has joined http://opensymphony.com[ OpenSymphony] (big thanks to Patrick and Hani for setting this up).  As a consequence of this move, there is now a http://forums.opensymphony.com/forum.jspa?forumID=14[TestNG users forum] as well as a Wiki and JIRA for issue tracking.
+
+The http://groups-beta.google.com/group/testng-users/[users mailing-list] has been moved to http://groups-beta.google.com[Google Groups] and is connected to the forum, so you only need to subscribe to one.
+
+Try it and let us know what you think!

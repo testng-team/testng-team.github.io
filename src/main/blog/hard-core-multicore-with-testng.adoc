@@ -1,0 +1,174 @@
+= Hard core multicore with TestNG
+Cédric Beust
+2009-11-28
+:page-original: https://beust.com/posts/hard-core-multicore-with-testng/
+:nofooter:
+
+[NOTE]
+====
+Written by Cédric Beust and first published on 2009-11-28 on https://beust.com/posts/hard-core-multicore-with-testng/[his blog]. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.
+
+This is a historical article. Some of the APIs or options it shows no longer exist: see the link:../index.html[current documentation].
+====
+
+link:index.html[All articles]
+
+link:images/Topo2.png[ +
+image:images/Topo2.png[images/Topo2] +
+] +
+I recently implemented a new feature in TestNG that took me down an interesting technical path that ended up mixing graph theory with concurrency. +
+Here are a few notes.
+
+== The problem
+
+TestNG allows you to declare dependencies among your test methods. Here is a simple example:
+
+[source,java]
+----
+@Test
+public void a1() {}
+
+@Test(dependsOnMethods = "a1")
+public void b1() {}
+
+@Test
+public void x() {}
+
+@Test
+public void y() {}
+----
+
+In this example, `b1()` will not run until `a1()` has completed and passed. If `a1()` fails, `b1()` will be marked as "Skipped". For the purpose of these articles, I call both method `a1()` and `b1()` "dependent" methods while `x()` and `y()` are "free" methods. +
+Things get more interesting when you want to run these four test methods in parallel. When you specify that these methods should be run in a pool of three threads, TestNG still needs to maintain the ordering of `a1()` and `b1()`. The way it accomplishes this is by running all the dependent methods in the same thread, guaranteeing that not only will they not overlap but also that the ordering will be strictly respected. +
+The current algorithm is therefore simple:
+
+* Break all the test methods into two categories: free and dependent.
+* Free methods are thrown into the thread pool and executed by the Executor, one method per worker, which guarantees full parallelism.
+* Dependent methods are sorted and run into an executor that contains just one thread.
+
+This has been the scheduling algorithm for more than five years. It works great, but it's not optimal.
+
+== Improvements
+
+Dependent methods are a very popular feature of TestNG, especially in web testing frameworks such as Selenium, where the testing of pages is very dependent on the ordering in which operations are performed on these pages. These tests are typically made of a majority of dependent methods, which means that the current scheduling algorithm makes it very hard to leverage any parallelism at all in these situations. +
+For example, consider the following example: +
+link:images/Topo7.png[ +
+image:images/Topo7.png[images/Topo7] +
+] +
+Since all four methods are dependent, they will all be running in the same thread, regardless of the thread pool size. An obvious improvement would be to run `a1()` and `b1()` in one thread and `a2()` and `b2()` in a different thread. +
+But why not push thing further and see if we can't just throw all these four methods in the main thread pool and still respect their ordering? +
+This thought led me to take a closer look at the concurrent primitives availables in the JDK, and more specifically, http://java.sun.com/j2se/1.5.0/docs/api/java/util/concurrent/Executors.html[Executors]. +
+My first question was whether it was possible to add workers to an Executor without necessarily having them ready to run right away, but this idea soon appeared to me as going against the principle of Executors, so I abandoned it. +
+The other idea was to see if it was possible to start with only a few workers and then add more workers to an Executor as it's running, which turns out to be legal (or at least, not explicitly prohibited). Looking through the existing material, it seems to me that Executors typically do not modify their own set of workers. They get initialized and then external callers can add workers to them with the http://java.sun.com/j2se/1.5.0/docs/api/java/util/concurrent/Executor.html#execute%28java.lang.Runnable%29[`execute()`] method. +
+At this point, the solution was becoming fairly clear in my mind, but before I get into details, we need to take a closer look at sorting.
+
+== Topological sort
+
+In the example shown at the beginning, I said that TestNG was sorting the methods before executing them but I didn't explain exactly how this was happening. As it turns out, we need a slightly different sorting algorithm than the one you are used to. +
+Looking back at this first example, it should be obvious that there are more than one correct way to order the methods:
+
+* a1() b1() x() y()
+* x() a1() b1() y()
+* y() a1() x() b1()
+* ...
+
+In short, any ordering that executes `a1()` before `b1()` is legal. What we are doing here is trying to sort a set of elements that cannot all be compared to each other. In other words, if I pick two random methods "f" and "g" and I ask you to compare them, your answer will be either "f must run before g", "g must run before f" or "I cannot compare these methods" (for example if I give you `a1()` and `x()`). +
+This is called a http://en.wikipedia.org/wiki/Topological_sorting[Topological sorting]. This link will tell you all you need to know about topological sorting, but if you are lazy, suffice to say that there are basically two algorithms to achieve this kind of sort. +
+Let's see the execution of a topological sort on a simple example. +
+The following graphs represent test methods and how they depend on +
+each other. Methods in green are "free methods": they don't depend on any other methods. Arrows represent dependencies and dotted arrows are dependencies that have been satisfied. Finally, grey nodes are methods that have been executed. +
+link:images/Topo1.png[ +
+image:images/Topo1.png[images/Topo1] +
+] +
+First iteration, we have four free methods. These four methods are ready to be run. +
+Result so far: *\{ a1, a2, x, y }* +
+link:images/Topo2.png[ +
+image:images/Topo2.png[images/Topo2] +
+] +
+The four methods have been run and they "freed" two new nodes, `b1` and `b2`, which become eligible for the next wave of executions. Note that while one of `d`'s dependencies has been satisfied (`a1`), `d` still depends on `b1` so it's not free yet. +
+Result so far: *\{ a1, a2, x, y, b1, b2 }* +
+link:images/Topo3.png[ +
+image:images/Topo3.png[images/Topo3] +
+] +
+` b2` and `b1` have run and they free three additional methods. +
+link:images/Topo4.png[ +
+image:images/Topo4.png[images/Topo4] +
+] +
+The last methods have run, we're done. +
+Final result: *\{ a1, a2, x, y, b1, b2, c1, c2, d }* +
+Again, note that this is not the only valid topological sort for this example: you can reorder certain elements as long as the dependencies are respected. For example, a result that would start with *\{a2, a1}* would be as correct as the one above, which starts with *\{a1, a2}*. +
+This is a pretty static, academic example. In the case of TestNG, things are a lot more dynamic and the entire running environment needs to be re-evaluated each time a method completes. Another important aspect of this algorithm is that all the free methods need to be added to the thread pool as soon as they are ready to run, which means that the `ExecutorService` will have workers added to its pool even as it is running other workers. +
+For example, let's go back to the following state: +
+link:images/Topo2.png[ +
+image:images/Topo2.png[images/Topo2] +
+] +
+At this stage, we have two methods that get added to the thread pool and run on two different threads: `b1` and `b2`. We can then have two different situations depending on which one completes first: +
+link:images/Topo6.png[ +
+image:images/Topo6.png[images/Topo6] +
+] +
+`b1` finishes first and frees both `c1` and `d`. +
+Or... +
+link:images/Topo5.png[ +
+image:images/Topo5.png[images/Topo5] +
+] +
+`b2` finishes first but doesn't free any new node.
+
+== A new kind of Executor
+
+Since the early days, TestNG's model has always been very dynamic: what methods to run and when is being decided as the test run progresses. One of the improvements I have had on my mind for a while was to create a "Test Plan" early on. A Test Plan means that the engine would look at all the TestNG annotations inside the classes and it would come up with a master execution plan: a representation of all the methods to run, which I can then hand over to a runner that would take care of it. +
+Understanding the scenario above made me realize that the idea of a "Test Plan" was doomed to fail. Considering the dynamic aspect of TestNG, it's just plain impossible to look at all the test classes during the initialization and come up with an execution plan, because as we saw above, the order in which the methods are run will change depending on which methods finish first. A Test Plan would basically make TestNG more static, while we need the exact opposite of this: we want to make it even more dynamic than it is right now. +
+The only way to effectively implement this scenario is basically to reassess the entire execution every time a test method completes. Luckily, http://java.sun.com/j2se/1.5.0/docs/api/java/util/concurrent/Executor.html[`Executors`] allow you to receive a callback each time a worker completes, so this is the perfect place for this. My next question was to wonder whether it was legal to add workers to an `Executor` when it's already running (the answer is: yes). +
+Here is an overview of what the new Executor looks like. +
+The `Executor` receives a graph of test methods to run in its constructor and then simply revolves around two methods:
+
+[source,java]
+----
+/**
+* Create one worker per node and execute them.
+*/
+private void runNodes(Set<ITestNGMethod> nodes) {
+  List<IMethodWorker> runnables = m_factory.createWorkers(m_xmlTest, nodes);
+  for (IMethodWorker r : runnables) {
+    m_activeRunnables.add(r);
+    setStatus(r, Status.RUNNING);
+    try {
+      execute(r);
+    }
+    catch(Exception ex) {
+      // ...
+    }
+  }
+}
+----
+
+The second part is to reassess the state of the world every time a method completes:
+
+[source,java]
+----
+@Override
+public void afterExecute(Runnable r, Throwable t) {
+  m_activeRunnables.remove(r);
+  setStatus(r, Status.FINISHED);
+  synchronized(m_graph) {
+    if (m_graph.getNodeCount() == m_graph.getNodeCountWithStatus(Status.FINISHED)) {
+      shutdown();
+    } else {
+      Set<ITestNGMethod> freeNodes = m_graph.getFreeNodes();
+      runNodes(freeNodes);
+    }
+  }
+}
+----
+
+When a worker finishes, the Executor updates its status in the graph. Then it checks if we have run all the nodes, and if we haven't, it asks the graph the new list of free nodes and schedules these nodes for running.
+
+== Wrapping up
+
+This is basically a description of the new TestNG scheduling engine. I tried to focus on general concepts and I glossed over a few TestNG specific features that made this implementation more complex than I just described, but overall, implementing this new engine turned out to be fairly straightforward thanks to TestNG's layered architecture. +
+With this new implementation, TestNG is getting as close to possible to offering maximal parallelism for test running, and a few Selenium users have already reported tremendous gains in test execution (from an hour down to ten minutes). +
+When I ran the tests with this new engine, very few tests failed and the ones that did were exactly the ones that I wanted to fail (such as on that verified that dependent methods execute in the same thread, which is exactly what this new engine is fixing). Similarly, I added new tests to verify that dependent methods are now sharing the thread pool with free methods, which turned out to be trivial since I already have plenty of support for this kind of testing.
+
+This new engine will be available in TestNG 5.11, which you can beta test http://testng.org/beta[here].
+
+_Update: I posted a follow uplink:more-on-multithreaded-topological-sorting-2.html[here]. +
+_

@@ -1,0 +1,24 @@
+= Announcing the TestNG IntelliJ plug-in
+Cédric Beust
+2005-07-22
+:page-original: https://beust.com/posts/announcing-the-testng-intellij-plug-in/
+:nofooter:
+
+[NOTE]
+====
+Written by Cédric Beust and first published on 2005-07-22 on https://beust.com/posts/announcing-the-testng-intellij-plug-in/[his blog]. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.
+
+This is a historical article. Some of the APIs or options it shows no longer exist: see the link:../index.html[current documentation].
+====
+
+link:index.html[All articles]
+
+image:http://files.blog-city.com/files/aa/16275/b/testngj_runstatus.png[http://files.blog-city.com/files/aa/16275/b/testngj_runstatus]
+
+The http://www.talios.com/testngj010.htm[first version of the TestNG IntelliJ plug-in] is now ready for testing. 
+
+This is a joint work by Mark and Hani, who've been pulling all the stops these past days to get the plug-in ready.  There is more work going into the plug-in as we speak, but it's ready for a first round of testing, so try it and post your feedback on the http://groups-beta.google.com/group/testng-users[TestNG user mailing-list] or here.
+
+Thanks a lot to Mark and Hani, and also to Alexandru whose original Eclipse plug-in code was instrumental to getting this plug-in finished (and which also paves the way for future plug-ins).
+
+Great job guys!

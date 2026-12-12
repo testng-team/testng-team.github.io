@@ -1,0 +1,28 @@
+= New TestNG, now with groups of groups!
+Cédric Beust
+2004-08-06
+:page-original: https://beust.com/posts/new-testng-now-with-groups-of-groups/
+:nofooter:
+
+[NOTE]
+====
+Written by Cédric Beust and first published on 2004-08-06 on https://beust.com/posts/new-testng-now-with-groups-of-groups/[his blog]. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.
+
+This is a historical article. Some of the APIs or options it shows no longer exist: see the link:../index.html[current documentation].
+====
+
+link:index.html[All articles]
+
+I have just released TestNG 0.9.  Among the new features, the most interesting one is "groups of groups".  I'll quote the documentation directly:
+
+Groups can also include other groups.  For example, you might want to define a group "all" that includes "checkintest" and "functest".  "functest" itself will contain the groups "windows" and "linux" while "checkintest will only contain "windows".  Here is how you would define this in your property file:
+
+____
+testng.group.functest = windows linux +
+testng.group.checkintest = windows +
+testng.group.all = functest checkintest
+
+testng.includedGroups = all
+____
+
+I have also added new Javadocs and more code excerpts to the documentation.  For all the details, please refer to the https://testng.org[ TestNG main page].

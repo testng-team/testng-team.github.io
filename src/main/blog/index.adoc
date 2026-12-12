@@ -1,0 +1,115 @@
+= Cédric Beust's TestNG articles
+:nofooter:
+
+Cédric Beust created TestNG in 2004. From 2004 to 2012 he wrote about its design and its releases on his blog, https://beust.com/tags/testng/[beust.com]. This page keeps a copy of those articles, without reader comments, reproduced with his permission. The articles stay under his copyright, not under the Apache 2.0 license of the rest of this site.
+
+They are historical: some show APIs that TestNG has since removed. The link:../index.html[current documentation] describes TestNG as it is today.
+
+== 2012
+
+* 2012-07-29: link:reinventing-assertions.html[Reinventing assertions]
+* 2012-01-01: link:ushering-testng-into-the-new-year.html[Ushering TestNG into the new year]
+
+== 2011
+
+* 2011-07-01: link:announcing-testng-6-1.html[Announcing TestNG 6.1]
+* 2011-04-26: link:a-tale-of-compromises-in-graphical-user-design.html[A tale of compromises in graphical user design]
+* 2011-04-04: link:testng-news.html[TestNG news]
+* 2011-03-15: link:announcing-testng-6-0.html[Announcing TestNG 6.0]
+* 2011-02-07: link:are-your-unit-tests-talking-to-each-other-behind-your-back.html[Are your unit tests talking to each other behind your back?]
+* 2011-01-19: link:testing-to-the-speed-of-light.html[Testing to the speed of light]
+* 2011-01-04: link:one-click-test-conversions.html[One click test conversions]
+
+== 2010
+
+* 2010-12-17: link:developing-in-the-meta.html[Developing in the meta]
+* 2010-12-10: link:testng-and-guice-a-marriage-made-in-heaven.html[TestNG and Guice: a marriage made in heaven]
+* 2010-11-02: link:eclipse-and-testng-the-next-next-generation.html[Eclipse and TestNG: the Next Next Generation]
+* 2010-08-15: link:yaml-the-forgotten-victim-of-the-format-wars.html[YAML, the forgotten victim of the format wars]
+* 2010-08-05: link:announcing-testng-5-13-1.html[Announcing TestNG 5.13.1]
+* 2010-07-26: link:local-message-bus.html[Local message bus]
+* 2010-04-28: link:testng-anniversary.html[TestNG anniversary]
+* 2010-03-27: link:announcing-testng-5-12.html[Announcing TestNG 5.12]
+* 2010-03-23: link:better-mock-testing-with-testng.html[Better mock testing with TestNG]
+
+== 2009
+
+* 2009-12-13: link:more-on-multithreaded-topological-sorting-2.html[More on multithreaded topological sorting]
+* 2009-11-28: link:hard-core-multicore-with-testng.html[Hard core multicore with TestNG]
+* 2009-06-25: link:soft-asserts.html[Soft asserts]
+* 2009-04-22: link:advanced-parallel-testing-with-testng-and-data-providers.html[Advanced parallel testing with TestNG and data providers]
+* 2009-04-09: link:announcing-testng-5-9.html[Announcing TestNG 5.9]
+
+== 2008
+
+* 2008-03-29: link:test-method-priorities-in-testng.html[Test method priorities in TestNG]
+* 2008-01-31: link:testng-and-scala.html[TestNG and Scala]
+
+== 2007
+
+* 2007-06-14: link:announcing-testng-5-6.html[Announcing TestNG 5.6]
+* 2007-03-15: link:designing-for-testability.html[Designing for Testability]
+
+== 2006
+
+* 2006-10-30: link:announcing-testng-5-3.html[Announcing TestNG 5.3]
+* 2006-10-18: link:annotation-transformers-in-java.html[Annotation transformers in Java]
+* 2006-10-06: link:testng-is-getting-even-more-groovy.html[TestNG is getting even more Groovy]
+* 2006-08-18: link:announcing-testng-5-1-making-testing-easier-one-thread-at-a-time.html[Announcing TestNG 5.1: making testing easier, one thread at a time]
+* 2006-08-07: link:the-feature-that-almost-was.html[The feature that almost was]
+* 2006-07-19: link:announcing-testng-5-0.html[Announcing TestNG 5.0]
+* 2006-05-09: link:testng-at-javaone-guest-speaker.html[TestNG at JavaOne: guest speaker]
+* 2006-04-05: link:testng-en-francais.html[TestNG... en fran]
+* 2006-04-03: link:testng-and-netbeans-walk-into-a-bar.html[TestNG and NetBeans walk into a bar...]
+* 2006-02-27: link:announcing-testng-4-6.html[Announcing TestNG 4.6]
+* 2006-02-21: link:statistical-testing.html[Statistical testing]
+* 2006-02-08: link:distributed-testng.html[Distributed TestNG]
+* 2006-02-07: link:announcing-testng-4-5.html[Announcing TestNG 4.5]
+* 2006-01-15: link:testng-at-javaone.html[TestNG at JavaOne]
+
+== 2005
+
+* 2005-10-11: link:announcing-testng-4-0.html[Announcing TestNG 4.0]
+* 2005-10-03: link:java-in-action.html[Java in Action]
+* 2005-09-30: link:a-date-in-heaven-testng-and-beanshell.html[A date in heaven: TestNG and BeanShell]
+* 2005-08-31: link:porting-junit-extensions-to-testng.html[Porting JUnit extensions to TestNG]
+* 2005-08-15: link:quick-fix-for-junit.html[Quick Fix for JUnit]
+* 2005-08-08: link:announcing-testng-2-5.html[Announcing TestNG 2.5]
+* 2005-08-04: link:testng-in-ruby.html[TestNG in Ruby]
+* 2005-07-22: link:announcing-the-testng-intellij-plug-in.html[Announcing the TestNG IntelliJ plug-in]
+* 2005-07-18: link:testing-private-methods-you-bet.html[Testing private methods? You bet.]
+* 2005-07-05: link:announcing-testng-2-4.html[Announcing TestNG 2.4]
+* 2005-06-21: link:new-home-for-testng.html[New home for TestNG]
+* 2005-06-10: link:junit-4-overview.html[JUnit 4 overview]
+* 2005-04-12: link:announcing-testng-2-3.html[Announcing TestNG 2.3]
+* 2005-04-10: link:class-level-injection.html[Class-level injection]
+* 2005-04-07: link:dependency-injection-in-tests.html[Dependency injection in tests]
+* 2005-04-04: link:more-testng-articles.html[More TestNG articles]
+* 2005-03-29: link:testng-eclipse-plug-in-update-site.html[TestNG Eclipse plug-in update site]
+* 2005-03-28: link:announcing-the-testng-eclipse-plug-in.html[Announcing the TestNG Eclipse plug-in]
+* 2005-03-17: link:are-dependent-test-methods-really-evil.html[Are dependent test methods really evil?]
+* 2005-03-04: link:rerunning-failed-tests.html[Rerunning failed tests]
+* 2005-02-09: link:announcing-testng-2-1.html[Announcing TestNG 2.1]
+* 2005-02-01: link:testing-asynchronous-code.html[Testing asynchronous code]
+* 2005-01-24: link:xml-is-not-human-editable.html[XML is not human-editable]
+* 2005-01-11: link:testng-article-on-developerworks.html[TestNG article on DeveloperWorks]
+
+== 2004
+
+* 2004-12-08: link:javapolis-2004.html[JavaPolis 2004]
+* 2004-12-06: link:announcing-testng-2-0.html[Announcing TestNG 2.0!]
+* 2004-10-22: link:testing-a-testing-framework.html[Testing a testing framework]
+* 2004-10-14: link:testing-jms-and-asynchronous-code.html[Testing JMS and asynchronous code]
+* 2004-09-27: link:testngs-factory.html[TestNG's @Factory]
+* 2004-09-11: link:better-reporting-in-testng.html[Better reporting in TestNG]
+* 2004-09-09: link:suite-good-or-bad.html[suite() : good or bad?]
+* 2004-09-01: link:announcing-testng-1-0.html[Announcing TestNG 1.0!]
+* 2004-08-27: link:more-on-junit-and-multiple-instantiations.html[More on JUnit and multiple instantiations]
+* 2004-08-19: link:dependent-test-methods.html[Dependent test methods]
+* 2004-08-18: link:using-annotation-inheritance-for-testing.html[Using annotation inheritance for testing]
+* 2004-08-06: link:new-testng-now-with-groups-of-groups.html[New TestNG, now with groups of groups!]
+* 2004-07-24: link:configuration-injection-in-tests.html[Configuration injection in tests]
+* 2004-07-08: link:testng-precisions.html[TestNG precisions]
+* 2004-05-11: link:testng-updated.html[TestNG updated]
+* 2004-05-10: link:new-version-of-testng.html[New version of TestNG]
+* 2004-04-28: link:testng-testing-the-next-generation.html[TestNG: Testing, the Next Generation]

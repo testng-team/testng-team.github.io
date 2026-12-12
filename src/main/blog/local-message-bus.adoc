@@ -1,0 +1,63 @@
+= Local message bus
+Cédric Beust
+2010-07-26
+:page-original: https://beust.com/posts/local-message-bus/
+:nofooter:
+
+[NOTE]
+====
+Written by Cédric Beust and first published on 2010-07-26 on https://beust.com/posts/local-message-bus/[his blog]. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.
+
+This is a historical article. Some of the APIs or options it shows no longer exist: see the link:../index.html[current documentation].
+====
+
+link:index.html[All articles]
+
+Recently, I started wondering how I could improve the TestNG listener architecture.
+
+TestNG exposes a lot of different listeners, which users can specify before starting a test run (using either of the command line, ant, Maven, testng.xml or programmatically).
+
+These listeners tell you whenever:
+
+* A test succeeds, fails or is skipped.
+* A test method is about to be called and when it returns.
+* A configuration method starts or finishes (there are five types of each: suite, test, class, method and group, and you have a before and an after event for each).
+* A reporter should be notified to update its results (either at the end of the suite run or after each test methd). All these listeners are captured http://testng.org/javadocs/org/testng/IInvokedMethod.html[by] http://testng.org/javadocs/org/testng/IReporter.html[different] http://testng.org/javadocs/org/testng/ISuiteListener.html[interfaces] and they have evolved somewhat organically over these past six years as the needs and requests emerged, showing some overlap in functionalities and also requiring the awkward interface evolution that Java imposes (http://testng.org/javadocs/org/testng/IAnnotationTransformer.html[exhibit A] and http://testng.org/javadocs/org/testng/IAnnotationTransformer2.html[exhibit B]).
+
+One possible solution to such a problem is a message (or event) bus.
+
+Message buses have been around for a very long time and most of http://picasaweb.google.com/lh/photo/wTJOoGA-teAcWiq0fgWLW5W9A4YlyCGvBl_1gZdsJDM?feat=directlink[my PhD thesis] revolved around their usage and their impact on distributed applications. I even wrote one for my PhD called http://old.koalateam.com/ftp/pub/KoalaTalk/koalatalk.html[Koala Talk]. This was around 1993, almost twenty years ago.
+
+The _de facto_ standard in the Java world is the JMS specification, which has been implemented in many products such as ActiveMQ or RabbitMQ. Both the specification and implementations have been battle tested and proven to be of great usefulness for today's software.
+
+However, JMS is overkill for what I need to do. First of all in terms of functionalities, but also more simply because I need a local software bus, one that will always be passing messages within the same JVM. No network is necessary.
+
+The message bus model brings a lot of simplification to a listener heavy framework such as TestNG. Instead of having to decide which interface and which method are applicable when, all TestNG needs to do is publish events as a test run is progressing. Where these events get handled and who they eventually reach is resolved outside of the TestNG engine.
+
+Another benefit is that looking at the system in terms of events will allow to remove quite a bit of overlap. For example, in TestNG, you can be notified both when a suite finishes and when your reporter should start doing its work (generating reports). Most of the time, these events coincide.
+
+I started sketching out what such an API could look like and I came up with the following very early draft:
+
+[source,java]
+----
+public class App {
+  @Subscriber
+  public void event1(NotifyEvent ne) {
+    System.out.println("event1: " + ne);
+  }
+}
+
+
+
+MessageBus mb = new MessageBus();
+mb.register(new App());
+mb.post(new NotifyEvent("notify"));
+----
+
+Receivers describe the kind of events they are interested in and publishers simply post these events. With these ideas in mind, I started looking around to see if anything like this exists and I quickly came across http://eventbus.org/[EventBus], by Michael Bushe.
+
+EventBus turns out to be remarkably close to what I had in mind, including annotation support and type based dispatching. EventBus also supports all kinds of other mechanisms, some I had in mind (string based publishing with regexp matching, event inheritance) and a few others I didn't think of (vetos).
+
+EventBus seems to be very extensive, very well designed and tested (nice job, Michael!), but probably too big for what I need. It also contains quite a few ties to Swing because it apparently started as a support library for Swing applications that publish events (something that Swing developers have to deal with all the time). Admittedly, there is a portion of EventBus that seems to be graphic independent, but I haven't been able to really understand its full extent and whether it's possible to carve it out at all (I have no interest in dragging in Swing dependencies).
+
+Interestingly, it's the only library of that type that I was able to find, so before I dig further, has anyone heard of a framework allowing the kind of simple intra JVM publish/subscribe functionality I'm looking for?
