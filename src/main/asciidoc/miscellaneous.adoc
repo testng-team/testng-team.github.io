@@ -37,7 +37,7 @@ Here are several articles and presentations about TestNG (English, French, Germa
 * https://www-128.ibm.com/developerworks/forums/dw_thread.jsp?forum=812&thread=110765&cat=10[Code coverage of TestNG tests with Cobertura (Andrew Glover, March 2006)]
 * https://beust.com/posts/statistical-testing/[Statistical Testing (Cédric Beust, February 2006)]
 * https://bill.dudney.net/roller/page/bill?entry=testng_is_a_leap_beyond[TestNG and JUnit (Bill Dudney, February 2006)]
-* https://beust.com/posts/distributed-testng/[Distributed TestNG (Cédric Beust, February 2006)]
+* https://web.archive.org/web/20170804222513/https://beust.com/weblog2/archives/000362.html[Distributed TestNG (Cédric Beust, February 2006)]
 * https://erik.thauvin.net/blog/news.jsp?date=2006-01-29#418[Testing private methods (Erik Thauvin, January 2006)]
 * https://blog.hibernate.org/cgi-bin/blosxom.cgi/2005/11/24#ejb3withtestng[Testing EJB3 with TestNG (Christian Bauer, November 2005)]
 * https://www.vanwardtechnologies.com/cedricb01.php[Vanward Technologies interview (October 2005)]
