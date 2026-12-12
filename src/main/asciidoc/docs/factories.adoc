@@ -6,7 +6,8 @@ Factories allow you to create tests dynamically. For example, imagine you want t
 
 ----
 public class TestWebServer {
-  @Test(parameters = { "number-of-times" })
+  @Parameters("number-of-times")
+  @Test
   public void accessPage(int numberOfTimes) {
     while (numberOfTimes-- > 0) {
      // access the web page
