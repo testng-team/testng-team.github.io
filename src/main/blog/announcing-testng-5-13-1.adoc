@@ -1,0 +1,77 @@
+= Announcing TestNG 5.13.1
+Cédric Beust
+2010-08-05
+:page-original: https://beust.com/posts/announcing-testng-5-13-1/
+:nofooter:
+
+[NOTE]
+====
+Written by Cédric Beust and first published on 2010-08-05 on https://beust.com/posts/announcing-testng-5-13-1/[his blog]. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.
+
+This is a historical article. Some of the APIs or options it shows no longer exist: see the link:../index.html[current documentation].
+====
+
+link:index.html[All articles]
+
+TestNG 5.13.1 is now available. The previous release was just three months ago, but as you can see below, a lot of fixes went into this new version. A big thanks to everyone who helped (hopefully credited below), and especially to Nalin Makar, who made some major contributions to TestNG these past months.
+
+You can either download TestNG http://testng.org/doc/download.html[from the web site] or from Maven:
+
+[source,text]
+----
+      org.testng
+      testng
+      5.13.1
+      test
+----
+
+Here is the complete list of changes, please refer to http://testng.org[the documentation] for more details.
+
+== TestNG
+
+* _Added:_ -methods
+* _Added:_ -configfailurepolicy (Todd Quessenberry)
+* _Added:_ -methodselectors (Todd Quessenberry)
+* _Added:_ `@NoInjection`
+* _Added:_ `<test preserve-order="true">`
+* _Added:_ -testnames (command line) and testnames (ant)
+* _Added:_ New ant task tag: propertyset (Todd Wells)
+* _Added:_ `ITestNGListenerFactory`
+* _Added:_ Passing command line properties via the ant task and doc update (Todd Wells)
+* _Added:_ Hierarchical XmlSuites (Nalin Makar)
+* _Added:_ `Reporter#clear()`
+* _Fixed:_ NullPointerException when a suite produces no results (Cefn Hoile)
+* _Fixed:_ Identical configuration methods were not always invoked in the correct order in superclasses (Nalin Makar)
+* _Fixed:_ `@DataProvider(parallel = true)` was passing incorrect parameters with injection
+* _Fixed:_ Replaced `@Test(sequential)` with `@Test(singleThreaded)`
+* _Fixed:_ If inherited configuration methods had defined deps, they could be invoked in incorrect order (Nalin Makar)
+* _Fixed:_ Initialize all Suite/Test runners at beginning to catch configuration issues right at start (Nalin Makar)
+* _Fixed:_ Issue7: Issue86 Incorrect dates reported for configuration methods
+* _Fixed:_ Issue24: OOM errors in SuiteHTMLReporter (Nalin Makar)
+* _Fixed:_ Time outs specified in XML were not honored for
+* _Fixed:_ and time outs were hardcoded, they now honor their time-out attribute
+* _Fixed:_ TestNG was hanging if no test methods were found
+* _Fixed:_ `onTestSuccess()` was called after `@AfterMethod` instead of after the test method (test: test.listener.ListenerTest)
+* _Fixed:_ XML test results contained `skipfailedinvocationCounts` instead of `skipfailedinvocationcounts`
+* _Fixed:_ Issue4 assertEquals for primitive arrays, Issue34 assertNull javadoc updated
+* _Fixed:_ Issue78 NPE with non-public class. Now throws TestNG exception
+* _Fixed:_ NPE with `@Optional` null parameters (Yves Dessertine)
+* _Fixed:_ TESTNG-387 TestNG not rerunning test method with the right data set from Data Provider (Fran??ois Reynaud)
+* _Fixed:_ Show correct number of pass/failed numbers for tests using @DataProvider
+* _Fixed:_ Return correct method status and exception (if any) in `InvokedMethodListener.afterInvocation()`
+* _Fixed:_ Trivial fixes: TESTNG-241 (log message at Info), Issue2 (throw SAXException and not NPE for invalid testng xml)
+* _Fixed:_ Configuration methods couldn't depend on an abstract method (Nalin Makar)
+* _Fixed:_ `TestNG#setTestClasse`s was not resetting m_suites
+* _Fixed:_ Exceptions thrown by `IInvokedMethodListeners` were not caught (Nalin Makar)
+* _Fixed:_ `@Listeners` now works on base classes as well
+* _Fixed:_ Test priorities were not working properly in non-parallel mode
+* _Fixed:_ `@Listeners` wasn't working properly with ITestListener
+
+== Eclipse
+
+* _Fixed:_ TESTNG-395 New wizard was creating classes called "NewTest"
+* _Fixed:_ TESTNG-397 Class level @Test was preventing groups from showing up in the launch configuration
+
+== Doc
+
+* Updated Maven documentation (Brett Porter)

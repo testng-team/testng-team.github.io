@@ -1,0 +1,35 @@
+= Quick Fix for JUnit
+Cédric Beust
+2005-08-15
+:page-original: https://beust.com/posts/quick-fix-for-junit/
+:nofooter:
+
+[NOTE]
+====
+Written by Cédric Beust and first published on 2005-08-15 on https://beust.com/posts/quick-fix-for-junit/[his blog]. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.
+
+This is a historical article. Some of the APIs or options it shows no longer exist: see the link:../index.html[current documentation].
+====
+
+link:index.html[All articles]
+
+The http://testng.org/doc/idea.html[TestNG IDEA plug-in] has an interesting feature that I just implemented in the http://testng.org/doc/eclipse.html[Eclipse plug-in]:  if you press Ctrl-1 (Quick Fix) on a JUnit test class, the plug-in will give you the option to convert it to TestNG, either with JDK5 annotations:
+
+image:images/quickfix1.png[images/quickfix1]
+
+or JavaDoc annotations:
+
+image:images/quickfix2.png[images/quickfix2]
+
+The operations performed by this extension are very simple:
+
+* Remove all the JUnit imports
+* Add TestNG imports (for JDK5 annotations only)
+* Import `AssertJUnit`
+* Remove `extends TestCase`
+* Add `@Test` annotations on top of any method that starts with "test"
+* Add `@Configuration(beforeTestMethod = true)` on top of `setUp()`
+* Add `@Configuration(afterestMethod = true)` on top of ` tearDown()`
+* Add `@Factory` on top of `suite()`
+
+And that's it!  These are fairly simple changes and again, I am struck at how intuitive the Eclipse API is.  Manipulating the AST is a real pleasure and as you can see above, the `ASTRewriter` gives you a lot of goodies for free, among which unlimited undo and a nice preview window.

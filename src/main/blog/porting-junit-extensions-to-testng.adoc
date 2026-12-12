@@ -1,0 +1,26 @@
+= Porting JUnit extensions to TestNG
+Cédric Beust
+2005-08-31
+:page-original: https://beust.com/posts/porting-junit-extensions-to-testng/
+:nofooter:
+
+[NOTE]
+====
+Written by Cédric Beust and first published on 2005-08-31 on https://beust.com/posts/porting-junit-extensions-to-testng/[his blog]. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.
+
+This is a historical article. Some of the APIs or options it shows no longer exist: see the link:../index.html[current documentation].
+====
+
+link:index.html[All articles]
+
+image:http://www.dbunit.org/images/dbunit-logo.jpg[http://www.dbunit.org/images/dbunit-logo]
+
+Phil Zoio wrote http://www.realsolve.co.uk/site/tech/blog.php?name=philzoio&mydate=20050826[ an interesting article] describing his experience porting a JUnit extension (http://www.dbunit.org/[DBUnit]) over to http://testng.org[TestNG].
+
+The bottom line:  it's very easy.
+
+The nice thing about JUnit extensions is that they usually interface with JUnit in a very simple manner:  by providing their own base class (which you need to extend) and their own `setUp()\'\'/tearDown()` methods (which you need to call in your own `setUp()\'\'/tearDown()`).  And this if course very easy to emulate with TestNG.
+
+With that in mind, using existing JUnit extensions with TestNG is straightforward, as Phil convincingly demonstrates.
+
+Phil actually went even further and leveraged the finer TestNG `@Configuration` methods to provide a `DBUnit` TestNG extension that's even more flexible than its JUnit counterpart.

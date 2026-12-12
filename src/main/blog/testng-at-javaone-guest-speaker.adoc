@@ -1,0 +1,20 @@
+= TestNG at JavaOne: guest speaker
+Cédric Beust
+2006-05-09
+:page-original: https://beust.com/posts/testng-at-javaone-guest-speaker/
+:nofooter:
+
+[NOTE]
+====
+Written by Cédric Beust and first published on 2006-05-09 on https://beust.com/posts/testng-at-javaone-guest-speaker/[his blog]. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.
+
+This is a historical article. Some of the APIs or options it shows no longer exist: see the link:../index.html[current documentation].
+====
+
+link:index.html[All articles]
+
+image:http://blogs.sun.com/roller/resources/tor/javaone.gif[http://blogs.sun.com/roller/resources/tor/javaone]
+
+As I mentioned in a link:testng-at-javaone-guest-speaker.html[previous entry], I will not be able to attend JavaOne this year, so I'm happy to announce that http://jroller.com/page/fate[Hani] has kindly accepted to give the TestNG talk on my behalf.  Come meet the BileBoy in person and leave with a brand new outlook on Java testing!
+
+See you all in a few weeks.

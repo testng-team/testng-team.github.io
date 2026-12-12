@@ -1,0 +1,50 @@
+= One click test conversions
+Cédric Beust
+2011-01-04
+:page-original: https://beust.com/posts/one-click-test-conversions/
+:nofooter:
+
+[NOTE]
+====
+Written by Cédric Beust and first published on 2011-01-04 on https://beust.com/posts/one-click-test-conversions/[his blog]. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.
+
+This is a historical article. Some of the APIs or options it shows no longer exist: see the link:../index.html[current documentation].
+====
+
+link:index.html[All articles]
+
+If converting your tests to TestNG is one of your new year's resolution, you are in luck.
+
+Introducing the improved JUnit to TestNG converter.
+
+A couple of months ago, I gave a preview of the link:eclipse-and-testng-the-next-next-generation.html[new features in the TestNG Eclipse plug-in] and I observed that more and more people were converting their tests from JUnit 3 *and* JUnit 4 to TestNG. This latter was a surprise to me since I never really expected anyone would want to move away from JUnit 4 once they have migrated to it.
+
+TestNG has long supported individual class conversions in the form of Quick Fixes:
+
+image:http://testng.org/pictures/convert1.png[http://testng.org/pictures/convert1]
+
+I recently expanded this support and turned it into a full refactoring, which means that you can now apply it to entire packages, source folders or even projects.
+
+To use it, http://testng.org/doc/download.html[install the latest TestNG Eclipse plug-in], open your _Package Explorer_ and right click on either a package, a source folder or a project:
+
+image:images/menu-convert1.png[images/menu-convert1]
+
+The refactoring wizard contains two pages.
+
+The first one lets you customize the `testng.xml` that's about to be generated (you can also choose not to generate one):
+
+image:images/menu-convert2.png[images/menu-convert2]
+
+The next page shows you a view with all the changes that are about to be made to your source files. These changes are similar to the ones made with the Quick Fix except that they now apply to multiple files:
+
+image:images/menu-convert3.png[images/menu-convert3]
+
+On this page, you can exclude certain files from being converted, and when you're happy, press the Finish button.
+
+Like all refactorings in Eclipse, you can undo your changes in one click if you change your mind:
+
+image:images/menu-convert4.png[images/menu-convert4]
+
+In a next post, I'll show how you can use this new functionality to help you check that your unit tests are as isolated as you think they are.
+
+Now go ahead and convert your tests, that's one less new year's resolution you have to worry about!

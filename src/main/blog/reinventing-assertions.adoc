@@ -1,0 +1,169 @@
+= Reinventing assertions
+Cédric Beust
+2012-07-29
+:page-original: https://beust.com/posts/reinventing-assertions/
+:nofooter:
+
+[NOTE]
+====
+Written by Cédric Beust and first published on 2012-07-29 on https://beust.com/posts/reinventing-assertions/[his blog]. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.
+
+This is a historical article. Some of the APIs or options it shows no longer exist: see the link:../index.html[current documentation].
+====
+
+link:index.html[All articles]
+
+If you have ever written a test in Java, you are undoubtedly familiar with the `Assert` class:
+
+[source,java]
+----
+  Assert.assertEquals(result, expected);
+----
+
+Java 5 introduced the `assert` keyword, but because it wasn't enabled by default, the world of testing has continued to use the `Assert` class.
+
+I've always been bothered by the fact that the methods on this class are static, which shouldn't come as a surprise since getting rid of statics in my test code base was one of the motivating factors I had for creating TestNG.
+
+Over the past years, I have received an increasing number of requests to make assertions more flexible in order to support various scenarios:
+
+* Logging all the assertions as they are happening, even if they succeed.
+* Accumulating the results of multiple assertions inside a test method but not failing until the end of the method.
+* Performing a certain operation whenever an assertion fails (for example, taking a screen shot of the browser, as is often required in Selenium).
+
+I decided that the time had come to revisit assertions in order to make it more flexible so it can accomodate all these real world scenarios.
+
+The first step is to create a new assertion class that supports exactly the same methods as `Assert` but without these methods being static. Here is a test that uses this new assertion class:
+
+[source,java]
+----
+import org.testng.asserts.Assertion;
+@Test
+public class A {
+  private Assertion m_assert = new Assertion();
+  public void test1() {
+    m_assert.assertTrue(true, "test1()");
+  }
+}
+----
+
+On top of having all its assertion methods being instance methods and not static ones, the class `Assertion` defines several life cycle methods that subclasses can override. Here is the list as it stands today:
+
+* `onBeforeAssert()`
+* `executeAssert()`
+* `onAssertSuccess()`
+* `onAssertFailure()`
+* `onAfterAssert()` I'm not going to go into details right now, these names should be self-explanatory. All these methods receive an instance of `IAssert` in parameter which captures the assert that's about to be run:
+
+[source,java]
+----
+public interface IAssert {
+  public String getMessage();
+  public void doAssert();
+}
+----
+
+For example, here is what a class that logs each assert would look like:
+
+[source,java]
+----
+public class LoggingAssert extends Assertion {
+  private List<String> m_messages = Lists.newArrayList();
+  @Override
+  public void onBeforeAssert(IAssert a) {
+    m_messages.add("Test:" + a.getMessage());
+  }
+  public List<String> getMessages() {
+    return m_messages;
+  }
+}
+----
+
+Here's how to use this class in your test:
+
+[source,java]
+----
+@Test
+public class A {
+  private LoggingAssert m_assert = new LoggingAssert();
+  public void test1() {
+    m_assert.assertTrue(true, "test1()");
+  }
+  public void test2() {
+    m_assert.assertTrue(true, "test2()");
+  }
+  @AfterClass
+  public void ac() {
+    System.out.println("Tests run in this class:" + m_assert.getMessages());
+  }
+}
+----
+
+Now let's take a look at the implementation of a "soft assert" class: we want each assert to just run but not throw an exception if it fails. Instead, we just want to record it and once we've reached the end of the class (or the suite), assert the whole result.
+
+Here a simple implementation of such a class. The idea is simply to override the `executeAssert()` and if an exception occurs, catch it, store it and carry on:
+
+[source,java]
+----
+public class SoftAssert extends Assertion {
+  private Map<AssertionError, IAssert> m_errors = Maps.newHashMap();
+  @Override
+  public void executeAssert(IAssert a) {
+    try {
+      a.doAssert();
+    } catch(AssertionError ex) {
+      m_errors.put(ex, a);
+    }
+  }
+  public void assertAll() {
+    if (! m_errors.isEmpty()) {
+      StringBuilder sb =
+            new StringBuilder("The following asserts failed:\n");
+      boolean first = true;
+      for (Map.Entry<AssertionError, IAssert> ae : m_errors.entrySet()) {
+        if (first) {
+          first = false;
+        } else {
+          sb.append(", ");
+        }
+        sb.append(ae.getValue().getMessage());
+      }
+      throw new AssertionError(sb.toString());
+    }
+  }
+}
+----
+
+How to use it:
+
+[source,java]
+----
+@Test
+public class A {
+  private SoftAssert m_assert = new SoftAssert();
+  public void multiple() {
+    m_assert.assertTrue(true, "Success 1");
+    m_assert.assertTrue(true, "Success 2");
+    m_assert.assertTrue(false, "Failure 1");
+    m_assert.assertTrue(true, "Success 3");
+    m_assert.assertTrue(false, "Failure 2");
+    m_assert.assertAll();
+  }
+}
+----
+
+The result:
+
+[source,text]
+----
+FAILED: multiple
+java.lang.AssertionError: The following asserts failed:
+Failure 2, Failure 1
+    at org.testng.SoftAssert.assertAll(SoftAssert.java:32)
+----
+
+On top of the default new assertion classes that TestNG will ship with, I expect the following techniques to become fairly common:
+
+* Using different assertion instance fields to mix and match the type of assertions depending on which one you need
+* Extending the assertion classes to add new methods or override specific ones.
+
+Of course, the older (static) `Assert` class will continue to work in TestNG, but starting with the next TestNG version, consider using `Assertion` in your test code to gain some additional flexibility. And as always, feel free to send me your feedback, especially now that this implementation hasn't officially shipped yet.

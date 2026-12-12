@@ -1,0 +1,20 @@
+= Java in Action
+Cédric Beust
+2005-10-03
+:page-original: https://beust.com/posts/java-in-action/
+:nofooter:
+
+[NOTE]
+====
+Written by Cédric Beust and first published on 2005-10-03 on https://beust.com/posts/java-in-action/[his blog]. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.
+
+This is a historical article. Some of the APIs or options it shows no longer exist: see the link:../index.html[current documentation].
+====
+
+link:index.html[All articles]
+
+image:http://javainaction.techtarget.com/images/_header_logo.gif[http://javainaction.techtarget.com/images/_header_logo]
+
+I am flying to Orlando, Florida, tomorrow, for http://javainaction.com[Java in Action].  The http://testng.org[TestNG] presentation is Wednesday, and I guarantee that it will drastically change the way you think about testing.
+
+Hope to see you there!

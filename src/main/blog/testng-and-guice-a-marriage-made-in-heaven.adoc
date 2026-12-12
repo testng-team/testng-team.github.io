@@ -1,0 +1,65 @@
+= TestNG and Guice: a marriage made in heaven
+Cédric Beust
+2010-12-10
+:page-original: https://beust.com/posts/testng-and-guice-a-marriage-made-in-heaven/
+:nofooter:
+
+[NOTE]
+====
+Written by Cédric Beust and first published on 2010-12-10 on https://beust.com/posts/testng-and-guice-a-marriage-made-in-heaven/[his blog]. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.
+
+This is a historical article. Some of the APIs or options it shows no longer exist: see the link:../index.html[current documentation].
+====
+
+link:index.html[All articles]
+
+TestNG has allowed users to control the instantation of their objects for a while now (around 2007).
+
+This is enabled by the `IObjectFactory` interface:
+
+[source,java]
+----
+public interface IObjectFactory extends Serializable {
+  Object newInstance(Constructor constructor, Object... params);
+}
+----
+
+Implement this interface, let TestNG know about your implementation and whenever TestNG needs to instantiate a test class, it will call the `newInstance` method of your object factory. This allows for a lot of flexibility, and interestingly, this interface appeared in the TestNG distribution long before Dependency Injection became as popular as it is today.
+
+http://testng.org/javadocs/org/testng/IObjectFactory.html[`IObjectFactory`] has been very useful to TestNG users throughout the years, but the emergence of Dependency Injection has made its existence even more important. More and more TestNG users want to inject their test classes with DI frameworks, and over the past few months, I have noticed a sharp increase in http://code.google.com/p/google-guice/[Guice] users.
+
+`IObjectFactory` obviously works great with Guice (and Hani and I documented this extensively in http://www.amazon.com/Next-Generation-Java-Testing-ebook/dp/B0013TOXIW[our book]) but the increased number of questions on the http://groups.google.com/group/testng-users[mailing-list] prompted me to wonder if I couldn't make this easier on Guice users.
+
+As it turns out, the answer is yes.
+
+Meet my little new friend, the `guiceModule` attribute:
+
+[source,java]
+----
+@Test(guiceModule = GuiceExampleModule.class)
+public class GuiceTest {
+  @Inject
+  ISingleton m_singleton;
+  @Test
+  public void singletonShouldWork() {
+    m_singleton.doSomething();
+  }
+}
+----
+
+And that's it! No need for `IObjectFactory` or modifying your build files, everything you need is contained in this new `guiceModule` attribute of the `@Test` annotation.
+
+Obviously, this module needs to create the necessary bindings for the `@Inject` annotation to work properly, for example:
+
+[source,java]
+----
+public class GuiceExampleModule implements Module {
+  @Override
+  public void configure(Binder binder) {
+    binder.bind(ISingleton.class).to(ExampleSingleton.class)
+        .in(Singleton.class);
+  }
+}
+----
+
+With this new attribute, using TestNG with Guice has never been easier. Try it for yourself, http://testng.org/beta[download the beta] and http://groups.google.com/group/testng-users[tell us what you think!]

@@ -1,0 +1,28 @@
+= Announcing the TestNG Eclipse plug-in
+Cédric Beust
+2005-03-28
+:page-original: https://beust.com/posts/announcing-the-testng-eclipse-plug-in/
+:nofooter:
+
+[NOTE]
+====
+Written by Cédric Beust and first published on 2005-03-28 on https://beust.com/posts/announcing-the-testng-eclipse-plug-in/[his blog]. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.
+
+This is a historical article. Some of the APIs or options it shows no longer exist: see the link:../index.html[current documentation].
+====
+
+link:index.html[All articles]
+
+image:https://testng.org/pictures/success.png[https://testng.org/pictures/success]
+
+The TestNG team is happy to announce the first release of the TestNG Eclipse plug-in.  This first release covers the basic functionalities of TestNG, among which:
+
+* Multiple ways to launch tests (from a method, from a class, groups or an entire suite).
+* Convenient report view that lets you directly jump to failed tests.
+
+Please note that this plug-in only works with Eclipse 3.1 since it uses annotations (we recommend download the latest stable milestone).
+
+The plug-in was developed by the indefatigable Alexandru Popescu who has worked around the clock (literally) to get it done.  Thank you so much, Alex!
+
+* http://testng.org/doc/download.html[Eclipse plug-in download].
+* http://testng.org/doc/eclipse.html[Eclipse plug-in documentation and screenshots.]

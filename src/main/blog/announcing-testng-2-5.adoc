@@ -1,0 +1,64 @@
+= Announcing TestNG 2.5
+Cédric Beust
+2005-08-08
+:page-original: https://beust.com/posts/announcing-testng-2-5/
+:nofooter:
+
+[NOTE]
+====
+Written by Cédric Beust and first published on 2005-08-08 on https://beust.com/posts/announcing-testng-2-5/[his blog]. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.
+
+This is a historical article. Some of the APIs or options it shows no longer exist: see the link:../index.html[current documentation].
+====
+
+link:index.html[All articles]
+
+image:http://testng.org/pictures/idea-output.png[http://testng.org/pictures/idea-output]
+
+The TestNG team is happy to announce the release of TestNG 2.5.
+
+Highlights of this release:
+
+* A http://testng.org[brand new Web site].
+* An IDEA plug-in, courtesy of Hani Suleiman and http://www.talios.com/testngj010.htm[Mark Derricutt].
+* An improved Maven plug-in.
+* You can now specify entire packages in `testng.xml` instead of enumerating all your test classes.
+* `alwaysRun` configuration methods:  if a test fails, any configuration methods annotated with this boolean will always be run, regardless of whether something wrong happened during the tests.
+* Package support in `testng.xml`.
+
+The full list of changes is included below.
+
+The Eclipse plug-in has also been updated (2.5.0) and is available from the update site (</posts/hippie-completion-in-eclipse>) or downloadable as a zip file from http://testng.org/download.html[http://testng.org].
+
+Thanks a lot to everyone who contributed to this release, it's a pretty major step for TestNG!
+
+_Change list for TestNG 2.5 +
+_ +
+*Core*
+
+* Added: `ITestListener.onTestStart(ITestResult)`
+* Added: Support for `<packages>`
+* Fixed: `@Configuration` methods were not invoked with individual test methods
+* Added: Resource files for easier ant `taskdefs`
+* Fixed: Bug with `ExpectedExceptions`
+* Fixed: Didn't support nested factory classes
+* Fixed: NPE if `-target` is omitted with JDK 1.4
+* Fixed: `@Configuration` failures in a class would cause other classes to fail
+* Fixed: `beforeTestClass/afterTestClass` were broken for a pathological case
+* Added: `@Configuration(alwaysRun)`
+* Added: `JUnitConverter` task
+* Fixed: < and > characters in reports were not escaped
+
+*Eclipse plug-in:*
+
+* Fixed: Class dialog wasn't showing `@Factory` classes
+
+*IDEA plug-in:*
+
+* First release!
+
+*Documentation:*
+
+* Added: Brand new look!!!
+* Added: Section on `testng.xml`
+* Fixed: Numbering of sections

@@ -1,0 +1,18 @@
+= Better reporting in TestNG
+Cédric Beust
+2004-09-11
+:page-original: https://beust.com/posts/better-reporting-in-testng/
+:nofooter:
+
+[NOTE]
+====
+Written by Cédric Beust and first published on 2004-09-11 on https://beust.com/posts/better-reporting-in-testng/[his blog]. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.
+
+This is a historical article. Some of the APIs or options it shows no longer exist: see the link:../index.html[current documentation].
+====
+
+link:index.html[All articles]
+
+I have improved the reporting made by https://testng.org[TestNG] to give you more information on your last test run, and more precisely:
+
+https://testng.org/test-output/groups.html[*The list of groups with their methods*]. When you write your test methods and assign them to certain groups, you might lose track of which method belongs to which groups since these groups can span over different classes. This view allows you to quickly see the list of groups and which methods are in them, which makes it easy to see, for example, which tests are in the "broken" group (and therefore are in need to be fixed) or how many methods your "functest" group really contains. https://testng.org/test-output/methods.html[*The sequence of method invocations*]. This is a list of all the methods that were invoked during your test, sorted chronologically. This is a good way to make sure that your configuration methods are being invoked correctly or that your inclusion and exclusion of test methods is as you expect it. As you can see from this view, configuration class methods are invoked before the instantiation of your test class and after the last test method has run, while configuration methods methods are being invoked "around" each test method. I am still not quite satisfied with the way the https://testng.org/test-output/index.html[main page] looks, so if you have suggestions to improve it, please let me know.

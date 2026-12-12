@@ -1,0 +1,26 @@
+= TestNG anniversary
+Cédric Beust
+2010-04-28
+:page-original: https://beust.com/posts/testng-anniversary/
+:nofooter:
+
+[NOTE]
+====
+Written by Cédric Beust and first published on 2010-04-28 on https://beust.com/posts/testng-anniversary/[his blog]. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.
+
+This is a historical article. Some of the APIs or options it shows no longer exist: see the link:../index.html[current documentation].
+====
+
+link:index.html[All articles]
+
+image:images/birthday-cake.png[images/birthday-cake]
+
+I was updating the http://testng.org[TestNG home page] to include the information about the recent availability of version 5.12 in the Maven repository (http://brettporter.wordpress.com/2010/04/29/testng-5-12-available-for-maven-users/[check it out]!) when I noticed that I created this page exactly six years and one day ago.
+
+Wow... Six years.
+
+I believe it took me a few months to implement v1.0, so TestNG is actually a bit older than that.
+
+If you had asked me then if I thought I would still be working on TestNG six years later, I would have politely nodded while wondering from what mental institution you escaped.
+
+Big thanks to the TestNG community for accompanying me through this fantastic journey, and looking forward to more awesome testing, next generation style.

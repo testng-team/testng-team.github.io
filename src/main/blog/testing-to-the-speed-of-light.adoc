@@ -1,0 +1,28 @@
+= Testing to the speed of light
+Cédric Beust
+2011-01-19
+:page-original: https://beust.com/posts/testing-to-the-speed-of-light/
+:nofooter:
+
+[NOTE]
+====
+Written by Cédric Beust and first published on 2011-01-19 on https://beust.com/posts/testing-to-the-speed-of-light/[his blog]. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.
+
+This is a historical article. Some of the APIs or options it shows no longer exist: see the link:../index.html[current documentation].
+====
+
+link:index.html[All articles]
+
+When you are under pressure to ship a feature, every little detail that makes your coding process faster counts. Especially when it's about writing tests. For example, if you are one of the many people who don't use TDD, you first write a class, iterate a few times over the initial implementation and when you've reached a point where you are satisfied, you are ready to write a test for it.
+
+With TestNG and Eclipse, writing tests just became easier.
+
+The "New TestNG class" wizard has just received a new page that looks at the Java file that's currently in your editor and then allows you to select public methods in it. Methods selected in this page will be automatically included in the generated test class, with a default implementation that throws an exception, so you don't forget to implement it:
+
+image:http://testng.org/pictures/new-2.png[http://testng.org/pictures/new-2]
+
+The wizard is also pretty clever in trying to stay as much out of the way as possible. For example, it will automatically detect the package, come up with a test class name and, more importantly, it will guess what is the most appropriate directory for your test class. For example, if you are using Maven, this directory will be `src/test/java`:
+
+image:http://testng.org/pictures/new-3.png[http://testng.org/pictures/new-3]
+
+http://testng.org/doc/eclipse.html[Happy testing!]

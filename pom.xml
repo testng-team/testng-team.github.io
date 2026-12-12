@@ -47,6 +47,24 @@
                             <backend>html5</backend>
                         </configuration>
                     </execution>
+                    <execution>
+                        <!-- Cédric Beust's TestNG articles, served under /blog/. -->
+                        <id>convert-blog-to-html</id>
+                        <phase>generate-resources</phase>
+                        <goals>
+                            <goal>process-asciidoc</goal>
+                        </goals>
+                        <configuration>
+                            <sourceDirectory>${project.basedir}/src/main/blog</sourceDirectory>
+                            <outputDirectory>${project.build.directory}/html/blog</outputDirectory>
+                            <attributes>
+                                <source-highlighter>prettify</source-highlighter>
+                                <icons>font</icons>
+                                <linkcss>true</linkcss>
+                            </attributes>
+                            <backend>html5</backend>
+                        </configuration>
+                    </execution>
                 </executions>
             </plugin>
             <plugin>

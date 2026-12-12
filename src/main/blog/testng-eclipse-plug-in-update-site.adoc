@@ -1,0 +1,16 @@
+= TestNG Eclipse plug-in update site
+Cédric Beust
+2005-03-29
+:page-original: https://beust.com/posts/testng-eclipse-plug-in-update-site/
+:nofooter:
+
+[NOTE]
+====
+Written by Cédric Beust and first published on 2005-03-29 on https://beust.com/posts/testng-eclipse-plug-in-update-site/[his blog]. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.
+
+This is a historical article. Some of the APIs or options it shows no longer exist: see the link:../index.html[current documentation].
+====
+
+link:index.html[All articles]
+
+By popular demand, I created an update site for the TestNG Eclipse plug-in.  The update site is _</posts/hippie-completion-in-eclipse>_ and instructions to install the plug-in can be found https://testng.org#download[here].

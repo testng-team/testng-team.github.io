@@ -1,0 +1,26 @@
+= TestNG... en fran
+Cédric Beust
+2006-04-05
+:page-original: https://beust.com/posts/testng-en-francais/
+:nofooter:
+
+[NOTE]
+====
+Written by Cédric Beust and first published on 2006-04-05 on https://beust.com/posts/testng-en-francais/[his blog]. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.
+
+This is a historical article. Some of the APIs or options it shows no longer exist: see the link:../index.html[current documentation].
+====
+
+link:index.html[All articles]
+
+image:images/le-framework-testng.png[images/le-framework-testng]
+
+We're going global with this baby!
+
+I just received notification from Sébastien Palud that his http://www.spalud.info/testng/[French TestNG Web site] is now live.  And I have to say it looks fantastic (much better than my TestNG pages, to tell the truth... maybe I should hire Sébastien to revamp http://testng.org).
+
+On his site, Sébastien covers a lot of TestNG topics:  short introduction, simple annotations, more complex annotations, how to launch a test, the description of `testng.xml` and various examples using some of the advanced functionalities such as parameters, data providers the reports, etc...
+
+I have to say Sébastien did an amazing job and he went further than I ever thought was possible:  his pages are extremely well written, contain many annotated screenshots (check out his http://www.spalud.info/testng/PreparationLancement/plugin_config.jpg[ Eclipse's screenshot], the http://www.spalud.info/testng/PreparationLancement/PluginOk.png[result of a launch] or the http://www.spalud.info/testng/PreparationLancement/testng-dtd.jpg[DTD diagram]) and detailed explanations on how to become a proficient TestNG author in no time.
+
+Congratulations, Sébastien, looking forward to seeing your site expand and helping the francophile community get up to speed with TestNG!

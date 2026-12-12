@@ -1,0 +1,19 @@
+= TestNG news
+Cédric Beust
+2011-04-04
+:page-original: https://beust.com/posts/testng-news/
+:nofooter:
+
+[NOTE]
+====
+Written by Cédric Beust and first published on 2011-04-04 on https://beust.com/posts/testng-news/[his blog]. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.
+
+This is a historical article. Some of the APIs or options it shows no longer exist: see the link:../index.html[current documentation].
+====
+
+link:index.html[All articles]
+
+A couple of quick TestNG related news items:
+
+* Over at OpenGamma, Stephen Colebourne and Kirk Wylie proceeded to move their (rather large) JUnit 4 code base over to TestNG. They describe their experience in http://www.opengamma.com/blog/2011/04/04/converting-opengamma-junit-testng[this blog post].
+* http://www.nujk.com/junit-vs-testng[A discussion and comparison between JUnit and TestNG.]
