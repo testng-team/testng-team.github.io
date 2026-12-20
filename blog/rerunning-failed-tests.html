@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Asciidoctor 2.0.18">
+<meta name="author" content="Cédric Beust">
+<title>Rerunning failed tests</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,300italic,400,400italic,600,600italic%7CNoto+Serif:400,400italic,700,700italic%7CDroid+Sans+Mono:400,700">
+<link rel="stylesheet" href="./asciidoctor.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/prettify.min.css">
+</head>
+<body class="article">
+<div id="header">
+<h1>Rerunning failed tests</h1>
+<div class="details">
+<span id="author" class="author">Cédric Beust</span><br>
+<span id="revdate">2005-03-04</span>
+</div>
+</div>
+<div id="content">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Written by Cédric Beust and first published on 2005-03-04 on <a href="https://beust.com/posts/rerunning-failed-tests/">his blog</a>. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.</p>
+</div>
+<div class="paragraph">
+<p>This is a historical article. Some of the APIs or options it shows no longer exist: see the <a href="../index.html">current documentation</a>.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p><a href="index.html">All articles</a></p>
+</div>
+<div class="paragraph">
+<p>I was chatting with Hani last night and two interesting ideas came up:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>**Repeating failed tests.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>**When a test run shows several failed tests, the first thing that developers want to do is rerun only those tests that failed, and not the entire suite.  An easy way to implement this with TestNG is to generate a <code>testng-failed.xml</code> file that contains all the methods that failed.  If you need to rerun these failed tests, just invoke TestNG with this XML file and you are done.</p>
+</div>
+<div class="paragraph">
+<p>The only challenge here is that this file also needs to include all the methods that the failed tests depend upon, but that&#8217;s pretty easy since TestNG already supports this.</p>
+</div>
+<div class="paragraph">
+<p>This feature also illustrates the importance of separating your test static model (business logic) from the runtime model (which tests are run).  If you wanted to provide a similar feature with JUnit, you would need to generate some Java code creating a TestSuite containing all the failed tests (making sure you get the imports right, etc&#8230;&#8203;) and compile this suite, or by generating an ant file with the correct decorator.<br>
+ </p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Concurrent testing.</strong></p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The original idea was to be have the testing framework invoke a test method several times with concurrent threads, but I&#8217;m thinking that this should be extended to entire groups. You put all your methods in a certain group and you specify that this group should be run by a thread pool a certain number of times.</p>
+</div>
+<div class="paragraph">
+<p>I think the methods being invoked concurrently would not necessary contain the asserts and that the real testing would be done by a method later (which, obviously, will depend on that group).</p>
+</div>
+<div class="paragraph">
+<p>Another thing is that this specification is a runtime concern, so I think it belongs in <code>testng.xml</code>, not in the annotations.</p>
+</div>
+<div class="paragraph">
+<p>Any thoughts?</p>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/run_prettify.min.js"></script>
+</body>
+</html>

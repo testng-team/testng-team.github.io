@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Asciidoctor 2.0.18">
+<meta name="author" content="Cédric Beust">
+<title>Class-level injection</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,300italic,400,400italic,600,600italic%7CNoto+Serif:400,400italic,700,700italic%7CDroid+Sans+Mono:400,700">
+<link rel="stylesheet" href="./asciidoctor.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/prettify.min.css">
+</head>
+<body class="article">
+<div id="header">
+<h1>Class-level injection</h1>
+<div class="details">
+<span id="author" class="author">Cédric Beust</span><br>
+<span id="revdate">2005-04-10</span>
+</div>
+</div>
+<div id="content">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Written by Cédric Beust and first published on 2005-04-10 on <a href="https://beust.com/posts/class-level-injection/">his blog</a>. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.</p>
+</div>
+<div class="paragraph">
+<p>This is a historical article. Some of the APIs or options it shows no longer exist: see the <a href="../index.html">current documentation</a>.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p><a href="index.html">All articles</a></p>
+</div>
+<div class="paragraph">
+<p>My post on dependency injection in tests has generated a lot of very interesting comments and email.</p>
+</div>
+<div class="paragraph">
+<p>Eugene noted that:</p>
+</div>
+<div class="quoteblock">
+<blockquote>
+<div class="paragraph">
+<p>However the huge disadvantage of such approach is that you have to repeat these declarations for each and every test method. From this point it is better to have dependencies as fields, because you declare them only once (less coding and easier to change/refactor).</p>
+</div>
+</blockquote>
+</div>
+<div class="paragraph">
+<p>Very true.  Obviously, both method parameters and fields serve a purpose, but it occurred to me that TestNG didn&#8217;t really help you with fields.  Since I still have some reluctance to the idea of a container altering my private fields, I tried hard to come up with a solution that would solve both problems, and it occurred to me that a natural extension to TestNG would be to allow parameters at the class level.  These parameters would then be passed in the constructor when TestNG is creating an instance of your test class:</p>
+</div>
+<div class="quoteblock">
+<blockquote>
+<div class="paragraph">
+<p>@Test(parameters = \{ "xml-file" })<br>
+  public class Test1 \{<br>
+ <br>
+    public Test1(String xmlFile) \{<br>
+      // &#8230;&#8203;<br>
+    }<br>
+}</p>
+</div>
+</blockquote>
+</div>
+<div class="paragraph">
+<p>This mechanism is already in place for test methods, so TestNG users are already familiar with it.  With this construct, the developer is then free to do whatever they want with the parameters passed in the constructor, the most likely approach being to store it in a field for later use in your test methods.</p>
+</div>
+<div class="paragraph">
+<p>This approach addresses Eugene&#8217;s remark by enabling both "class-level injection" and "test method parameter injection", but a few hours later, Eugene offered further refinement on the mailing-list:</p>
+</div>
+<div class="quoteblock">
+<blockquote>
+<div class="paragraph">
+<p>Better approach will be to have these "parameters" (actually dependencies) declared in the constructor. Something like:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="java">@Test
+public class Test1 {
+  public Test1( @Dependency( "xml-file") String xmlFile) {
+    // ...
+  }
+}</code></pre>
+</div>
+</div>
+</blockquote>
+</div>
+<div class="paragraph">
+<p>Indeed, this is even better, but the problem here is that I want to keep supporting JDK 1.4 for a little while and QDox doesn&#8217;t support parameter annotations.  But at some point in the future, this is most likely how this feature will be implemented.</p>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/run_prettify.min.js"></script>
+</body>
+</html>

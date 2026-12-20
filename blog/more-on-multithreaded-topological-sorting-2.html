@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Asciidoctor 2.0.18">
+<meta name="author" content="Cédric Beust">
+<title>More on multithreaded topological sorting</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,300italic,400,400italic,600,600italic%7CNoto+Serif:400,400italic,700,700italic%7CDroid+Sans+Mono:400,700">
+<link rel="stylesheet" href="./asciidoctor.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/prettify.min.css">
+</head>
+<body class="article">
+<div id="header">
+<h1>More on multithreaded topological sorting</h1>
+<div class="details">
+<span id="author" class="author">Cédric Beust</span><br>
+<span id="revdate">2009-12-13</span>
+</div>
+</div>
+<div id="content">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Written by Cédric Beust and first published on 2009-12-13 on <a href="https://beust.com/posts/more-on-multithreaded-topological-sorting-2/">his blog</a>. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.</p>
+</div>
+<div class="paragraph">
+<p>This is a historical article. Some of the APIs or options it shows no longer exist: see the <a href="../index.html">current documentation</a>.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p><a href="index.html">All articles</a></p>
+</div>
+<div class="paragraph">
+<p><span class="image"><img src="images/Topo3.png" alt="images/Topo3"></span><br>
+I received <a href="hard-core-multicore-with-testng.html">a few interesting comments</a> on my previous entry regarding the new multithreaded topological sort I implemented in TestNG and there is one in particular from Rafael Naufal that I wanted to address:</p>
+</div>
+<div class="quoteblock">
+<blockquote>
+<div class="paragraph">
+<p>The @Priority annotation couldn&#8217;t be adapted to say which free methods get scheduled first? BTW, the responsibility of knowing which nodes are free couldn&#8217;t be moved to the graph of test methods?</p>
+</div>
+</blockquote>
+</div>
+<div class="paragraph">
+<p>This is pushing my current algorithm even further in the sense that we not only want to schedule free nodes as they become available, we also want to schedule them in order of importance.<br>
+What makes a node more important than another? Its level of dependencies. The more a node is depended upon, the more beneficial it is to schedule it as soon as possible since this will end up freeing more nodes. Admittedly, you are still bounded by the size of your thread pool, but this is exactly what we want: increasing the pool size should lead to more parallelism and therefore better performance, but the current scheduling algorithm being fair (or random) means that we are not guaranteed to see this performance increase.<br>
+My first reaction was to modify <a href="http://code.google.com/p/testng/source/browse/trunk/src/main/org/testng/internal/thread/GroupThreadPoolExecutor.java">my Executor</a> but as it turns out, you can actually do this with the existing implementation. The constructor of all the <a href="http://java.sun.com/j2se/1.5.0/docs/api/java/util/concurrent/ThreadPoolExecutor.html">Executors</a> takes a<br>
+BlockingQueue in parameter, which is the queue that the Executor will use to process the workers. Unsurprisingly, there already is a priority queue called <a href="http://java.sun.com/j2se/1.5.0/docs/api/java/util/concurrent/PriorityBlockingQueue.html">PriorityBlockingQueue</a>.<br>
+All you need to do is to use that queue instead of the default one when you create your Executor and then make sure that the workers you pass it have a natural ordering. In this case, the weight of a worker is how many other workers depend on it, which is very easy to calculate.<br>
+On a related topic, I wanted to get a closer look at how the algorithm I described in my previous blog post actually works. I described the theory and I have tests that show that it seems to work as expected, but it occurred to me that I could actually "view it from the inside" with little effort.<br>
+First, I added a method called <code>toDot</code> which generates a <a href="http://www.graphviz.org/">Graphviz file</a> representing the current graph. This turned out to be trivial:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="java">/**
+* @return a .dot file (GraphViz) version of this graph.
+*/
+public String toDot() {
+  String FREE = "[style=filled color=yellow]";
+  String RUNNING = "[style=filled color=green]";
+  String FINISHED = "[style=filled color=grey]";
+  StringBuilder result = new StringBuilder("digraph g {\n");
+  Set&lt;T&gt; freeNodes = getFreeNodes();
+  String color;
+  for (T n : m_nodesReady) {
+    color = freeNodes.contains(n) ? FREE : "";
+    result.append("  " + getName(n) + color + "\n");
+  }
+  for (T n : m_nodesRunning) {
+    color = freeNodes.contains(n) ? FREE : RUNNING;
+    result.append("  " + getName(n) + color + "\n");
+  }
+  for (T n : m_nodesFinished) {
+    result.append("  " + getName(n) + FINISHED+ "\n");
+  }
+  result.append("\n");
+  for (T k : m_dependingOn.getKeys()) {
+    List&lt;T&gt; nodes = m_dependingOn.get(k);
+    for (T n : nodes) {
+      String dotted = m_nodesFinished.contains(k) ? "style=dotted" : "";
+      result.append("  " + getName(k) + " -&gt; " + getName(n) + " [dir=back " + dotted + "]\n");
+    }
+  }
+  result.append("}\n");
+  return result.toString();
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Then I modified the executor to dump the graph every time a worker terminates, and finally, I wrote a shell script to convert these dot files into images and to create an HTML file. I ran a simple test case, processed the files with the shell script and <a href="images/Topo3.png">here is the final result</a>.<br>
+A yellow node is "free", green means that the node is "ready" (to be run in the thread pool), grey is "finished" and white nodes haven&#8217;t been processed yet. Dotted arrows represent dependencies that have been satisfied.</p>
+</div>
+<div class="paragraph">
+<p>As you can see, the execution matches very closely what you would expect based on my description of the algorithm and I confirmed that changing the size of the thread pool creates different executions.</p>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/run_prettify.min.js"></script>
+</body>
+</html>

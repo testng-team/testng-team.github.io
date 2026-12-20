@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Asciidoctor 2.0.18">
+<meta name="author" content="Cédric Beust">
+<title>JUnit 4 overview</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,300italic,400,400italic,600,600italic%7CNoto+Serif:400,400italic,700,700italic%7CDroid+Sans+Mono:400,700">
+<link rel="stylesheet" href="./asciidoctor.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/prettify.min.css">
+</head>
+<body class="article">
+<div id="header">
+<h1>JUnit 4 overview</h1>
+<div class="details">
+<span id="author" class="author">Cédric Beust</span><br>
+<span id="revdate">2005-06-10</span>
+</div>
+</div>
+<div id="content">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Written by Cédric Beust and first published on 2005-06-10 on <a href="https://beust.com/posts/junit-4-overview/">his blog</a>. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.</p>
+</div>
+<div class="paragraph">
+<p>This is a historical article. Some of the APIs or options it shows no longer exist: see the <a href="../index.html">current documentation</a>.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p><a href="index.html">All articles</a></p>
+</div>
+<div class="paragraph">
+<p>It appears that Kent Beck has been working in stealth mode on JUnit 4, and if it wasn&#8217;t for a small slip in an interview a couple of months ago, nobody would know.  It turns out that there already is some new code checked into their CVS depot and Alexandru and I took a quick look there.</p>
+</div>
+<div class="paragraph">
+<p>Here is what we found so far:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Annotations.  As we observed with <a href="https://testng.org"> TestNG</a>, annotations let you do away with inheritance of a base class and make more sense than trying to cram test information into method names.<br>
+ </p>
+</li>
+<li>
+<p>The <code>@Test</code> annotation has an <code>expected</code> attribute (probably similar to <code>@ExpectedExceptions</code>, but it&#8217;s hard to tell at this point)=.  I also note they only allow one class to be expected while TestNG lets you specify more than one).<br>
+ </p>
+</li>
+<li>
+<p>There is a new <code>@Ignore</code> annotations, which we decided to specify as an attribute of <code>@Test</code> in TestNG (e.g. <code>@Test(enabled = false)</code>).<br>
+ </p>
+</li>
+<li>
+<p>TestNG&#8217;s <code>timeout</code> and <code>invocationCount</code> also seem to be planned for JUnit.<br>
+ </p>
+</li>
+<li>
+<p>Finer grained configuration access.  JUnit only allowed to ` setUp/tearDown` around test methods, you can now do this at the suite level (TestNG offers even greater flexibility: around classes and around groups).<br>
+ </p>
+</li>
+<li>
+<p>Suites are being deprecated and they are looking for a way to describe collections of tests (quite a surprising decision, but may I suggest a file called&#8230;&#8203;  I don&#8217;t know, <code>junit.xml</code>?).<br>
+ </p>
+</li>
+<li>
+<p>There will be a converter (I invite the JUnit team to start off with ` com.beust.testng.JUnitConverter` and tweak the imports it generates :-)).<br>
+ </p>
+</li>
+<li>
+<p>Run failures first (TestNG generates a <code>testng-failures.xml</code> for this).<br>
+ </p>
+</li>
+<li>
+<p>Quoted from the todo file:  "<em>be able to specify the order of tests (ewwww&#8230;&#8203;.)</em> ".  Now that is very interesting&#8230;&#8203;  They are just falling short of specifying test dependencies but as much as I find this feature crucial for non-unit testing, I question its use for unit testing.<br>
+ </p>
+</li>
+<li>
+<p>Groups!  Yes, that&#8217;s right.  A lot of people criticized the need for groups when they were introduced in TestNG a year ago, but we have definitely seen users like this feature and use it a lot.  It&#8217;s good to see JUnit follow the same path.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>For more information, Alexandru posted a <a href="http://themindstorms.blogspot.com/2005/06/junit-40.html">more detailed list</a> of the various features offered by JUnit 4 with his own comments.</p>
+</div>
+<div class="paragraph">
+<p>A few comments now&#8230;&#8203;</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>This is a pretty good start, and I am not surprised to see that dependent test methods are not planned for JUnit (this feature probably doesn&#8217;t belong to a unit-testing framework anyway).<br>
+ </p>
+</li>
+<li>
+<p>I didn&#8217;t notice any new tests, so they are not using Test-Driven Development&#8230;&#8203;  makes you wonder, uh?<br>
+ </p>
+</li>
+<li>
+<p>There is still no separation of static and dynamic models.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Having test groups is not very useful you can&#8217;t specify which groups to execute at runtime.  I hope JUnit will provide a less awkward way to invoke tests than putting them in a <code>suite()</code> method.  As you probably know by now if you are a regular reader of this blog, I still firmly believe that I shouldn&#8217;t have to recompile Java code if I want to run a different set of tests, which is the reason behind the existence of the <code>testng.xml</code> file in TestNG.</p>
+</div>
+<div class="paragraph">
+<p>All in all, this is very exciting but I feel disappointed that no email was sent to the JUnit mailing-list nor request for feedback posted on any blog:  the JUnit team seems to have decided to work behind closed doors on this.</p>
+</div>
+<div class="paragraph">
+<p>The JUnit mailing-list itself has 5800 subscribers (!) and would probably be an invaluable way for them to get feedback.  I&#8217;m not quite sure what is the driving vision behind JUnit 4 (besides TestNG :-)), but I certainly hope they will be coming out of stealth mode and discuss it publicly soon.</p>
+</div>
+<div class="paragraph">
+<p>At any rate, I am quite happy to see that things are finally moving in the testing area!</p>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/run_prettify.min.js"></script>
+</body>
+</html>

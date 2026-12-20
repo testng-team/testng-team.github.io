@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Asciidoctor 2.0.18">
+<meta name="author" content="Cédric Beust">
+<title>Hard core multicore with TestNG</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,300italic,400,400italic,600,600italic%7CNoto+Serif:400,400italic,700,700italic%7CDroid+Sans+Mono:400,700">
+<link rel="stylesheet" href="./asciidoctor.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/prettify.min.css">
+</head>
+<body class="article">
+<div id="header">
+<h1>Hard core multicore with TestNG</h1>
+<div class="details">
+<span id="author" class="author">Cédric Beust</span><br>
+<span id="revdate">2009-11-28</span>
+</div>
+</div>
+<div id="content">
+<div id="preamble">
+<div class="sectionbody">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Written by Cédric Beust and first published on 2009-11-28 on <a href="https://beust.com/posts/hard-core-multicore-with-testng/">his blog</a>. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.</p>
+</div>
+<div class="paragraph">
+<p>This is a historical article. Some of the APIs or options it shows no longer exist: see the <a href="../index.html">current documentation</a>.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p><a href="index.html">All articles</a></p>
+</div>
+<div class="paragraph">
+<p><a href="images/Topo2.png">+ <span class="image"><img src="images/Topo2.png" alt="images/Topo2"></span> +</a><br>
+I recently implemented a new feature in TestNG that took me down an interesting technical path that ended up mixing graph theory with concurrency.<br>
+Here are a few notes.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_the_problem">The problem</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>TestNG allows you to declare dependencies among your test methods. Here is a simple example:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="java">@Test
+public void a1() {}
+
+@Test(dependsOnMethods = "a1")
+public void b1() {}
+
+@Test
+public void x() {}
+
+@Test
+public void y() {}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>In this example, <code>b1()</code> will not run until <code>a1()</code> has completed and passed. If <code>a1()</code> fails, <code>b1()</code> will be marked as "Skipped". For the purpose of these articles, I call both method <code>a1()</code> and <code>b1()</code> "dependent" methods while <code>x()</code> and <code>y()</code> are "free" methods.<br>
+Things get more interesting when you want to run these four test methods in parallel. When you specify that these methods should be run in a pool of three threads, TestNG still needs to maintain the ordering of <code>a1()</code> and <code>b1()</code>. The way it accomplishes this is by running all the dependent methods in the same thread, guaranteeing that not only will they not overlap but also that the ordering will be strictly respected.<br>
+The current algorithm is therefore simple:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Break all the test methods into two categories: free and dependent.</p>
+</li>
+<li>
+<p>Free methods are thrown into the thread pool and executed by the Executor, one method per worker, which guarantees full parallelism.</p>
+</li>
+<li>
+<p>Dependent methods are sorted and run into an executor that contains just one thread.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>This has been the scheduling algorithm for more than five years. It works great, but it&#8217;s not optimal.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_improvements">Improvements</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Dependent methods are a very popular feature of TestNG, especially in web testing frameworks such as Selenium, where the testing of pages is very dependent on the ordering in which operations are performed on these pages. These tests are typically made of a majority of dependent methods, which means that the current scheduling algorithm makes it very hard to leverage any parallelism at all in these situations.<br>
+For example, consider the following example:<br>
+<a href="images/Topo7.png">+ <span class="image"><img src="images/Topo7.png" alt="images/Topo7"></span> +</a><br>
+Since all four methods are dependent, they will all be running in the same thread, regardless of the thread pool size. An obvious improvement would be to run <code>a1()</code> and <code>b1()</code> in one thread and <code>a2()</code> and <code>b2()</code> in a different thread.<br>
+But why not push thing further and see if we can&#8217;t just throw all these four methods in the main thread pool and still respect their ordering?<br>
+This thought led me to take a closer look at the concurrent primitives availables in the JDK, and more specifically, <a href="http://java.sun.com/j2se/1.5.0/docs/api/java/util/concurrent/Executors.html">Executors</a>.<br>
+My first question was whether it was possible to add workers to an Executor without necessarily having them ready to run right away, but this idea soon appeared to me as going against the principle of Executors, so I abandoned it.<br>
+The other idea was to see if it was possible to start with only a few workers and then add more workers to an Executor as it&#8217;s running, which turns out to be legal (or at least, not explicitly prohibited). Looking through the existing material, it seems to me that Executors typically do not modify their own set of workers. They get initialized and then external callers can add workers to them with the <a href="http://java.sun.com/j2se/1.5.0/docs/api/java/util/concurrent/Executor.html#execute%28java.lang.Runnable%29"><code>execute()</code></a> method.<br>
+At this point, the solution was becoming fairly clear in my mind, but before I get into details, we need to take a closer look at sorting.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_topological_sort">Topological sort</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>In the example shown at the beginning, I said that TestNG was sorting the methods before executing them but I didn&#8217;t explain exactly how this was happening. As it turns out, we need a slightly different sorting algorithm than the one you are used to.<br>
+Looking back at this first example, it should be obvious that there are more than one correct way to order the methods:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>a1() b1() x() y()</p>
+</li>
+<li>
+<p>x() a1() b1() y()</p>
+</li>
+<li>
+<p>y() a1() x() b1()</p>
+</li>
+<li>
+<p>&#8230;&#8203;</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>In short, any ordering that executes <code>a1()</code> before <code>b1()</code> is legal. What we are doing here is trying to sort a set of elements that cannot all be compared to each other. In other words, if I pick two random methods "f" and "g" and I ask you to compare them, your answer will be either "f must run before g", "g must run before f" or "I cannot compare these methods" (for example if I give you <code>a1()</code> and <code>x()</code>).<br>
+This is called a <a href="http://en.wikipedia.org/wiki/Topological_sorting">Topological sorting</a>. This link will tell you all you need to know about topological sorting, but if you are lazy, suffice to say that there are basically two algorithms to achieve this kind of sort.<br>
+Let&#8217;s see the execution of a topological sort on a simple example.<br>
+The following graphs represent test methods and how they depend on<br>
+each other. Methods in green are "free methods": they don&#8217;t depend on any other methods. Arrows represent dependencies and dotted arrows are dependencies that have been satisfied. Finally, grey nodes are methods that have been executed.<br>
+<a href="images/Topo1.png">+ <span class="image"><img src="images/Topo1.png" alt="images/Topo1"></span> +</a><br>
+First iteration, we have four free methods. These four methods are ready to be run.<br>
+Result so far: <strong>\{ a1, a2, x, y }</strong><br>
+<a href="images/Topo2.png">+ <span class="image"><img src="images/Topo2.png" alt="images/Topo2"></span> +</a><br>
+The four methods have been run and they "freed" two new nodes, <code>b1</code> and <code>b2</code>, which become eligible for the next wave of executions. Note that while one of <code>d&#8217;s dependencies has been satisfied (`a1</code>), <code>d</code> still depends on <code>b1</code> so it&#8217;s not free yet.<br>
+Result so far: <strong>\{ a1, a2, x, y, b1, b2 }</strong><br>
+<a href="images/Topo3.png">+ <span class="image"><img src="images/Topo3.png" alt="images/Topo3"></span> +</a><br>
+` b2` and <code>b1</code> have run and they free three additional methods.<br>
+<a href="images/Topo4.png">+ <span class="image"><img src="images/Topo4.png" alt="images/Topo4"></span> +</a><br>
+The last methods have run, we&#8217;re done.<br>
+Final result: <strong>\{ a1, a2, x, y, b1, b2, c1, c2, d }</strong><br>
+Again, note that this is not the only valid topological sort for this example: you can reorder certain elements as long as the dependencies are respected. For example, a result that would start with <strong>\{a2, a1}</strong> would be as correct as the one above, which starts with <strong>\{a1, a2}</strong>.<br>
+This is a pretty static, academic example. In the case of TestNG, things are a lot more dynamic and the entire running environment needs to be re-evaluated each time a method completes. Another important aspect of this algorithm is that all the free methods need to be added to the thread pool as soon as they are ready to run, which means that the <code>ExecutorService</code> will have workers added to its pool even as it is running other workers.<br>
+For example, let&#8217;s go back to the following state:<br>
+<a href="images/Topo2.png">+ <span class="image"><img src="images/Topo2.png" alt="images/Topo2"></span> +</a><br>
+At this stage, we have two methods that get added to the thread pool and run on two different threads: <code>b1</code> and <code>b2</code>. We can then have two different situations depending on which one completes first:<br>
+<a href="images/Topo6.png">+ <span class="image"><img src="images/Topo6.png" alt="images/Topo6"></span> +</a><br>
+<code>b1</code> finishes first and frees both <code>c1</code> and <code>d</code>.<br>
+Or&#8230;&#8203;<br>
+<a href="images/Topo5.png">+ <span class="image"><img src="images/Topo5.png" alt="images/Topo5"></span> +</a><br>
+<code>b2</code> finishes first but doesn&#8217;t free any new node.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_a_new_kind_of_executor">A new kind of Executor</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Since the early days, TestNG&#8217;s model has always been very dynamic: what methods to run and when is being decided as the test run progresses. One of the improvements I have had on my mind for a while was to create a "Test Plan" early on. A Test Plan means that the engine would look at all the TestNG annotations inside the classes and it would come up with a master execution plan: a representation of all the methods to run, which I can then hand over to a runner that would take care of it.<br>
+Understanding the scenario above made me realize that the idea of a "Test Plan" was doomed to fail. Considering the dynamic aspect of TestNG, it&#8217;s just plain impossible to look at all the test classes during the initialization and come up with an execution plan, because as we saw above, the order in which the methods are run will change depending on which methods finish first. A Test Plan would basically make TestNG more static, while we need the exact opposite of this: we want to make it even more dynamic than it is right now.<br>
+The only way to effectively implement this scenario is basically to reassess the entire execution every time a test method completes. Luckily, <a href="http://java.sun.com/j2se/1.5.0/docs/api/java/util/concurrent/Executor.html"><code>Executors</code></a> allow you to receive a callback each time a worker completes, so this is the perfect place for this. My next question was to wonder whether it was legal to add workers to an <code>Executor</code> when it&#8217;s already running (the answer is: yes).<br>
+Here is an overview of what the new Executor looks like.<br>
+The <code>Executor</code> receives a graph of test methods to run in its constructor and then simply revolves around two methods:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="java">/**
+* Create one worker per node and execute them.
+*/
+private void runNodes(Set&lt;ITestNGMethod&gt; nodes) {
+  List&lt;IMethodWorker&gt; runnables = m_factory.createWorkers(m_xmlTest, nodes);
+  for (IMethodWorker r : runnables) {
+    m_activeRunnables.add(r);
+    setStatus(r, Status.RUNNING);
+    try {
+      execute(r);
+    }
+    catch(Exception ex) {
+      // ...
+    }
+  }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The second part is to reassess the state of the world every time a method completes:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="java">@Override
+public void afterExecute(Runnable r, Throwable t) {
+  m_activeRunnables.remove(r);
+  setStatus(r, Status.FINISHED);
+  synchronized(m_graph) {
+    if (m_graph.getNodeCount() == m_graph.getNodeCountWithStatus(Status.FINISHED)) {
+      shutdown();
+    } else {
+      Set&lt;ITestNGMethod&gt; freeNodes = m_graph.getFreeNodes();
+      runNodes(freeNodes);
+    }
+  }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>When a worker finishes, the Executor updates its status in the graph. Then it checks if we have run all the nodes, and if we haven&#8217;t, it asks the graph the new list of free nodes and schedules these nodes for running.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_wrapping_up">Wrapping up</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>This is basically a description of the new TestNG scheduling engine. I tried to focus on general concepts and I glossed over a few TestNG specific features that made this implementation more complex than I just described, but overall, implementing this new engine turned out to be fairly straightforward thanks to TestNG&#8217;s layered architecture.<br>
+With this new implementation, TestNG is getting as close to possible to offering maximal parallelism for test running, and a few Selenium users have already reported tremendous gains in test execution (from an hour down to ten minutes).<br>
+When I ran the tests with this new engine, very few tests failed and the ones that did were exactly the ones that I wanted to fail (such as on that verified that dependent methods execute in the same thread, which is exactly what this new engine is fixing). Similarly, I added new tests to verify that dependent methods are now sharing the thread pool with free methods, which turned out to be trivial since I already have plenty of support for this kind of testing.</p>
+</div>
+<div class="paragraph">
+<p>This new engine will be available in TestNG 5.11, which you can beta test <a href="http://testng.org/beta">here</a>.</p>
+</div>
+<div class="paragraph">
+<p>_Update: I posted a follow up<a href="more-on-multithreaded-topological-sorting-2.html">here</a>.<br>
+_</p>
+</div>
+</div>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/run_prettify.min.js"></script>
+</body>
+</html>

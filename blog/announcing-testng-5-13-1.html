@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Asciidoctor 2.0.18">
+<meta name="author" content="Cédric Beust">
+<title>Announcing TestNG 5.13.1</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,300italic,400,400italic,600,600italic%7CNoto+Serif:400,400italic,700,700italic%7CDroid+Sans+Mono:400,700">
+<link rel="stylesheet" href="./asciidoctor.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/prettify.min.css">
+</head>
+<body class="article">
+<div id="header">
+<h1>Announcing TestNG 5.13.1</h1>
+<div class="details">
+<span id="author" class="author">Cédric Beust</span><br>
+<span id="revdate">2010-08-05</span>
+</div>
+</div>
+<div id="content">
+<div id="preamble">
+<div class="sectionbody">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Written by Cédric Beust and first published on 2010-08-05 on <a href="https://beust.com/posts/announcing-testng-5-13-1/">his blog</a>. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.</p>
+</div>
+<div class="paragraph">
+<p>This is a historical article. Some of the APIs or options it shows no longer exist: see the <a href="../index.html">current documentation</a>.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p><a href="index.html">All articles</a></p>
+</div>
+<div class="paragraph">
+<p>TestNG 5.13.1 is now available. The previous release was just three months ago, but as you can see below, a lot of fixes went into this new version. A big thanks to everyone who helped (hopefully credited below), and especially to Nalin Makar, who made some major contributions to TestNG these past months.</p>
+</div>
+<div class="paragraph">
+<p>You can either download TestNG <a href="http://testng.org/doc/download.html">from the web site</a> or from Maven:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="text">      org.testng
+      testng
+      5.13.1
+      test</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Here is the complete list of changes, please refer to <a href="http://testng.org">the documentation</a> for more details.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_testng">TestNG</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p><em>Added:</em> -methods</p>
+</li>
+<li>
+<p><em>Added:</em> -configfailurepolicy (Todd Quessenberry)</p>
+</li>
+<li>
+<p><em>Added:</em> -methodselectors (Todd Quessenberry)</p>
+</li>
+<li>
+<p><em>Added:</em> <code>@NoInjection</code></p>
+</li>
+<li>
+<p><em>Added:</em> <code>&lt;test preserve-order="true"&gt;</code></p>
+</li>
+<li>
+<p><em>Added:</em> -testnames (command line) and testnames (ant)</p>
+</li>
+<li>
+<p><em>Added:</em> New ant task tag: propertyset (Todd Wells)</p>
+</li>
+<li>
+<p><em>Added:</em> <code>ITestNGListenerFactory</code></p>
+</li>
+<li>
+<p><em>Added:</em> Passing command line properties via the ant task and doc update (Todd Wells)</p>
+</li>
+<li>
+<p><em>Added:</em> Hierarchical XmlSuites (Nalin Makar)</p>
+</li>
+<li>
+<p><em>Added:</em> <code>Reporter#clear()</code></p>
+</li>
+<li>
+<p><em>Fixed:</em> NullPointerException when a suite produces no results (Cefn Hoile)</p>
+</li>
+<li>
+<p><em>Fixed:</em> Identical configuration methods were not always invoked in the correct order in superclasses (Nalin Makar)</p>
+</li>
+<li>
+<p><em>Fixed:</em> <code>@DataProvider(parallel = true)</code> was passing incorrect parameters with injection</p>
+</li>
+<li>
+<p><em>Fixed:</em> Replaced <code>@Test(sequential)</code> with <code>@Test(singleThreaded)</code></p>
+</li>
+<li>
+<p><em>Fixed:</em> If inherited configuration methods had defined deps, they could be invoked in incorrect order (Nalin Makar)</p>
+</li>
+<li>
+<p><em>Fixed:</em> Initialize all Suite/Test runners at beginning to catch configuration issues right at start (Nalin Makar)</p>
+</li>
+<li>
+<p><em>Fixed:</em> Issue7: Issue86 Incorrect dates reported for configuration methods</p>
+</li>
+<li>
+<p><em>Fixed:</em> Issue24: OOM errors in SuiteHTMLReporter (Nalin Makar)</p>
+</li>
+<li>
+<p><em>Fixed:</em> Time outs specified in XML were not honored for</p>
+</li>
+<li>
+<p><em>Fixed:</em> and time outs were hardcoded, they now honor their time-out attribute</p>
+</li>
+<li>
+<p><em>Fixed:</em> TestNG was hanging if no test methods were found</p>
+</li>
+<li>
+<p><em>Fixed:</em> <code>onTestSuccess()</code> was called after <code>@AfterMethod</code> instead of after the test method (test: test.listener.ListenerTest)</p>
+</li>
+<li>
+<p><em>Fixed:</em> XML test results contained <code>skipfailedinvocationCounts</code> instead of <code>skipfailedinvocationcounts</code></p>
+</li>
+<li>
+<p><em>Fixed:</em> Issue4 assertEquals for primitive arrays, Issue34 assertNull javadoc updated</p>
+</li>
+<li>
+<p><em>Fixed:</em> Issue78 NPE with non-public class. Now throws TestNG exception</p>
+</li>
+<li>
+<p><em>Fixed:</em> NPE with <code>@Optional</code> null parameters (Yves Dessertine)</p>
+</li>
+<li>
+<p><em>Fixed:</em> TESTNG-387 TestNG not rerunning test method with the right data set from Data Provider (Fran??ois Reynaud)</p>
+</li>
+<li>
+<p><em>Fixed:</em> Show correct number of pass/failed numbers for tests using @DataProvider</p>
+</li>
+<li>
+<p><em>Fixed:</em> Return correct method status and exception (if any) in <code>InvokedMethodListener.afterInvocation()</code></p>
+</li>
+<li>
+<p><em>Fixed:</em> Trivial fixes: TESTNG-241 (log message at Info), Issue2 (throw SAXException and not NPE for invalid testng xml)</p>
+</li>
+<li>
+<p><em>Fixed:</em> Configuration methods couldn&#8217;t depend on an abstract method (Nalin Makar)</p>
+</li>
+<li>
+<p><em>Fixed:</em> `TestNG#setTestClasse`s was not resetting m_suites</p>
+</li>
+<li>
+<p><em>Fixed:</em> Exceptions thrown by <code>IInvokedMethodListeners</code> were not caught (Nalin Makar)</p>
+</li>
+<li>
+<p><em>Fixed:</em> <code>@Listeners</code> now works on base classes as well</p>
+</li>
+<li>
+<p><em>Fixed:</em> Test priorities were not working properly in non-parallel mode</p>
+</li>
+<li>
+<p><em>Fixed:</em> <code>@Listeners</code> wasn&#8217;t working properly with ITestListener</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_eclipse">Eclipse</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p><em>Fixed:</em> TESTNG-395 New wizard was creating classes called "NewTest"</p>
+</li>
+<li>
+<p><em>Fixed:</em> TESTNG-397 Class level @Test was preventing groups from showing up in the launch configuration</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_doc">Doc</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p>Updated Maven documentation (Brett Porter)</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/run_prettify.min.js"></script>
+</body>
+</html>

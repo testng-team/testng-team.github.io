@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Asciidoctor 2.0.18">
+<meta name="author" content="Cédric Beust">
+<title>Annotation transformers in Java</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,300italic,400,400italic,600,600italic%7CNoto+Serif:400,400italic,700,700italic%7CDroid+Sans+Mono:400,700">
+<link rel="stylesheet" href="./asciidoctor.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/prettify.min.css">
+</head>
+<body class="article">
+<div id="header">
+<h1>Annotation transformers in Java</h1>
+<div class="details">
+<span id="author" class="author">Cédric Beust</span><br>
+<span id="revdate">2006-10-18</span>
+</div>
+</div>
+<div id="content">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Written by Cédric Beust and first published on 2006-10-18 on <a href="https://beust.com/posts/annotation-transformers-in-java/">his blog</a>. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.</p>
+</div>
+<div class="paragraph">
+<p>This is a historical article. Some of the APIs or options it shows no longer exist: see the <a href="../index.html">current documentation</a>.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p><a href="index.html">All articles</a></p>
+</div>
+<div class="paragraph">
+<p>Ever since annotations officially made it officially in the Java language, the debate has been raging about where configuration should go:  in annotations or XML files.</p>
+</div>
+<div class="paragraph">
+<p>The pros and cons of each approach are easy to summarize:  annotations allow you to put your configuration system close to the Java source it applies to, but changing it requires Java knowledge and a recompilation.  On the other hand, XML files are usually easy to modify and they can be reread at runtime (sometimes even without relaunching your application), but they are very verbose and the edition can be error prone.</p>
+</div>
+<div class="paragraph">
+<p>As usual in such situations, the correct course of action is to use a mix of these approaches.  For example, a rule of thumb that I have been following is that "any configuration parameter that refers to a Java element (package, class, method) should be specified in an annotation" (e.g. <code>@Test</code> or <code>@Transaction</code>) and "any configuration parameter that applies to your application as a whole probably belongs to an XML file" (e.g the name of an output log file or a target web server).</p>
+</div>
+<div class="paragraph">
+<p>Another approach that blends these two techniques has also been under scrutiny recently:  being able to override Java annotations with XML files.  I haven&#8217;t come across an implementation of this idea that can claim it&#8217;s the defacto standard, and at this point, I suspect that this approach is unlikely to take off because it suffers from the "worst of both worlds" syndrome.</p>
+</div>
+<div class="paragraph">
+<p>Here is why.</p>
+</div>
+<div class="paragraph">
+<p>Consider the simple following code:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="java">public class Mytest {
+  @Test(invocationCount = 10)
+    public void verify() {
+    // ...
+  }}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>This instructs TestNG to invoke the <code>verify()</code> test method ten times.</p>
+</div>
+<div class="paragraph">
+<p>If I want to override this value at runtime, I find myself having to write a fairly complex piece of XML code in order to pinpoint the exact annotation I&#8217;m trying to override.  It would probably look like this:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="xml">&lt;override-annotation&gt;
+  &lt;package name="org.foo.tests"&gt;
+    &lt;class name="MyClass"&gt;
+      &lt;method name="verify"&gt;
+        &lt;annotation name="org.testng.Test"&gt;
+          &lt;attribute name="invocationCount" value="15" /&gt;
+        &lt;/annotation&gt;
+      &lt;/method&gt;
+    &lt;/class&gt;
+  &lt;/package&gt;
+&lt;/override-annotation&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Of course, you might want to come up with a way to capture the override (the annotation/attribute part) so you can reuse it somewhere else in your XML file, in case you want this override to apply to more than just one method.  This would probably be achieved with the definition of an "override-ref" that you would define at the top of your XML file and that you would repeatedly use throughout your XML file (exactly like ant&#8217;s classpath-ref, for example).</p>
+</div>
+<div class="paragraph">
+<p>That&#8217;s already a lot of work (and it&#8217;s quite hard to read), but it&#8217;s also extremely fragile since it will most likely break if you decide to rename your class or your method name (IDE&#8217;s are beginning to extend refactorings to non-Java files, but we&#8217;re not quite there yet).</p>
+</div>
+<div class="paragraph">
+<p>Because of these shortcomings, I have been working on a slightly different approach with TestNG that lets you specify this runtime override in Java.  Again, it&#8217;s not a silver bullet and suffers from some of the compromises expressed above, but if you can live with the idea that you have to recompile your override if you modify it (but not the annotated code you are trying to override, so it&#8217;s already a progress), it&#8217;s actually fairly simple to achieve.</p>
+</div>
+<div class="paragraph">
+<p>TestNG introduces the following interface:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="java">public interface IAnnotationTransformer {
+  public void transform(ITest annotation, Class testClass,
+                        Constructor testConstructor, Method testMethod);
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>and you use it as follows:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="java">public class MyTransformer implements IAnnotationTransformer {
+  public void transform(ITest annotation, Class testClass,
+                        Constructor testConstructor, Method testMethod)
+  {
+    if ("verify".equals(testMethod.getName())) {
+      annotation.setInvocationCount(15);
+    }
+  }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Here are a few observations about this technique:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>The idea is that whenever TestNG parses a <code>@Test</code> annotation, it will run it through the annotation transformer before using it.</p>
+</li>
+<li>
+<p>The three extra parameters of the method let you know where this annotation was found (on a class, a constructor or a method).  Only one of these three parameters will be non-null.</p>
+</li>
+<li>
+<p>Notice that the parameter to the <code>transform()</code> method is an <code>ITest</code>.  This is because TestNG supports both standard and JavaDoc annotations, so <code>ITest</code> is a simple façade object that represents the <code>@Test</code> (JDK) or <code>@testng.test</code> (JavaDoc) annotation.  In a more general framework, the parameter would probably directly be the type of the annotation, although there are still a few problems to solve with this (see the next point).</p>
+</li>
+<li>
+<p>This approach requires write access to the annotation, which is not possible with the current JDK implementation.  You can work around this limitation by using a façade, which could possibly be generated as a dynamic proxy.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The advantage of annotation transformers is that they can be very powerful:  it&#8217;s very easy to apply them to several methods, several classes, all methods of a class or of a package, etc&#8230;&#8203;</p>
+</div>
+<div class="paragraph">
+<p>Annotation Transformers are alreay implemented in the <a href="http://testng.org">TestNG Subversion depot</a>, and they will be available publicly when TestNG 5.3 comes out (very soon).</p>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/run_prettify.min.js"></script>
+</body>
+</html>

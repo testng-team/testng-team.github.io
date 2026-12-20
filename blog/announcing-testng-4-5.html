@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Asciidoctor 2.0.18">
+<meta name="author" content="Cédric Beust">
+<title>Announcing TestNG 4.5</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,300italic,400,400italic,600,600italic%7CNoto+Serif:400,400italic,700,700italic%7CDroid+Sans+Mono:400,700">
+<link rel="stylesheet" href="./asciidoctor.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/prettify.min.css">
+</head>
+<body class="article">
+<div id="header">
+<h1>Announcing TestNG 4.5</h1>
+<div class="details">
+<span id="author" class="author">Cédric Beust</span><br>
+<span id="revdate">2006-02-07</span>
+</div>
+</div>
+<div id="content">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Written by Cédric Beust and first published on 2006-02-07 on <a href="https://beust.com/posts/announcing-testng-4-5/">his blog</a>. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.</p>
+</div>
+<div class="paragraph">
+<p>This is a historical article. Some of the APIs or options it shows no longer exist: see the <a href="../index.html">current documentation</a>.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p><a href="index.html">All articles</a></p>
+</div>
+<div class="paragraph">
+<p><span class="image"><img src="images/testng.jpg" alt="images/testng"></span></p>
+</div>
+<div class="paragraph">
+<p>I&#8217;m happy to announce the immediate availability of <a href="http://testng.org">TestNG 4.5</a>.  It features a lot of bug fixes, a few new minor features (<code>runAfter</code> didn&#8217;t make it in this release but will appear in the next one).  And of course, a new look for the Eclipse plug-in (the update site has been updated as well), a new look for the documentation and a few added sections as well.</p>
+</div>
+<div class="paragraph">
+<p><em>[Interestingly, this is my 350th entry on this weblog, not counting the two years I spent on JRoller before that]</em></p>
+</div>
+<div class="paragraph">
+<p>Here is the change log.</p>
+</div>
+<div class="paragraph">
+<p><strong>4.5</strong></p>
+</div>
+<div class="paragraph">
+<p><em>Core:</em></p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Fixed: Methods were not implicitly included, only groups</p>
+</li>
+<li>
+<p>Fixed: Bug with failed parent @Configuration don&#8217;t skip child @Configuration/@Test invocations</p>
+</li>
+<li>
+<p>Fixed: Bug with overridding @Configuration methods (both parent and child were run)</p>
+</li>
+<li>
+<p>Fixed: Bug when overriding beforeClass methods in base class (cyclic graph)</p>
+</li>
+<li>
+<p>Added: Support for JAAS (see org.testng.IHookable)</p>
+</li>
+<li>
+<p>Fixed: Problem with nested classes inside &lt;package name="foo.*"</p>
+</li>
+<li>
+<p>Fixed: If a group is not found, mark the method as a skip instead of aborting</p>
+</li>
+<li>
+<p>Fixed: testng-failed.xml was not respecting dependencies</p>
+</li>
+<li>
+<p>Fixed: class/include method in testng.xml didn&#8217;t work on default package</p>
+</li>
+<li>
+<p>Fixed: DTD only allowed one</p>
+</li>
+<li>
+<p>Fixed: ArrayIndexOutOfBoundsException for jMock</p>
+</li>
+<li>
+<p>Added: dependsOnMethods can contain methods from another class</p>
+</li>
+<li>
+<p>Fixed: JUnitConverter required -restore, not any more (option is now a no-op)</p>
+</li>
+<li>
+<p>Fixed: JUnit mode wasn&#8217;t invoking setName() on test classes</p>
+</li>
+<li>
+<p>Added: Regular expressions for classes in</p>
+</li>
+<li>
+<p>Added: Distributed TestNG</p>
+</li>
+<li>
+<p>Fixed: Command line parameters and testng.xml are now cumulative</p>
+</li>
+<li>
+<p>Fixed: Reports now work for multiple suites</p>
+</li>
+<li>
+<p>Fixed: Was ignoring abstract classes even if they have non-abstract instances</p>
+</li>
+<li>
+<p>Fixed: If setUp() failed, methods were not skipped</p>
+</li>
+<li>
+<p>Fixed: Was not clearly indicating when beforeSuite fails</p>
+</li>
+<li>
+<p>Added: @Configuration.inheritGroups</p>
+</li>
+<li>
+<p>Fixed: inconsistency between testng.xml and objects regarding method selectors</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p><em>Eclipse plug-in:</em></p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>New look for the progress view.</p>
+</li>
+</ul>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/run_prettify.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Asciidoctor 2.0.18">
+<meta name="author" content="Cédric Beust">
+<title>Quick Fix for JUnit</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,300italic,400,400italic,600,600italic%7CNoto+Serif:400,400italic,700,700italic%7CDroid+Sans+Mono:400,700">
+<link rel="stylesheet" href="./asciidoctor.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/prettify.min.css">
+</head>
+<body class="article">
+<div id="header">
+<h1>Quick Fix for JUnit</h1>
+<div class="details">
+<span id="author" class="author">Cédric Beust</span><br>
+<span id="revdate">2005-08-15</span>
+</div>
+</div>
+<div id="content">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Written by Cédric Beust and first published on 2005-08-15 on <a href="https://beust.com/posts/quick-fix-for-junit/">his blog</a>. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.</p>
+</div>
+<div class="paragraph">
+<p>This is a historical article. Some of the APIs or options it shows no longer exist: see the <a href="../index.html">current documentation</a>.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p><a href="index.html">All articles</a></p>
+</div>
+<div class="paragraph">
+<p>The <a href="http://testng.org/doc/idea.html">TestNG IDEA plug-in</a> has an interesting feature that I just implemented in the <a href="http://testng.org/doc/eclipse.html">Eclipse plug-in</a>:  if you press Ctrl-1 (Quick Fix) on a JUnit test class, the plug-in will give you the option to convert it to TestNG, either with JDK5 annotations:</p>
+</div>
+<div class="paragraph">
+<p><span class="image"><img src="images/quickfix1.png" alt="images/quickfix1"></span></p>
+</div>
+<div class="paragraph">
+<p>or JavaDoc annotations:</p>
+</div>
+<div class="paragraph">
+<p><span class="image"><img src="images/quickfix2.png" alt="images/quickfix2"></span></p>
+</div>
+<div class="paragraph">
+<p>The operations performed by this extension are very simple:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Remove all the JUnit imports</p>
+</li>
+<li>
+<p>Add TestNG imports (for JDK5 annotations only)</p>
+</li>
+<li>
+<p>Import <code>AssertJUnit</code></p>
+</li>
+<li>
+<p>Remove <code>extends TestCase</code></p>
+</li>
+<li>
+<p>Add <code>@Test</code> annotations on top of any method that starts with "test"</p>
+</li>
+<li>
+<p>Add <code>@Configuration(beforeTestMethod = true)</code> on top of <code>setUp()</code></p>
+</li>
+<li>
+<p>Add <code>@Configuration(afterestMethod = true)</code> on top of ` tearDown()`</p>
+</li>
+<li>
+<p>Add <code>@Factory</code> on top of <code>suite()</code></p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>And that&#8217;s it!  These are fairly simple changes and again, I am struck at how intuitive the Eclipse API is.  Manipulating the AST is a real pleasure and as you can see above, the <code>ASTRewriter</code> gives you a lot of goodies for free, among which unlimited undo and a nice preview window.</p>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/run_prettify.min.js"></script>
+</body>
+</html>

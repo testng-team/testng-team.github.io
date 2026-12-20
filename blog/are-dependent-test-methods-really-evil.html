@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Asciidoctor 2.0.18">
+<meta name="author" content="Cédric Beust">
+<title>Are dependent test methods really evil?</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,300italic,400,400italic,600,600italic%7CNoto+Serif:400,400italic,700,700italic%7CDroid+Sans+Mono:400,700">
+<link rel="stylesheet" href="./asciidoctor.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/prettify.min.css">
+</head>
+<body class="article">
+<div id="header">
+<h1>Are dependent test methods really evil?</h1>
+<div class="details">
+<span id="author" class="author">Cédric Beust</span><br>
+<span id="revdate">2005-03-17</span>
+</div>
+</div>
+<div id="content">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Written by Cédric Beust and first published on 2005-03-17 on <a href="https://beust.com/posts/are-dependent-test-methods-really-evil/">his blog</a>. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.</p>
+</div>
+<div class="paragraph">
+<p>This is a historical article. Some of the APIs or options it shows no longer exist: see the <a href="../index.html">current documentation</a>.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p><a href="index.html">All articles</a></p>
+</div>
+<div class="paragraph">
+<p>One of the basic tenets of unit testing is that test methods should be independent of each other.  JUnit goes to extremes to guarantee this principle by <a href="more-on-junit-and-multiple-instantiations.html"> reinstantiating your test class before every method</a>.  I personally think that as soon as you do more than unit testing, your test methods will invariably become dependent on each other (and as a matter of fact, <a href="https://beust.com/posts/the-call-super-anti-pattern/">what are <code>setUp()</code> and <code>tearDown()</code></a> if not dependent methods?), and that a testing framework needs to account for that.  But that&#8217;s not the point of this post.</p>
+</div>
+<div class="paragraph">
+<p>Recently, I started wondering why this principle seemed to be so important and I asked the following question to several developers:  <em>" Why is it important to have test methods that are independent of each other?"</em>.</p>
+</div>
+<div class="paragraph">
+<p>I was quite surprised to receive pretty much only one type of answer:  <em>" So you can rerun your tests easily"</em>.</p>
+</div>
+<div class="paragraph">
+<p>My surprise comes from the fact that this is a tool concern and not a core design principle.</p>
+</div>
+<div class="paragraph">
+<p>What was even more surprising is that JUnit doesn&#8217;t actually give you any way to achieve this task, but let me give you an example.</p>
+</div>
+<div class="paragraph">
+<p>Every night, thousands of tests are run and when I come into the office in the morning, I check the reports and investigate the failures.  Being able to quickly rerun the failures is of critical importance to developers but there is no easy way to achieve this with JUnit.  Actually, there is not even an easy way to run a specific test method without the assistance of a third-party ant task, and at any rate, such add-ons are not really helping you with the problem at heart:  you should be able to rerun the failed tests the same way your nightly tests ran them.</p>
+</div>
+<div class="paragraph">
+<p>Now, imagine a testing framework that would give you a very easy way to rerun only the tests that failed in the previous run.  Would independence of test methods from each other be so important any more?</p>
+</div>
+<div class="paragraph">
+<p>With that in mind, I spent a couple of hours on the plane yesterday coding this feature for <a href="https://testng.org">TestNG</a> (you saw that coming, didn&#8217;t you?), and it turned out to be quite trivial.</p>
+</div>
+<div class="paragraph">
+<p>TestNG runs tests based on a definition file called <code>testng.xml</code>.  Whenever tests fail in a test run, TestNG will create a corresponding ` testng-failed.xml` that will contain only the tests that failed.  Therefore, a typical session will look like this:</p>
+</div>
+<div class="quoteblock">
+<blockquote>
+<div class="paragraph">
+<p>testng -d output testng.xml<br>
+testng output\testng-failed.xml</p>
+</div>
+</blockquote>
+</div>
+<div class="paragraph">
+<p>This task is made slightly more complicated by the fact that TestNG supports dependent methods, so if a failed method depended on the successful run of previous test methods, these test methods must also be included in ` testng-failed.xml`, but this was trivial to achieve since TestNG already knows the order in which the methods must be ordered.  It was just a matter of filtering out all the test methods that succeeded and/or were not necessary to rerun the failed tests.</p>
+</div>
+<div class="paragraph">
+<p>I already started using this feature to debug TestNG itself and it&#8217;s made me save a lot of precious minutes already.</p>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/run_prettify.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Asciidoctor 2.0.18">
+<meta name="author" content="Cédric Beust">
+<title>TestNG&#8217;s @Factory</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,300italic,400,400italic,600,600italic%7CNoto+Serif:400,400italic,700,700italic%7CDroid+Sans+Mono:400,700">
+<link rel="stylesheet" href="./asciidoctor.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/prettify.min.css">
+</head>
+<body class="article">
+<div id="header">
+<h1>TestNG&#8217;s @Factory</h1>
+<div class="details">
+<span id="author" class="author">Cédric Beust</span><br>
+<span id="revdate">2004-09-27</span>
+</div>
+</div>
+<div id="content">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Written by Cédric Beust and first published on 2004-09-27 on <a href="https://beust.com/posts/testngs-factory/">his blog</a>. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.</p>
+</div>
+<div class="paragraph">
+<p>This is a historical article. Some of the APIs or options it shows no longer exist: see the <a href="../index.html">current documentation</a>.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p><a href="index.html">All articles</a></p>
+</div>
+<div class="paragraph">
+<p>I have extolled the virtue of external runtime configuration for testing with TestNG for a while now. More simply put: when you decide to run a different set of tests, you shouldn&#8217;t have to recompile any Java code. This kind of information is dynamic and Java is therefore not the best way to express it.</p>
+</div>
+<div class="paragraph">
+<p>Having said that, there is some undeniable power in the ability to express this configuration from a programming language. JUnit offers this with the concept of Test Suites (and the method suite()), and for this, TestNG has the @Factory annotation.</p>
+</div>
+<div class="paragraph">
+<p>Imagine the following situation: you have a class that validates an XML file and you want to run this class on several files. The problem is: you don&#8217;t know in advance what these XML files are (they might be "all the XML files in this directory"). Obviously, a programmatic approach is needed for this.</p>
+</div>
+<div class="paragraph">
+<p>Enter @Factory.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="java">public class XMLFilesTest {
+@Factory
+public Object[] factory() {
+List&lt;Object&gt; vResult = new ArrayList&lt;File&gt;();
+File[] files = // read files from the directory
+for (File f : files) {
+vResult.add(new XMLValidatorTest(f));
+}
+return vResult.toArray(new Object[vResult.size()]);
+}
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Once you have a test class that has a @Factory method, all you need to do is specify this method in your testng.xml:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="xml">&lt;suite&gt;
+&lt;test name="XML" &gt;
+&lt;classes&gt;
+&lt;class name="test.sample.XMLFilesTest" /&gt;
+&lt;/classes&gt;
+&lt;/test&gt;
+&lt;/suite&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>TestNG will pick you your @Factory method, invoke it, retrieve all the objects you returned and consider each of them as a separate TestNG test class.</p>
+</div>
+<div class="paragraph">
+<p>Interestingly, I initially added this feature to allow tests to provide multiple instances of themselves. This is handy when you are testing something like the reentrancy of your class, or when you want to stress-test a server (write a simple test, create one thousand instances of that class and run TestNG on it). As it turns out, this feature can be used to return any kind of instances, not just instances of class the factory belongs to.</p>
+</div>
+<div class="paragraph">
+<p>Can you think of other potential uses for @Factory?</p>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/run_prettify.min.js"></script>
+</body>
+</html>

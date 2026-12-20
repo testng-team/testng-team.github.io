@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Asciidoctor 2.0.18">
+<meta name="author" content="Cédric Beust">
+<title>Announcing TestNG 4.6</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,300italic,400,400italic,600,600italic%7CNoto+Serif:400,400italic,700,700italic%7CDroid+Sans+Mono:400,700">
+<link rel="stylesheet" href="./asciidoctor.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/prettify.min.css">
+</head>
+<body class="article">
+<div id="header">
+<h1>Announcing TestNG 4.6</h1>
+<div class="details">
+<span id="author" class="author">Cédric Beust</span><br>
+<span id="revdate">2006-02-27</span>
+</div>
+</div>
+<div id="content">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Written by Cédric Beust and first published on 2006-02-27 on <a href="https://beust.com/posts/announcing-testng-4-6/">his blog</a>. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.</p>
+</div>
+<div class="paragraph">
+<p>This is a historical article. Some of the APIs or options it shows no longer exist: see the <a href="../index.html">current documentation</a>.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p><a href="index.html">All articles</a></p>
+</div>
+<div class="paragraph">
+<p><span class="image"><img src="images/new-look.png" alt="images/new-look"></span></p>
+</div>
+<div class="paragraph">
+<p>I am happy to announce the release of TestNG 4.6 (the Eclipse and IDEA plug-ins have been updated as well).  There are a lot of new features in this release, here is a quick rundown:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Method thread pools.  TestNG was already allowing you to run all your tests in parallel, and you can now use this feature on individual test methods as well:</p>
+</li>
+</ul>
+</div>
+<div class="quoteblock">
+<blockquote>
+<div class="paragraph">
+<p>@Test(invocationCount = 10, threadPoolSize = 3, timeOut = 10000)<br>
+<strong>public  </strong><strong>void  </strong>f1() \{ &#8230;&#8203; }</p>
+</div>
+</blockquote>
+</div>
+<div class="paragraph">
+<p>In this example, the method f1() will be invoked ten times from a pool made of three threads.  If any of these invocations fail to complete with ten seconds, TestNG will abort the test and mark it failed.  You can find more information on this feature in <a href="announcing-testng-4-6.html">this article</a> and in <a href="http://testng.org/doc/documentation-main.html#parallel-running">the documentation</a>.<br>
+ </p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>A new <a href="http://testng.org/javadocs/org/testng/Reporter.html">Reporter API</a> lets you log messages that will be reproduced in the HTML reports, either on each individual method or as a combined output.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p><span class="image"><img src="http://testng.org/doc/pics/show-output2.png" alt="http://testng.org/doc/pics/show-output2"></span></p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>@Test now contains a description attribute that will also be included in the final reports:</p>
+</li>
+</ul>
+</div>
+<div class="quoteblock">
+<blockquote>
+<div class="paragraph">
+<p>@Test(description = "Verify that the server is up")<br>
+<strong>public  </strong><strong>void  </strong>serverShouldBeRunning() \{ &#8230;&#8203; }</p>
+</div>
+</blockquote>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>The reports have been considerably improved and now:</p>
+<div class="ulist">
+<ul>
+<li>
+<p>Give a list of all the methods that didn&#8217;t run.</p>
+</li>
+<li>
+<p>Show all the methods with different colors based on their class.</p>
+</li>
+<li>
+<p>Use both relative and absolute timings, to make it easier to cross-reference your tests with your logs.</p>
+</li>
+<li>
+<p>List the parameters passed to each test method, if any.</p>
+</li>
+</ul>
+</div>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p><span class="image"><img src="http://testng.org/doc/pics/parameters.png" alt="http://testng.org/doc/pics/parameters"></span>  </p>
+</div>
+<div class="paragraph">
+<p>You can see a full report sample <a href="http://testng.org/test-output/index.html">here</a>.<br>
+ </p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Writing your own reports has never been easier with the introduction of the <a href="http://testng.org/javadocs/org/testng/IReporter.html">IReporter interface</a>.  Only one method to override, it doesn&#8217;t get any easier than this&#8230;&#8203;<br>
+ </p>
+</li>
+<li>
+<p><code>@DataProviders</code> can now know which test method they are providing data for.  If you declare the signature of your <code>@DataProvider</code> with a <code>java.lang.reflect.Method</code> as first parameter, TestNG will invoke it with the <code>@Test</code> method that is about to be executed.  This makes it easier for you to provide slightly different data based on the current test method.  See the <a href="http://testng.org/doc/documentation-main.html#parameters-dataproviders">documentation</a> for more details.<br>
+ </p>
+</li>
+<li>
+<p>Numerous bug fixes in the Eclipse plug-in (see the CHANGES file) and an improved view of the results (see the picture at the beginning of this post).</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Download TestNG at <a href="http://testng.org" class="bare">http://testng.org</a>.</p>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/run_prettify.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Asciidoctor 2.0.18">
+<meta name="author" content="Cédric Beust">
+<title>Announcing TestNG 2.0!</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,300italic,400,400italic,600,600italic%7CNoto+Serif:400,400italic,700,700italic%7CDroid+Sans+Mono:400,700">
+<link rel="stylesheet" href="./asciidoctor.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/prettify.min.css">
+</head>
+<body class="article">
+<div id="header">
+<h1>Announcing TestNG 2.0!</h1>
+<div class="details">
+<span id="author" class="author">Cédric Beust</span><br>
+<span id="revdate">2004-12-06</span>
+</div>
+</div>
+<div id="content">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Written by Cédric Beust and first published on 2004-12-06 on <a href="https://beust.com/posts/announcing-testng-2-0/">his blog</a>. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.</p>
+</div>
+<div class="paragraph">
+<p>This is a historical article. Some of the APIs or options it shows no longer exist: see the <a href="../index.html">current documentation</a>.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p><a href="index.html">All articles</a></p>
+</div>
+<div class="paragraph">
+<p>I am very happy to announce the availability of <a href="https://testng.org">TestNG 2.0</a>!</p>
+</div>
+<div class="paragraph">
+<p>TestNG is a testing framework that fixes most of JUnit&#8217;s deficiencies and innovates in a number of ways:  use of annotations, configurable dynamic invocation (no need to recompile), test method groups, dependent methods, external parameters, etc&#8230;&#8203;</p>
+</div>
+<div class="paragraph">
+<p>There is only one new feature in this release, but it&#8217;s quite a big one:  JDK 1.4 support.</p>
+</div>
+<div class="paragraph">
+<p>Thanks to the restless efforts of Alexander "Mindstorm" Popescu, TestNG can now be run with JDK 1.4, using the familiar JavaDoc annotations.</p>
+</div>
+<div class="paragraph">
+<p>Here is an example:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="java">import com.beust.testng.annotations.*;
+public class SimpleTest {
+/**
+* @testng.configuration beforeTestClass = "true"
+*/
+public void setUp() {
+// code that will be invoked when this test is instantiated
+}
+/**
+* @testng.test groups = "functest"
+*/
+public void testItWorks() {
+// your test code
+}
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Using TestNG with JDK 1.4 is straightforward and very similar to how you invoke it with JDK 1.5, which will make future migrations easy:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Include the TestNG jdk14 jar file in your classpath</p>
+</li>
+<li>
+<p>Specify a <em>srcdir</em> attribute in the testng ant task, so TestNG can locate your annotated sources</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>And that&#8217;s all!  TestNG works exactly the same regardless of whether you use JavaDoc or JDK 1.5 annotations, and all the regression tests have been updated to make sure both versions cover the exact same features.  For the record, we are using the excellent <a href="http://qdox.codehaus.org/">QDox</a> to parse annotations and Doug Lea&#8217;s original concurrent utilities to implement parallel test runs.</p>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/run_prettify.min.js"></script>
+</body>
+</html>

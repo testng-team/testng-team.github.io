@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Asciidoctor 2.0.18">
+<meta name="author" content="Cédric Beust">
+<title>TestNG precisions</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,300italic,400,400italic,600,600italic%7CNoto+Serif:400,400italic,700,700italic%7CDroid+Sans+Mono:400,700">
+<link rel="stylesheet" href="./asciidoctor.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/prettify.min.css">
+</head>
+<body class="article">
+<div id="header">
+<h1>TestNG precisions</h1>
+<div class="details">
+<span id="author" class="author">Cédric Beust</span><br>
+<span id="revdate">2004-07-08</span>
+</div>
+</div>
+<div id="content">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Written by Cédric Beust and first published on 2004-07-08 on <a href="https://beust.com/posts/testng-precisions/">his blog</a>. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.</p>
+</div>
+<div class="paragraph">
+<p>This is a historical article. Some of the APIs or options it shows no longer exist: see the <a href="../index.html">current documentation</a>.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p><a href="index.html">All articles</a></p>
+</div>
+<div class="paragraph">
+<p>Robert (sorry, couldn&#8217;t figure out his name) wrote a <a href="http://twasink.net/blog/archives/2004/07/what_i_dont_lik.html">few interesting criticisms</a> about <a href="https://testng.org">TestNG</a>:</p>
+</div>
+<div class="quoteblock">
+<blockquote>
+<div class="paragraph">
+<p>JUnit&#8217;s got huge traction in the Java community because of the tool support.</p>
+</div>
+</blockquote>
+</div>
+<div class="paragraph">
+<p>I disagree.  I think JUnit got traction because there was nothing else when it came out.  It was simple, lightweight, easy to use, so everybody adopted it.  Fair enough.  Then its limitations started showing and since its development was pretty much stopped then, people started building tools to work around its limitations.</p>
+</div>
+<div class="paragraph">
+<p>And here is where I think the problem is with JUnit:  the JUnit tools fix deficiciencies in its design.  For example, the ant task allows you to launch the runner on a wildcard of classes or suites, which you can&#8217;t do with JUnit.  A lot of the value added by these tools should have been retrofitted in JUnit by now.  But they haven&#8217;t, because JUnit is basically a dead project by now.</p>
+</div>
+<div class="quoteblock">
+<blockquote>
+<div class="paragraph">
+<p>If the only way you can easily launch tests remains from the command-line, it&#8217;s not going to work very well.</p>
+</div>
+</blockquote>
+</div>
+<div class="paragraph">
+<p>I am not so sure about that either.  Running tests from your IDE is definitely a plus (and I plan on writing an Eclipse plug-in once Eclipse understands JSR 175 annotations), but I believe that most of unit testing happens in automated builds.  A good testing framework needs to be extremely flexible from the command line, that&#8217;s a requirement.  Which, as I said above and <a href="http://freeroller.net/page/cbeust/20030425">in</a> <a href="http://www.freeroller.net/page/cbeust/20030426">previous</a> <a href="http://freeroller.net/page/cbeust/20030425">postings</a>, JUnit fails to achieve in many ways.</p>
+</div>
+<div class="quoteblock">
+<blockquote>
+<div class="paragraph">
+<p>Case in point: how can I easily launch, in TestNG, both my older JUnit tests and the new-fangled ones?</p>
+</div>
+</blockquote>
+</div>
+<div class="paragraph">
+<p>It&#8217;s pretty easy to do, but you will need to run the launcher twice.  This is just because I made the "JUnit compatibility flag" per-suite instead of per-test.  It seems to make more sense this way, but this is pretty easy to modify.</p>
+</div>
+<div class="quoteblock">
+<blockquote>
+<div class="paragraph">
+<p>I hate the way the only log format for TestNG is a HTML file.</p>
+</div>
+</blockquote>
+</div>
+<div class="paragraph">
+<p>I agree.  This was just a proof of concept to get you started.  Right out of the box, TestNG gives you an easy-to-read HTML page that the most novice user can read and understand.  But TestNG is fairly extensible and easy to modify.  Since it&#8217;s such an early stage, I haven&#8217;t had the time to polish that part yet, but there is an important part of TestNG that you might have overlooked:  it gives you an API to inspect its running process.</p>
+</div>
+<div class="paragraph">
+<p>For example, you can add listeners that will keep you informed when a test starts, when it ends, if it succeeded, if it failed, why, etc&#8230;&#8203;  As you can see, adding your own logger and report generator is straightforward.  In comparison, JUnit is a big black box.</p>
+</div>
+<div class="quoteblock">
+<blockquote>
+<div class="paragraph">
+<p>There&#8217;s not a single Decorator in sight in TestNG.</p>
+</div>
+</blockquote>
+</div>
+<div class="paragraph">
+<p>Let&#8217;s take this offline, I&#8217;m not quite sure what you are asking for here.</p>
+</div>
+<div class="quoteblock">
+<blockquote>
+<div class="paragraph">
+<p>Not to be nitpicky, but&#8230;&#8203; I absolutely <em>loathe</em> the use of the 'I' to mark an interface. Can&#8217;t stand it. Makes me shudder and have flashbacks to when I used to write Microsoft COM code in C.</p>
+</div>
+</blockquote>
+</div>
+<div class="paragraph">
+<p>Ah, well, sorry about that.  It&#8217;s a widely-used standard, though (Microsoft, Eclipse and WebLogic Workshop use it, and they certainly know their stuff&#8230;&#8203;).  You&#8217;ll get used to it :-)</p>
+</div>
+<div class="paragraph">
+<p>At any rate, thanks for the feedback.  Contrary to what a lot of people think, I didn&#8217;t write TestNG to kill JUnit but to make people think.  So many toolkits and frameworks are considered for granted these days that nobody even thinks of improving them any more (e.g JUnit, Velocity or XDoclet to name a few).  If TestNG causes JUnit to be improved, I&#8217;m all for it!</p>
+</div>
+<div class="paragraph">
+<p>That being said, I have had a few more ideas to improve TestNG recently, which will show how powerful annotations can be compared to the "old way".  Stay tuned, I&#8217;ll blog about this very soon.</p>
+</div>
+<div class="paragraph">
+<p>Robert, feel free to email me so we can continue the discussion!</p>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/run_prettify.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Asciidoctor 2.0.18">
+<meta name="author" content="Cédric Beust">
+<title>Testing a testing framework</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,300italic,400,400italic,600,600italic%7CNoto+Serif:400,400italic,700,700italic%7CDroid+Sans+Mono:400,700">
+<link rel="stylesheet" href="./asciidoctor.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/prettify.min.css">
+</head>
+<body class="article">
+<div id="header">
+<h1>Testing a testing framework</h1>
+<div class="details">
+<span id="author" class="author">Cédric Beust</span><br>
+<span id="revdate">2004-10-22</span>
+</div>
+</div>
+<div id="content">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Written by Cédric Beust and first published on 2004-10-22 on <a href="https://beust.com/posts/testing-a-testing-framework/">his blog</a>. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.</p>
+</div>
+<div class="paragraph">
+<p>This is a historical article. Some of the APIs or options it shows no longer exist: see the <a href="../index.html">current documentation</a>.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p><a href="index.html">All articles</a></p>
+</div>
+<div class="paragraph">
+<p>The best way to test a testing framework is, of course, to use it on itself.  There are plenty of benefits to this approach:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>I like to "drink my own champagne" (I prefer this analogy to "eating my own dog food", being French and all).  If I don&#8217;t use my own code in-house, I am missing an opportunity to receive important feedback.<br>
+ </p>
+</li>
+<li>
+<p>It&#8217;s a great way to refine the listening API and make sure it covers all possible cases (this is the API that allows clients to be informed of when a test is being called, is succeeding, failing, etc&#8230;&#8203;).<br>
+ </p>
+</li>
+<li>
+<p>It also allows me to make sure that <a href="https://testng.org">TestNG</a> is reentrant, since it is basically calling itself.  This is important since TestNG supports parallel execution of tests, so no deadlocks are permitted.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>With this in mind, the requirements for testing TestNG are as follows:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>I need to be able to specify testng.xml programatically.  I don&#8217;t want to create sub XML files for each test.  Instead, I want to set up my testing environment completely in Java.<br>
+ </p>
+</li>
+<li>
+<p>When I run the tests, I want to make sure that the right methods are called and that their status (pass, fail, skip) matches what I expect.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The design I have achieved so far allows me to write tests like this:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="java">@Test
+**public** **void** partialGroupsClass**(****)** **{**
+addClass**(** "test.sample.PartialGroupTest"**)** ;
+addIncludedGroup**(** "classGroup"**)** ;
+run**(****)** ;
+String**[****]** passed = **{**
+"testMethodGroup", "testClassGroup"
+**}** ;
+String**[****]** failed = **{**
+**}** ;
+verifyTests**(** "Passed", passed, getPassedTests**(****)****)** ;
+verifyTests**(** "Failed", failed, getFailedTests**(****)****)** ;
+**}**</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>In this test, I specify the test class to be invoked and the group to be included for this run.  Then I run the tests and compare the methods actually run against the ones I expect to be run.</p>
+</div>
+<div class="paragraph">
+<p>As you can expect, the class PartialGroupTest contains several methods, of which only testMethodGroup() and testClassGroup() belong to the group "classGroup", so I only expect these methods to be invoked and to pass.</p>
+</div>
+<div class="paragraph">
+<p>Now, how does this work exactly?  It&#8217;s quite simple:  the inner TestNG instance is configured in a "beforeTestMethod" method, so that it gets invoked before each test method.  This way, I am guaranteed to start with a clean inner TestNG instance for each test method:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="java">@Configuration**(** beforeTestMethod = **true****)**
+**public** **void** methodSetUp**(****)** **{**
+setPassedTests**(****new** HashMap**(****)****)** ;
+setFailedTests**(****new** HashMap**(****)****)** ;
+setSkippedTests**(****new** HashMap**(****)****)** ;
+// ...
+**}**</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>This method is defined in a base class that all my tests inherit, so I don&#8217;t need to worry about this when I write my tests.  It is also responsible for setting itself as a listener to the inner TestNG instance so that it gets notified each time a test passes, fails or skips.  Later, the method verifyTests() can be invoked by each test method to compare the methods run against the ones they expect.</p>
+</div>
+<div class="paragraph">
+<p>This infrastructure makes it trivial for me to add new tests and new functionalities and be test-happy.  For example, as I was writing this entry, I realized I could also test failures of partial groups, so I added a couple of methods that belong to the same group, made them fail with an "assert false", verified that the test failed, then I added the names of these two methods in the failed array and the test passed.</p>
+</div>
+<div class="paragraph">
+<p>I cannot over-emphasize how important it is to have a testing framework that is flexible and yet, easy to use.  No matter how you look at it, if you don&#8217;t understand how your tests work and you are not clear on how to add tests yourself, your work as a developer is sub-optimal and you are probably not as productive and not as aggressive as you could be.</p>
+</div>
+<div class="paragraph">
+<p>This applies to "real life" as well, where you are working with an entire QA department that came up with its own testing framework and is responsible for writing most of the tests.  If this testing framework is too complex for you and your developers, you need to get together with your QA department and come up with a way that both units can exchange tests easily.</p>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/run_prettify.min.js"></script>
+</body>
+</html>

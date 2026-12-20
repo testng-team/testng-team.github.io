@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Asciidoctor 2.0.18">
+<meta name="author" content="Cédric Beust">
+<title>Soft asserts</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,300italic,400,400italic,600,600italic%7CNoto+Serif:400,400italic,700,700italic%7CDroid+Sans+Mono:400,700">
+<link rel="stylesheet" href="./asciidoctor.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/prettify.min.css">
+</head>
+<body class="article">
+<div id="header">
+<h1>Soft asserts</h1>
+<div class="details">
+<span id="author" class="author">Cédric Beust</span><br>
+<span id="revdate">2009-06-25</span>
+</div>
+</div>
+<div id="content">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Written by Cédric Beust and first published on 2009-06-25 on <a href="https://beust.com/posts/soft-asserts/">his blog</a>. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.</p>
+</div>
+<div class="paragraph">
+<p>This is a historical article. Some of the APIs or options it shows no longer exist: see the <a href="../index.html">current documentation</a>.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p><a href="index.html">All articles</a></p>
+</div>
+<div class="paragraph">
+<p>A question that has come up a few times already on the TestNG list is how to use asserts that won&#8217;t abort the entire test method.</p>
+</div>
+<div class="paragraph">
+<p>Here is <a href="http://groups.google.com/group/testng-users/browse_thread/thread/6f0bbab78616159e">the latest example</a>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="java">@Test
+public void verifyUi() {
+  selenium.open (/* url */);
+  assertTrue(selenium.isElementPresent("id=txtfiled"));
+  assertTrue(selenium.isElementPresent("id=submit"));
+  assertTrue(selenium.isElementPresent("id=drpdwn1"));
+  assertTrue(selenium.isElementPresent("id=radiobtn"));
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The author would like each of these asserts to be run, even if one of them fails.</p>
+</div>
+<div class="paragraph">
+<p>A simple solution to this problem is to use boolean tests to gather the state of each test and then have a final assert that will test them all:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="java">boolean el1 = selenium.isElementPresent("id=txtfiled");
+boolean el2 = selenium.isElementPresent("id=submit");
+boolean el3 = selenium.isElementPresent("id=drpdwn1");
+boolean el3 = selenium.isElementPresent("id=radiobtn");
+assertTrue(el1 &amp;&amp; el2 &amp;&amp; el3 &amp;&amp; el4);</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The downside of this approach is that if the test fails, you won&#8217;t know exactly which element was not found on your web page, so we need to find a solution that will also provide a meaningful failure message.</p>
+</div>
+<div class="paragraph">
+<p>Here is a more flexible way to approach this problem. It introduces a method <code>assertSoft()</code> that doesn&#8217;t throw any exception in the case of failure but that records the message if the test didn&#8217;t succeed. Error messages are accumulated in this variable, so it can contain more than one failure report.</p>
+</div>
+<div class="paragraph">
+<p>Finally, a real <code>assert</code> method verifies that the error message is empty and throws an exception if it&#8217;s not:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="java">public void assertSoft(boolean success, String message, StringBuilder messages) {
+  if (!success) messages.append(message);
+}
+public void assertEmpty(StringBuilder sb) {
+  if (sb.length() &gt; 0) {
+    throw new AssertionException(sb.toString());
+  }
+}
+@Test
+public void elementShouldBePresent() {
+  StringBuilder result = new StringBuilder();
+  assertSoft(selenium.isElementPresent("id=txtfiled"), "Couldn't find txtfiled ", result);
+  assertSoft(selenium.isElementPresent("id=txtfiled"), "Couldn't find submit ", result);
+  assertSoft(selenium.isElementPresent("id=txtfiled"), "Couldn't find drpdwn1 ", result);
+  assertSoft(selenium.isElementPresent("id=txtfiled"), "Couldn't find radiobtn ", result);
+  assertEmpty(result);
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Can you think of a better way to solve this problem?</p>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/run_prettify.min.js"></script>
+</body>
+</html>

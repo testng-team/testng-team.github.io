@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Asciidoctor 2.0.18">
+<meta name="author" content="Cédric Beust">
+<title>One click test conversions</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,300italic,400,400italic,600,600italic%7CNoto+Serif:400,400italic,700,700italic%7CDroid+Sans+Mono:400,700">
+<link rel="stylesheet" href="./asciidoctor.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/prettify.min.css">
+</head>
+<body class="article">
+<div id="header">
+<h1>One click test conversions</h1>
+<div class="details">
+<span id="author" class="author">Cédric Beust</span><br>
+<span id="revdate">2011-01-04</span>
+</div>
+</div>
+<div id="content">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Written by Cédric Beust and first published on 2011-01-04 on <a href="https://beust.com/posts/one-click-test-conversions/">his blog</a>. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.</p>
+</div>
+<div class="paragraph">
+<p>This is a historical article. Some of the APIs or options it shows no longer exist: see the <a href="../index.html">current documentation</a>.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p><a href="index.html">All articles</a></p>
+</div>
+<div class="paragraph">
+<p>If converting your tests to TestNG is one of your new year&#8217;s resolution, you are in luck.</p>
+</div>
+<div class="paragraph">
+<p>Introducing the improved JUnit to TestNG converter.</p>
+</div>
+<div class="paragraph">
+<p>A couple of months ago, I gave a preview of the <a href="eclipse-and-testng-the-next-next-generation.html">new features in the TestNG Eclipse plug-in</a> and I observed that more and more people were converting their tests from JUnit 3 <strong>and</strong> JUnit 4 to TestNG. This latter was a surprise to me since I never really expected anyone would want to move away from JUnit 4 once they have migrated to it.</p>
+</div>
+<div class="paragraph">
+<p>TestNG has long supported individual class conversions in the form of Quick Fixes:</p>
+</div>
+<div class="paragraph">
+<p><span class="image"><img src="http://testng.org/pictures/convert1.png" alt="http://testng.org/pictures/convert1"></span></p>
+</div>
+<div class="paragraph">
+<p>I recently expanded this support and turned it into a full refactoring, which means that you can now apply it to entire packages, source folders or even projects.</p>
+</div>
+<div class="paragraph">
+<p>To use it, <a href="http://testng.org/doc/download.html">install the latest TestNG Eclipse plug-in</a>, open your <em>Package Explorer</em> and right click on either a package, a source folder or a project:</p>
+</div>
+<div class="paragraph">
+<p><span class="image"><img src="images/menu-convert1.png" alt="images/menu-convert1"></span></p>
+</div>
+<div class="paragraph">
+<p>The refactoring wizard contains two pages.</p>
+</div>
+<div class="paragraph">
+<p>The first one lets you customize the <code>testng.xml</code> that&#8217;s about to be generated (you can also choose not to generate one):</p>
+</div>
+<div class="paragraph">
+<p><span class="image"><img src="images/menu-convert2.png" alt="images/menu-convert2"></span></p>
+</div>
+<div class="paragraph">
+<p>The next page shows you a view with all the changes that are about to be made to your source files. These changes are similar to the ones made with the Quick Fix except that they now apply to multiple files:</p>
+</div>
+<div class="paragraph">
+<p><span class="image"><img src="images/menu-convert3.png" alt="images/menu-convert3"></span></p>
+</div>
+<div class="paragraph">
+<p>On this page, you can exclude certain files from being converted, and when you&#8217;re happy, press the Finish button.</p>
+</div>
+<div class="paragraph">
+<p>Like all refactorings in Eclipse, you can undo your changes in one click if you change your mind:</p>
+</div>
+<div class="paragraph">
+<p><span class="image"><img src="images/menu-convert4.png" alt="images/menu-convert4"></span></p>
+</div>
+<div class="paragraph">
+<p>In a next post, I&#8217;ll show how you can use this new functionality to help you check that your unit tests are as isolated as you think they are.</p>
+</div>
+<div class="paragraph">
+<p>Now go ahead and convert your tests, that&#8217;s one less new year&#8217;s resolution you have to worry about!</p>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/run_prettify.min.js"></script>
+</body>
+</html>

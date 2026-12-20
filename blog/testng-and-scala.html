@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Asciidoctor 2.0.18">
+<meta name="author" content="Cédric Beust">
+<title>TestNG and Scala</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,300italic,400,400italic,600,600italic%7CNoto+Serif:400,400italic,700,700italic%7CDroid+Sans+Mono:400,700">
+<link rel="stylesheet" href="./asciidoctor.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/prettify.min.css">
+</head>
+<body class="article">
+<div id="header">
+<h1>TestNG and Scala</h1>
+<div class="details">
+<span id="author" class="author">Cédric Beust</span><br>
+<span id="revdate">2008-01-31</span>
+</div>
+</div>
+<div id="content">
+<div id="preamble">
+<div class="sectionbody">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Written by Cédric Beust and first published on 2008-01-31 on <a href="https://beust.com/posts/testng-and-scala/">his blog</a>. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.</p>
+</div>
+<div class="paragraph">
+<p>This is a historical article. Some of the APIs or options it shows no longer exist: see the <a href="../index.html">current documentation</a>.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p><a href="index.html">All articles</a></p>
+</div>
+<div class="paragraph">
+<p><span class="image"><img src="https://reportng.dev.java.net/detail.gif" alt="https://reportng.dev.java.net/detail"></span></p>
+</div>
+<div class="paragraph">
+<p>There&#8217;s been a lot of activity in the TestNG world lately&#8230;&#8203; Here are some highlights.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_testng_in_scala">TestNG in Scala</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Josh Cough has been busy working with <a href="http://jackcoughonsoftware.blogspot.com/2008/01/scala-and-testng-in-far-greater-detail.html">TestNG and Scala</a>. As a credit to Scala&#8217;s great integration with the JVM, it looks like the task was rather easy and Josh is showing a few examples in this blog post.</p>
+</div>
+<div class="paragraph">
+<p>I notice two interesting pieces. First, a Data Provider:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="kotlin">@DataProvider{val name="generators"}
+def createGenerators = {
+val gens = Array(off, on)
+for( x &lt;- gens; y &lt;- gens ) yield Array(x,y)
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Notice how the same array is used to generate the two dimensions of the boolean matrix&#8230;&#8203; This data provider will simply return the four possible combinations of "on" and "off" pairs.</p>
+</div>
+<div class="paragraph">
+<p>The test making use of that Data Provider is fairly straightforward:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="kotlin">@Test{ val dataProvider="generators" }
+def testAndGateStates(genA: Generator, genB: Generator){
+val and: AndGate = new AndGate(genA, genB);
+val whatItShouldBe = genA.on &amp;&amp; genB.on
+assertThat( and.on, is(whatItShouldBe) );
+println( and.on + "==" + genA.on + "&amp;&amp;" + genB.on )
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Notice also the appearance of HamCrest (<code>assertThat</code>).</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_scalatest">ScalaTest</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Bill Venners, from Artima, has also been busy cranking Scala code, and he came up with this nifty test framework called <a href="http://www.artima.com/scalatest/">ScalaTest</a>. His 0.9 release made the rounds and <a href="http://www.artima.com/forums/flat.jsp?forum=106&amp;thread=222678">the discussion on Artima</a> is now up to 58 replies(!).</p>
+</div>
+<div class="paragraph">
+<p>Not surprisingly, Josh chimed in on the thread about the <a href="http://www.artima.com/forums/flat.jsp?forum=106&amp;thread=223156">0.9.1 release</a> and TestNG support in ScalaTest was achieved in less time it took to write these words (I&#8217;m a slow typist). Talk about a match in heaven!</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_reportng">ReportNG</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>On a different front, the efforts to replace the default TestNG reports have not abated. First, there were Cosmin Marginean&#8217;s <a href="http://test.cosminaru.ro/testng-xslt/html/TestNG%20JDK%201.4%20(v4).html">XSL based reports</a>, and now we have <a href="https://reportng.dev.java.net/">ReportNG</a>, by Daniel Dyer, who uses Velocity to achieve grace and aesthetics in testing reports (who would have thought?).</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="surefire-24-release">Surefire 2.4 release</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>TestNG users who use Maven to build their code have been having a very hard time these past months. Because of various incompatibilities in the ways that TestNG and Surefire have evolved, TestNG users have been forced to use Surefire snapshots, which are notoriously unstable, and all kinds of mayhems and cryptic errors ensued.</p>
+</div>
+<div class="paragraph">
+<p>These dark days are now over: <a href="http://maven.apache.org/plugins/maven-surefire-plugin/">Surefire 2.4 is out</a> and <a href="http://maven.apache.org/plugins/maven-surefire-plugin/examples/testng.html">it fully supports the latest TestNG releases</a>.</p>
+</div>
+<div class="paragraph">
+<p>Deleting SNAPSHOT files has never felt so good.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_book_review">Book review</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Finally, Masood Mortazavi likes <a href="http://www.amazon.com/Next-Generation-Java-Testing-Advanced/dp/0321503104">our book</a> so much that he decided to write <a href="http://weblogs.java.net/blog/mortazavi/archive/2008/01/next_generation_1.html">a review</a>. And we didn&#8217;t even have to pay him!</p>
+</div>
+<div class="paragraph">
+<p>And that&#8217;s all for today&#8230;&#8203;</p>
+</div>
+</div>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/run_prettify.min.js"></script>
+</body>
+</html>

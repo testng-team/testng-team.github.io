@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Asciidoctor 2.0.18">
+<meta name="author" content="Cédric Beust">
+<title>Eclipse and TestNG: the Next Next Generation</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,300italic,400,400italic,600,600italic%7CNoto+Serif:400,400italic,700,700italic%7CDroid+Sans+Mono:400,700">
+<link rel="stylesheet" href="./asciidoctor.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/prettify.min.css">
+</head>
+<body class="article">
+<div id="header">
+<h1>Eclipse and TestNG: the Next Next Generation</h1>
+<div class="details">
+<span id="author" class="author">Cédric Beust</span><br>
+<span id="revdate">2010-11-02</span>
+</div>
+</div>
+<div id="content">
+<div id="preamble">
+<div class="sectionbody">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Written by Cédric Beust and first published on 2010-11-02 on <a href="https://beust.com/posts/eclipse-and-testng-the-next-next-generation/">his blog</a>. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.</p>
+</div>
+<div class="paragraph">
+<p>This is a historical article. Some of the APIs or options it shows no longer exist: see the <a href="../index.html">current documentation</a>.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p><a href="index.html">All articles</a></p>
+</div>
+<div class="paragraph">
+<p><span class="image"><img src="images/eclipse-testng.png" alt="images/eclipse-testng"></span></p>
+</div>
+<div class="paragraph">
+<p>I have been adding a steady amount of improvements to the TestNG Eclipse plug-ins over the past weeks, so I thought I&#8217;d stop for a minute and put together a quick summary of the upcoming features.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_better_tree">Better tree</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><span class="image"><img src="images/eclipse-testng-tree.png" alt="images/eclipse-testng-tree"></span></p>
+</div>
+<div class="paragraph">
+<p>The first improvement is the appearance of the tree. You will notice that it now mirrors faithfully the hierarchy that is found in testng.xml: Suites, Tests, Classes and then Methods. Failures are captured in the "Failed Tests" tab for easier look up:</p>
+</div>
+<div class="paragraph">
+<p><span class="image"><img src="images/eclipse-testng-failure.png" alt="images/eclipse-testng-failure"></span></p>
+</div>
+<div class="paragraph">
+<p>This tab allows you to focus on the tests that fail and ignore all those that passed.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_search">Search</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><span class="image"><img src="images/eclipse-testng-search.png" alt="images/eclipse-testng-search"></span></p>
+</div>
+<div class="paragraph">
+<p>Another new feature is the Search box. When you have hundreds of tests running, finding a specific one is not always easy, so you can now type a few letters of the test method or its parameters and the content of the tree will automatically narrow down to methods matching your search. Note in the screen shot above that the search also works on parameters provided by <code>@DataProvider</code>.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_summary_tab">Summary tab</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><span class="image"><img src="images/eclipse-testng-summary.png" alt="images/eclipse-testng-summary"></span></p>
+</div>
+<div class="paragraph">
+<p>There is now a new tab called "Summary". This tab gives you statistics on your test run, such as the timings, the test names, the number of methods and classes, etc&#8230;&#8203; Since the results are shown in a table, you can also sort on any criterion you like for easier parsing. This is especially handy when you are trying to determine what tests take the longest time. Of course, the search box works in this view as well, and note that in the screen shot below, the Time column is sorted in decreasing order:</p>
+</div>
+<div class="paragraph">
+<p><span class="image"><img src="images/eclipse-testng-search-summary.png" alt="images/eclipse-testng-search-summary"></span></p>
+</div>
+<div class="paragraph">
+<p>This view is still a work in the progress and I&#8217;m planning to add more information there in the future, such as statistics on individual classes, time line, etc&#8230;&#8203; Let me know if you have suggestions.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_better_conversions_from_junit_3">Better conversions from JUnit 3</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><span class="image"><img src="images/eclipse-testng-convert1.png" alt="images/eclipse-testng-convert1"></span></p>
+</div>
+<div class="paragraph">
+<p>I also improved the automatic conversion of JUnit tests and added support for JUnit 4 conversions. The screen shot above shows how deep the JUnit 3 quick fix now goes. Notice that your code is now correctly updated so that the converted file will compile without additional changes on your part.</p>
+</div>
+<div class="paragraph">
+<p>[[-and-junit-4]]
+== &#8230;&#8203; and JUnit 4</p>
+</div>
+<div class="paragraph">
+<p><span class="image"><img src="images/eclipse-testng-convert2.png" alt="images/eclipse-testng-convert2"></span></p>
+</div>
+<div class="paragraph">
+<p>When I started writing the conversion fixes, I made support JUnit 4 a non-goal since I was under the impression that developers would be converting from JUnit 3 but that JUnit 4 users would probably not see the need to convert to TestNG.</p>
+</div>
+<div class="paragraph">
+<p>Well, I was wrong, and since I started receiving requests from JUnit 4 users to help them convert over to TestNG, I went ahead and added quick fixes for JUnit 4 classes. The screen shot above illustrates this.</p>
+</div>
+<div class="paragraph">
+<p>There are also a lot of other more subtle changes, but I&#8217;ll stop here. With these improvements, I&#8217;m hoping that the TestNG Eclipse plug-in will become even more appealing as the central hub for all your testing needs.</p>
+</div>
+<div class="paragraph">
+<p>I will be pushing these new features to the update site very soon.</p>
+</div>
+</div>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/run_prettify.min.js"></script>
+</body>
+</html>

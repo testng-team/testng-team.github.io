@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Asciidoctor 2.0.18">
+<meta name="author" content="Cédric Beust">
+<title>Ushering TestNG into the new year</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,300italic,400,400italic,600,600italic%7CNoto+Serif:400,400italic,700,700italic%7CDroid+Sans+Mono:400,700">
+<link rel="stylesheet" href="./asciidoctor.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/prettify.min.css">
+</head>
+<body class="article">
+<div id="header">
+<h1>Ushering TestNG into the new year</h1>
+<div class="details">
+<span id="author" class="author">Cédric Beust</span><br>
+<span id="revdate">2012-01-01</span>
+</div>
+</div>
+<div id="content">
+<div id="preamble">
+<div class="sectionbody">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Written by Cédric Beust and first published on 2012-01-01 on <a href="https://beust.com/posts/ushering-testng-into-the-new-year/">his blog</a>. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.</p>
+</div>
+<div class="paragraph">
+<p>This is a historical article. Some of the APIs or options it shows no longer exist: see the <a href="../index.html">current documentation</a>.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p><a href="index.html">All articles</a></p>
+</div>
+<div class="paragraph">
+<p><span class="image"><img src="images/reports-header.png" alt="images/reports-header"></span></p>
+</div>
+<div class="paragraph">
+<p>I took advantage of the holiday break to completely revamp TestNG&#8217;s HTML reports, something I&#8217;ve been meaning to do for a very long time but never found the time to put at the top of my TODO list. I wrote the original reports pretty much with the very first version of TestNG, around 2004, and I hardly touched them since then. My intention with this rewrite was not just to revamp them visually but also technically, so that I could give myself as much freedom as possible to improve them from this point on.</p>
+</div>
+<div class="paragraph">
+<p>Here are some notes I took during this process.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_content_and_appearance">Content and appearance</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>First of all, here are the <a href="http://testng.org/new">new reports</a>. They show all the suites on the same page with a banner at the top, a navigator pane on the left hand side (which always stays visible) and a main panel on the right hand side, which shows all the information you requested depending on which item you clicked in the navigator. Pretty straightforward.</p>
+</div>
+<div class="paragraph">
+<p>If you take a look at the source, you will see that it hardly contains any HTML: it&#8217;s mostly made of <code>&lt;div&gt;</code> and <code>&lt;span&gt;</code>. I didn&#8217;t really set out to do this initially, it&#8217;s just that whenever I used HTML elements, I inherited undesirable CSS attributes (margins, paddings, etc&#8230;&#8203;) which I ended up resetting manually, so after a while, it just seemed much easier to use <code>divs</code> and <code>spans</code> knowing that they start with a clean CSS slate.</p>
+</div>
+<div class="paragraph">
+<p>Since there is so much generated text, I pondered using a templating library to make my life easier. The first question to settle was: client side or server side templates? In this case, there is not really a "server" side, so the question is more "Java" or "Javascript" templates. I quickly rejected the client side approach which, while well adapted to serve pages over a network, doesn&#8217;t seem to have much benefit in this particular case since the page is generated locally. As for the Java side, the two standard options for templates (Freemarker and Velocity) seemed quite overkill for what I was trying to do, so I ended up writing my own tiny implementation of <a href="https://github.com/janl/mustache.js/">mustache.js</a> (which I&#8217;ve used in the past and liked quite a bit)..</p>
+</div>
+<div class="paragraph">
+<p>Once I had the templating code working, I started converting the Java code over to it but&#8230;&#8203; something felt wrong. I quickly gained the impression that this was actually a step backward compared to doing the generation 100% from Java, and the reason quickly became apparent to me: the Java compiler.</p>
+</div>
+<div class="paragraph">
+<p>The problem with using templates is that you get very little help from the tools. Some template libraries allow you to include other templates, which can reduce the repetition, but it&#8217;s still very easy to make simple typos or being forced to copy/paste a lot. In contrast, my Java hierarchies makes it quite trivial to, say, add a new panel on the right hand side with a link to the left. Implement the right class, declare it and it will automatically work, with the right defaults (CSS selectors) and a lot of the logic validated by the compiler.</p>
+</div>
+<div class="paragraph">
+<p>This comfort was too good to pass up so I scrapped my template idea (my mustache.js implementation is still around, though, and I might use it some time in the future) and I stuck to 100% Java generation.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_javascript_and_development_tools">Javascript and development tools</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Picking <a href="http://jquery.com/">jQuery</a> was a no-brainer, it&#8217;s hard for me to imagine doing anything in Javascript that manipulates the DOM without using JQuery. The logic in the new reports is fairly simple and is just above one hundred lines of Javascript.</p>
+</div>
+<div class="paragraph">
+<p>Chrome&#8217;s development environment is also quite superb (I&#8217;m sure other browsers' is just as good). In a nutshell, you have access to pretty much the same range of support that Eclipse or IDEA provides in Java: breakpoints, inspection and modification of variables, and even CSS debugging, which I&#8217;ve found invaluable to track down unexpected CSS behaviors (I came across quite a few).</p>
+</div>
+<div class="paragraph">
+<p>If you haven&#8217;t kept up with what you can do with Chrome/Javascript/JQuery these days, try the following:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Open <a href="http://testng.org/new" class="bare">http://testng.org/new</a> in Chrome.</p>
+</li>
+<li>
+<p>Right click anywhere on the page and select <code>"Inspect element"</code>. This will open the document explorer at the bottom.</p>
+</li>
+<li>
+<p>With the focus in the document explorer, type <code>ESC</code>, which will open the REPL.</p>
+</li>
+<li>
+<p>Type <code>$('.navigator-suite-content').hide()</code>.</p>
+</li>
+<li>
+<p>This will collapse the content under both suites. You can see how easy it is to debug this kind of code.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_other_libraries">Other libraries</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>If you select the <code>"Times"</code> link of the first test suite in the Navigator pane, you will see the following table:</p>
+</div>
+<div class="paragraph">
+<p><a href="images/times-reports.png"><span class="image"><img src="images/times-reports.png" alt="images/times-reports"></span></a> <strong>Click to enlarge</strong></p>
+</div>
+<div class="paragraph">
+<p>I am using <a href="http://code.google.com/apis/chart/">Google&#8217;s Chart Tools</a> to display this table and it was quite straightforward to add. The only tricky part was how to generate the data in Javascript form and make sure that the table gets drawn only after this data has been initialized, which required using a few Javascript tricks to make sure the initialization order is correct. The Google Chart Tools are very powerful and I will probably use more of their API to display additional graphs in the TestNG reports (pie charts, etc&#8230;&#8203;).</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_conclusions">Conclusions</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Here are my main take away points:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>CSS still feels like black magic to me. The theory is trivial on paper but in reality, I often come across results that just don&#8217;t make sense. With the help of modern CSS debuggers, it&#8217;s a little bit easier to find out what is happening and why (I especially like Chrome&#8217;s "Computed style" which gives you a list of all the attributes that were derived from <code>.css</code> files), but there are still times where I feel completely helpless trying to find out why something is not how it should be.</p>
+</li>
+<li>
+<p>I&#8217;m a bit concerned with the size of the reports: I was quite surprised to find out that the reports you&#8217;re looking at is one meg in size. Admittedly, it shows over five hundred test methods, but the fact that it contains all the panels, even those the user might not be interested in, is a potential place for improvement. I might decide to put each individual pane in its own file.</p>
+</li>
+<li>
+<p>Javascript&#8217;s rubbery type system is handy for this kind of task, but I&#8217;m still a bit unsure how well it scales to hundreds of thousands of lines of code. For example, I really enjoy being able to say <code>if (v)</code> regardless of what type <code>v</code> is and have Javascript&#8217;s truthiness values do the right thing. Similarly, it&#8217;s nice to be able to add a parameter to a function and not having to update one single call site (if you call a Javascript method with less parameters than it expects, the extra parameters simply receive the <code>Undefined</code> value. Obviously you need to test for this in said function).</p>
+</li>
+<li>
+<p>JQuery is great and it&#8217;s probably making Javascript even more popular than it already is. I&#8217;m hoping the Dart team is taking notes and making sure that a similarly powerful and elegant framework will be available in Dart.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Finally, a call for help: I welcome any feedback on how to improve the CSS of these new reports, so if you are so inclined, feel free to improve the look of these new reports and share your improvements with me. I will be very grateful.</p>
+</div>
+<div class="paragraph">
+<p>Happy new year!</p>
+</div>
+</div>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/run_prettify.min.js"></script>
+</body>
+</html>

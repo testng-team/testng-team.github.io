@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Asciidoctor 2.0.18">
+<meta name="author" content="Cédric Beust">
+<title>Developing in the meta</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,300italic,400,400italic,600,600italic%7CNoto+Serif:400,400italic,700,700italic%7CDroid+Sans+Mono:400,700">
+<link rel="stylesheet" href="./asciidoctor.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/prettify.min.css">
+</head>
+<body class="article">
+<div id="header">
+<h1>Developing in the meta</h1>
+<div class="details">
+<span id="author" class="author">Cédric Beust</span><br>
+<span id="revdate">2010-12-17</span>
+</div>
+</div>
+<div id="content">
+<div id="preamble">
+<div class="sectionbody">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Written by Cédric Beust and first published on 2010-12-17 on <a href="https://beust.com/posts/developing-in-the-meta/">his blog</a>. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.</p>
+</div>
+<div class="paragraph">
+<p>This is a historical article. Some of the APIs or options it shows no longer exist: see the <a href="../index.html">current documentation</a>.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p><a href="index.html">All articles</a></p>
+</div>
+<div class="paragraph">
+<p><span class="image"><img src="images/turtles.gif" alt="images/turtles"></span></p>
+</div>
+<div class="paragraph">
+<p>Working on "fundamental" software comes with its own set of challenges, and since a few people have asked me about it, I thought I&#8217;d share a few war stories about my experience with working on TestNG.</p>
+</div>
+<div class="paragraph">
+<p>First of all, what do I call "fundamental" software? It&#8217;s a bit hard to define precisely, but it&#8217;s basically any jar file that usually ends up at the bottom of your dependency stack. A testing framework seems to belong quite naturally there, but you can extend this to libraries such as the Google Collections, or Guice, or build software (Ant, Maven or Maven plug-ins) and of course, languages themselves (e.g. Groovy).</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_exhibit_1_testng_and_maven">Exhibit 1: TestNG and Maven</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>TestNG is built in two forms: via ant (which produces a jar file that is self-contained) and via Maven, which builds a jar file that only contains the TestNG classes. With Maven, If I&#8217;m building version N in my <code>pom.xml</code>, I can&#8217;t tell my tests to use TestNG version N to run, since this would create a circular dependency, and Maven forbids it.</p>
+</div>
+<div class="paragraph">
+<p>Instead, I have to create two pom.xml files: one that builds version N-SNAPSHOT (<code>pom.xml</code> but doesn&#8217;t run the tests and one that depends on N-SNAPSHOT (which must have been previously installed and deployed) which only runs the tests (<code>pom-tests.xml</code>). The entire build with Maven is therefore a two step process:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="bash">mvn clean install -Dgpg.skip=true
+mvn -f pom-test.xml test</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Note that it&#8217;s important to <code>install</code> in the first step, otherwise, the second step won&#8217;t be able to find the snapshot.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_exhibit_2_the_testng_eclipse_plug_in">Exhibit 2: The TestNG Eclipse plug-in</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>As you probably know, the TestNG Eclipse plug-in is a <a href="eclipse-and-testng-the-next-next-generation.html">mug of awesomeness topped with creamy magnificence</a>. You would think that I use it day in and day out to work on TestNG, yet I don&#8217;t.</p>
+</div>
+<div class="paragraph">
+<p>Actually, I can&#8217;t.</p>
+</div>
+<div class="paragraph">
+<p>The reason is simple: the TestNG Eclipse plug-in has to use its own version of the <code>testng.jar</code> file, for many reasons. Because of this limitation, the plug-in can&#8217;t see modifications of the TestNG code base that I the current instance of Eclipse, since it has already loaded classes from its <code>testng.jar</code>. It&#8217;s a bit unfortunate but of course, there are plenty of other ways to work on TestNG without using the plug-in. Most of the time, I just launch a standard Java application. And of course, when I need to work on the Eclipse plug-in itself, I just launch it as an Eclipse application.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_exhibit_3_jcommander_all_the_way_down">Exhibit 3: <a href="http://en.wikipedia.org/wiki/Turtles_all_the_way_down">JCommander&#44; all the way down</a></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>I was adding a few features to JCommander some time ago. When I was done, I added a few tests for the new features, ran them with Eclipse, they passed. Then I switched to the shell, ran a quick <code>mvn package</code> to make sure everything was fine before committing when&#8230;&#8203; all the new tests failed.</p>
+</div>
+<div class="paragraph">
+<p>That was puzzling. Looking closer, it looks like Maven was running the tests against an older version of JCommander, and since the new functionality was obviously not implemented then, they failed with <code>NoSuchMethodException</code> and similar errors.</p>
+</div>
+<div class="paragraph">
+<p>Now that was quite puzzling, did I find a bug in Maven? Why was it running against a version of the source that&#8217;s not the one I&#8217;m working on? And where did this version come from? Why that one in particular?</p>
+</div>
+<div class="paragraph">
+<p>I had to convince Maven to be a bit more verbose than it usually is (it&#8217;s actually possible) and I finally solved the mystery.</p>
+</div>
+<div class="paragraph">
+<p>JCommander obviously uses TestNG to run its tests, and it turns out that TestNG uses JCommander to parse its command line. Of course, the version that TestNG depends on is older than the one I&#8217;m working on, so Maven ends up with two versions of JCommander on its classpath, and unfortunately, it puts the dependency&#8217;s version first.</p>
+</div>
+<div class="paragraph">
+<p>Mystery solved.</p>
+</div>
+<div class="paragraph">
+<p>As it turns out, there is actually a way out of this, which Brett Porter kindly pointed out to me. The solution is to have your Surefire dependency explicitly specify which version of JCommander it wants:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="java"> org.apache.maven.plugins
+ maven-surefire-plugin
+
+
+     com.beust
+     jcommander
+     ${project.version}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><em>(Update: this still doesn&#8217;t quite seem to work, trying to investigate with Brett&#8217;s help).</em></p>
+</div>
+<div class="paragraph">
+<p>This is just a quick overview of what it&#8217;s like to work on fundamental libraries and how this kind of development can differ from working on more regular applications that sit at the top of the software stack.</p>
+</div>
+<div class="paragraph">
+<p>Feel free to share if you have similar tips or stories!</p>
+</div>
+</div>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/run_prettify.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Asciidoctor 2.0.18">
+<meta name="author" content="Cédric Beust">
+<title>More on JUnit and multiple instantiations</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,300italic,400,400italic,600,600italic%7CNoto+Serif:400,400italic,700,700italic%7CDroid+Sans+Mono:400,700">
+<link rel="stylesheet" href="./asciidoctor.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/prettify.min.css">
+</head>
+<body class="article">
+<div id="header">
+<h1>More on JUnit and multiple instantiations</h1>
+<div class="details">
+<span id="author" class="author">Cédric Beust</span><br>
+<span id="revdate">2004-08-27</span>
+</div>
+</div>
+<div id="content">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Written by Cédric Beust and first published on 2004-08-27 on <a href="https://beust.com/posts/more-on-junit-and-multiple-instantiations/">his blog</a>. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.</p>
+</div>
+<div class="paragraph">
+<p>This is a historical article. Some of the APIs or options it shows no longer exist: see the <a href="../index.html">current documentation</a>.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p><a href="index.html">All articles</a></p>
+</div>
+<div class="paragraph">
+<p>In a <a href="http://martinfowler.com/bliki/JunitNewInstance.html">recent entry</a>, Martin Fowler explains the reason behind JUnit reinstantiating your JUnit class before invoking each test method. He concludes by showing the following example:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="java">[TestFixture]
+public class ServerTester
+{
+private IList list = new ArrayList();
+[Test]
+public void first() {
+list.Add(1);
+Assert.AreEqual(1, list.Count);
+}
+[Test]
+public void second() {
+Assert.AreEqual(0, list.Count);
+}
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>and pointing out that this example passes with JUnit but fails with <a href="http://www.google.com/url?sa=X&amp;start=1&amp;q=http://www.nunit.org/">NUnit</a> and <a href="https://testng.org">TestNG</a>.</p>
+</div>
+<div class="paragraph">
+<p>Here is why.</p>
+</div>
+<div class="paragraph">
+<p>Remove mentally the annotations from the code above ([TestFixture], [Test]) and read the code just like if it were standard Java/C# code. And now, predict its output, knowing that first() is invoked first and then second().</p>
+</div>
+<div class="paragraph">
+<p>It seems pretty obvious this code will fail in Java and in C#.</p>
+</div>
+<div class="paragraph">
+<p>So why should your test framework behave differently?</p>
+</div>
+<div class="paragraph">
+<p>By the way, here is the correct way to write this test with TestNG:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="java">@Test
+public class ServerTester
+{
+private IList list = null;
+@Configuration(beforeTestMethod = true)
+public void init() {
+list = new ArrayList();
+}
+public void first() {
+list.Add(1);
+Assert.AreEqual(1, list.Count);
+}
+public void second() {
+Assert.AreEqual(0, list.Count);
+}
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Quick explanation:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>The @Test annotation at the class level indicates that all the public methods in this class are test methods, so there is no need to add individual annotations @Test on each method.</p>
+</li>
+<li>
+<p>The @Configuration annotation indicates that the method init() should be invoked every time before a test method is invoked. How would you feel if Java invoked your constructor every time before invoking your methods?</p>
+</li>
+</ul>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/run_prettify.min.js"></script>
+</body>
+</html>

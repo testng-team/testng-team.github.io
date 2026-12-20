@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Asciidoctor 2.0.18">
+<meta name="author" content="Cédric Beust">
+<title>Announcing TestNG 5.9</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,300italic,400,400italic,600,600italic%7CNoto+Serif:400,400italic,700,700italic%7CDroid+Sans+Mono:400,700">
+<link rel="stylesheet" href="./asciidoctor.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/prettify.min.css">
+</head>
+<body class="article">
+<div id="header">
+<h1>Announcing TestNG 5.9</h1>
+<div class="details">
+<span id="author" class="author">Cédric Beust</span><br>
+<span id="revdate">2009-04-09</span>
+</div>
+</div>
+<div id="content">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Written by Cédric Beust and first published on 2009-04-09 on <a href="https://beust.com/posts/announcing-testng-5-9/">his blog</a>. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.</p>
+</div>
+<div class="paragraph">
+<p>This is a historical article. Some of the APIs or options it shows no longer exist: see the <a href="../index.html">current documentation</a>.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p><a href="index.html">All articles</a></p>
+</div>
+<div class="paragraph">
+<p>I&#8217;m happy to announce the release of <a href="http://testng.org">TestNG 5.9</a>. A lot of bug fixes went into this release, and a few noteworthy new features:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Parallelism can now be specified on classes. In the previous versions, you could specify either a setting of <code>"methods"</code> (every test method will be run in its own thread) and <code>"tests"</code> (all the methods in a given tag will be run in the same thread but each <code>&lt;test&gt;</code> tag will run in its own thread). The new <code>"classes"</code> setting extends this functionality to test classes: all the test methods in the same class will run in the same thread but each class will have its own thread. Of course, the thread pool size and time out for these three settings are configurable.</p>
+</li>
+<li>
+<p>You can now specify a time-out on <code>@Test</code> methods that use the <code>invocationCount</code> attribute. This way, you can specify that a test method should be invoked fifty times but that the maximal time allowed for these fifty invocations is ten seconds. If the invocations don&#8217;t complete in time, the test will be marked as failed.</p>
+</li>
+<li>
+<p>A few new interfaces to assist developers who use the TestNG API: <code>IAnnotationTransformer2</code> extends the annotation modification capabilities to more than just <code>@Test</code> and <code>IInvokedMethodListener</code>, which gives you additional monitoring on what test method is being invoked and when. A lot of people have contributed patches, fixed and improvements for this release, and their names can be found in the full release notes below. Thank you all!</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p><strong>Release notes for TestNG 5.9</strong></p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Added: New ant task boolean flag: <code>delegateCommandSystemProperties</code> (Justin)</p>
+</li>
+<li>
+<p>Added: <code>skipfailedinvocations</code> under <code>&lt;suite&gt;</code> in testng-1.0.dtd (Gael Marziou / Stevo Slavic)</p>
+</li>
+<li>
+<p>Added: <code>-testrunfactory</code> on the command line and in the ant task (Vitalyi Pamajonkov)</p>
+</li>
+<li>
+<p>Added: TESTNG-298: <code>parallel="classes"</code>, which allows entire classes to be run in the same thread</p>
+</li>
+<li>
+<p>Added: <code>@BeforeMethod</code> can now declare <code>Object[]</code> as a parameter, which will be filled by the parameters of the test method</p>
+</li>
+<li>
+<p>Added: <code>IAnnotationTransformer2</code></p>
+</li>
+<li>
+<p>Added: <code>@Test(invocationTimeOut)</code>, which lets you set a time out for the total time taken by invocationCount</p>
+</li>
+<li>
+<p>Added: <code>IInvokedMethodListener</code></p>
+</li>
+<li>
+<p>Added: <code>-testjar</code> supports jar file with no testng.xml file</p>
+</li>
+<li>
+<p>Fixed: <code>IInvokedMethodListener</code> wasn&#8217;t properly recognized from the command line (Leonardo Rafaeli)</p>
+</li>
+<li>
+<p>Fixed: TESTNG-309 Illegal default value for attribute in DTD file</p>
+</li>
+<li>
+<p>Fixed: TESTNG-192: JUnit XML output includes wrong tests (Aleksandar Borojevic)</p>
+</li>
+<li>
+<p>Fixed: Set a generated suite to default to non-parallel (Mark Derricutt)</p>
+</li>
+<li>
+<p>Fixed: <code>-testJar</code> command line parsing bug</p>
+</li>
+<li>
+<p>Fixed: testng-failed.xml didn&#8217;t include the listeners</p>
+</li>
+<li>
+<p>Fixed: annotation transformers were not run when specified in testng.xml</p>
+</li>
+<li>
+<p>Fixed: TESTNG-192: JUnit XML output includes wrong tests (Borojevic)</p>
+</li>
+<li>
+<p>Fixed: <code>@Parameters</code> was not working correctly on <code>@BeforeMethods</code> with <code>@DataProvider</code> used on <code>@Test</code> methods</p>
+</li>
+<li>
+<p>Fixed: testng-failed.xml was sometimes incorrectly generated (Borojevic)</p>
+</li>
+<li>
+<p>Fixed: TESTNG-228: <code>Assert.assertEqualsNoOrder</code></p>
+</li>
+<li>
+<p>Fixed: TESTNG-229: <code>Assert.assertEquals</code> does not behave properly when arguments are sets</p>
+</li>
+<li>
+<p>Fixed: TESTNG-36: <code>assertEquals(Collection actual, Collection expected, String message)</code> may have bug</p>
+</li>
+<li>
+<p>Fixed: TESTNG-296: Malformed jar URLs breaking -testJar</p>
+</li>
+<li>
+<p>Fixed: TESTNG-297: TestNG seemingly never stops running while building failed test suite (Gregg Yost)</p>
+</li>
+<li>
+<p>Fixed: TESTNG-285: <code>@Test(sequential=true)</code> works incorrectly for classes with inheritance</p>
+</li>
+<li>
+<p>Fixed: TESTNG-254: XmlSuite toXML() ignores listeners</p>
+</li>
+<li>
+<p>Fixed: TESTNG-276: Thread safety problem in Reporter class</p>
+</li>
+<li>
+<p>Fixed: TESTNG-277: Make Reporter.getCurrentTestResult() public</p>
+</li>
+<li>
+<p>Fixed: Potential NPE in <code>XmlTest#getVerbose</code> (Ryan Morgan)</p>
+</li>
+<li>
+<p>Fixed: EmailableReporter only displayed the first group for each test method</p>
+</li>
+<li>
+<p>Fixed: time-outs were not working in <code>&lt;test&gt;</code> and `</p>
+</li>
+<li>
+<p>Fixed:` <code>@BeforeTest</code> failing in a base class would not cause subsequent test methods to be skipped</p>
+</li>
+<li>
+<p>Fixed: TESTNG-195: <code>@AfterMethod</code> has no way of knowing if the current test failed</p>
+</li>
+<li>
+<p>Fixed: TESTNG-249: Overridden test methods were shadowing each other if specified with `</p>
+</li>
+<li>
+<p>Fixed:`DataProviders from`@Factory`-created tests were all invoked from the same instance</p>
+</li>
+<li>
+<p>Fixed: enabled was not working on configuration methods</p>
+</li>
+<li>
+<p>Fixed: <code>IIinvokedMethodListener</code> was not correctly added in TestNG</p>
+</li>
+<li>
+<p>Fixed: NPE in <code>XmlSuite#toXml</code></p>
+</li>
+<li>
+<p>Fixed: TESTNG-231: NullPointerException thrown converting a suite to XML (Mark)</p>
+</li>
+</ul>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/run_prettify.min.js"></script>
+</body>
+</html>

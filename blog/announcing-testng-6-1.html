@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Asciidoctor 2.0.18">
+<meta name="author" content="Cédric Beust">
+<title>Announcing TestNG 6.1</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,300italic,400,400italic,600,600italic%7CNoto+Serif:400,400italic,700,700italic%7CDroid+Sans+Mono:400,700">
+<link rel="stylesheet" href="./asciidoctor.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/prettify.min.css">
+</head>
+<body class="article">
+<div id="header">
+<h1>Announcing TestNG 6.1</h1>
+<div class="details">
+<span id="author" class="author">Cédric Beust</span><br>
+<span id="revdate">2011-07-01</span>
+</div>
+</div>
+<div id="content">
+<div id="preamble">
+<div class="sectionbody">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Written by Cédric Beust and first published on 2011-07-01 on <a href="https://beust.com/posts/announcing-testng-6-1/">his blog</a>. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.</p>
+</div>
+<div class="paragraph">
+<p>This is a historical article. Some of the APIs or options it shows no longer exist: see the <a href="../index.html">current documentation</a>.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p><a href="index.html">All articles</a></p>
+</div>
+<div class="paragraph">
+<p>I&#8217;m happy to announce the immediate availability of TestNG 6.1.</p>
+</div>
+<div class="paragraph">
+<p>You will find the full change log below but here are the highlights of this new version.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_improved_syntax_for_factories">Improved syntax for factories</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>You no longer need to specify a separate factory method: you can now specify that the constructor of your test accepts a data provider and TestNG will instantiate one test class per set of values returned by the data provider:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="java">public class FactoryDataProviderSampleTest {
+  @Factory(dataProvider = "dp")
+  public FactoryDataProviderSampleTest(int n) {
+    super(n);
+  }
+  @DataProvider
+  static public Object[][] dp() {
+    return new Object[][] {
+      new Object[] { 41 },
+      new Object[] { 42 },
+    };
+  }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><a href="http://groups.google.com/group/testng-users/browse_thread/thread/9c21b07009904aef#">Link to the discussion</a>.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_support_for_serviceloader">Support for ServiceLoader</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>If you&#8217;re not familiar with the tremendously useful class <a href="http://download.oracle.com/javase/6/docs/api/java/util/ServiceLoader.html">ServiceLoader</a>, it&#8217;s a very simple facility to look up implementations of interfaces found on the classpath. This comes in particularly handy for TestNG when you want to define listeners and you don&#8217;t want to bother specifying them in testng.xml/ant/maven/annotations/whatever.</p>
+</div>
+<div class="paragraph">
+<p>With ServiceLoader, all you need to do is create a jar file that contains your listener(s) and a few configuration files, put that jar file on the classpath when you run TestNG and TestNG will automatically find them.</p>
+</div>
+<div class="paragraph">
+<p><a href="http://groups.google.com/group/testng-users/browse_thread/thread/655968336ea01282/82ed616698a61bc3?lnk=gst&amp;q=serviceloader#82ed616698a61bc3">Full details here</a>.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_eclipse">Eclipse</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The Eclipse TestNG plug-in has received a lot of improvements as well: more conversions from JUnit, new @Test refactorings, more control on the tree view (you can now clear it and you can specify stack trace filters), etc&#8230;&#8203;</p>
+</div>
+<div class="paragraph">
+<p>Thanks to everyone who contributed patches, ideas, feature requests and bug reports!</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_availability">Availability</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>As usual, you can either use Maven:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="xml">    &lt;dependency&gt;
+      &lt;groupId&gt;org.testng&lt;/groupId&gt;
+      &lt;artifactId&gt;testng&lt;/artifactId&gt;
+      &lt;version&gt;6.1&lt;/version&gt;
+      &lt;scope&gt;test&lt;/scope&gt;
+    &lt;/dependency&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>or <a href="http://testng.org/doc/download.html">download the jar file directly</a>.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_full_change_log">Full Change log</h2>
+<div class="sectionbody">
+<div class="sect2">
+<h3 id="_core">Core</h3>
+<div class="ulist">
+<ul>
+<li>
+<p>Added: Support for <code>ServiceLoader</code> for <code>ITestNGListener</code></p>
+</li>
+<li>
+<p>Added: <code>@Factory(dataProvider / dataProviderClass)</code> on constructors</p>
+</li>
+<li>
+<p>Added: <code>assertNotEquals()</code> to Assert</p>
+</li>
+<li>
+<p>Added: <code>assertArrayEquals()</code> to <code>AssertJUnit</code></p>
+</li>
+<li>
+<p>Added: Nested classes are now automatically added for consideration for inclusion</p>
+</li>
+<li>
+<p>Added: <code>&lt;suite preserve-order="true"&gt;</code> will cause this attribute to be propagated to all tags</p>
+</li>
+<li>
+<p>Added: <code>&lt;groups&gt;</code> can now be specified under a <code>&lt;suite&gt;</code></p>
+</li>
+<li>
+<p>Added: Tycho compatibility (Aleksander Pohl)</p>
+</li>
+<li>
+<p>Added: New <code>&lt;test&gt;</code> and <code>&lt;suite&gt;</code> flag: <code>group-by-instances</code></p>
+</li>
+<li>
+<p>Added: <code>-xmlpathinjar</code> to specify the path of <code>testng.xml</code> inside a test jar file</p>
+</li>
+<li>
+<p>Added: <code>ISuite#getAllMethods</code>, to retrieve all the methods at the start of a suite.</p>
+</li>
+<li>
+<p>Added: Output <code>ITestResult</code> attributes in XML report (nguillaumin)</p>
+</li>
+<li>
+<p>Fixed: Thread safety problem in <code>MethodInvocationHelper</code> (Baron Roberts)</p>
+</li>
+<li>
+<p>Fixed: Group dependencies were not being skipped properly.</p>
+</li>
+<li>
+<p>Fixed: Dependency failures only impact the same instance</p>
+</li>
+<li>
+<p>Fixed: Static classes could cause a <code>StackOverFlowError</code></p>
+</li>
+<li>
+<p>Fixed: <code>IConfigurationListener</code> was not extending <code>ITestNGListener</code></p>
+</li>
+<li>
+<p>Fixed: <code>IConfigurationListener#onConfigurationFailure</code> was never called</p>
+</li>
+<li>
+<p>Fixed: TESTNG-476: <code>&lt;test&gt;</code> tags are now run in the order found in testng.xml</p>
+</li>
+<li>
+<p>Fixed: Now showing failed/skipped error messages on the console for verbose &gt;= 2</p>
+</li>
+<li>
+<p>Fixed: <code>ITestResult#getEndMillis()</code> return 0</p>
+</li>
+<li>
+<p>Fixed: TESTNG-410: Clearer error message</p>
+</li>
+<li>
+<p>Fixed: TESTNG-475: <code>@DataProvider</code> doesn&#8217;t support varargs</p>
+</li>
+<li>
+<p>Fixed: Performance problems in <code>EmailableReporter</code></p>
+</li>
+<li>
+<p>Fixed: TESTNG-472: Better output for <code>assertNull()</code></p>
+</li>
+<li>
+<p>Fixed: <code>ConcurrentModificationException</code> when using parallel data providers.</p>
+</li>
+<li>
+<p>Fixed: TESTNG-282: Problem when including+excluding packages (addicted)</p>
+</li>
+<li>
+<p>Fixed: TESTNG-471: <code>assertEquals(Map, Map)</code> fails if a map is a subset of the other</p>
+</li>
+<li>
+<p>Fixed: JUnitReporter generates an <code>&lt;error&gt;</code> tag for successful <code>expectedExceptions</code> tests</p>
+</li>
+<li>
+<p>Fixed: ISSUE-47: Don&#8217;t allow two `&lt;test&gt;`s with same name within same suite (Nalin Makar)</p>
+</li>
+<li>
+<p>Fixed: If a listener implements both <code>ISuiteListener</code> and <code>IInvokedMethodListener,</code> only one of them gets invoked</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_eclipse_2">Eclipse:</h3>
+<div class="ulist">
+<ul>
+<li>
+<p>Added: New quick fix "Add static import org.testng.AssertJUnit.assertXXX"</p>
+</li>
+<li>
+<p>Added: New workspace wide setting: excluded stack traces, to provide shorter stack traces in the view</p>
+</li>
+<li>
+<p>Added: New "Clear results" icon in the tool bar</p>
+</li>
+<li>
+<p>Added: When the search filter is modified, don&#8217;t update the tree live if it is too big</p>
+</li>
+<li>
+<p>Added: Two new <code>@Test</code> refactorings (pull to class level, push to method level)</p>
+</li>
+<li>
+<p>Added: JUnit conversion: <code>@Ignore</code></p>
+</li>
+<li>
+<p>Added: JUnit conversion: <code>assertArrayEquals()</code></p>
+</li>
+<li>
+<p>Added: JUnit conversion: <code>@RunWith(Parameterized.class)</code></p>
+</li>
+<li>
+<p>Added: Support for Hamcrest failed assertions in the compare dialog</p>
+</li>
+<li>
+<p>Added: JUnit conversion: <code>suite()</code> methods can now either be removed, commented out or left untouched</p>
+</li>
+<li>
+<p>Fixed: JUnit conversion: <code>super.setUp()/tearDown()</code> were being removed when extending a class other than TestCase</p>
+</li>
+<li>
+<p>Fixed: "Run as" menu not appearing for methods that take a generic parameter.</p>
+</li>
+<li>
+<p>Fixed: The tree was incorrect if the same class is used in different <code>&lt;test&gt;</code> tags</p>
+</li>
+<li>
+<p>Fixed: When creating a new Run/Debug configuration, "Launch.label" was displayed</p>
+</li>
+<li>
+<p>Fixed: TESTNG-459: TestNG menu should not always be present in context menu (Mykola Nikishov)</p>
+</li>
+<li>
+<p>Fixed: Performance problems in the plug-in</p>
+</li>
+<li>
+<p>Fixed: Workspace-wide XML template files are not being honored.</p>
+</li>
+<li>
+<p>Fixed: <code>@BeforeClass/@AfterClass</code> from JUnit4 are not being properly converted</p>
+</li>
+<li>
+<p>Fixed: Conversions generate <code>@Test()</code> instead of <code>@Test</code></p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/run_prettify.min.js"></script>
+</body>
+</html>

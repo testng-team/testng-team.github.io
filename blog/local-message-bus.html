@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Asciidoctor 2.0.18">
+<meta name="author" content="Cédric Beust">
+<title>Local message bus</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,300italic,400,400italic,600,600italic%7CNoto+Serif:400,400italic,700,700italic%7CDroid+Sans+Mono:400,700">
+<link rel="stylesheet" href="./asciidoctor.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/prettify.min.css">
+</head>
+<body class="article">
+<div id="header">
+<h1>Local message bus</h1>
+<div class="details">
+<span id="author" class="author">Cédric Beust</span><br>
+<span id="revdate">2010-07-26</span>
+</div>
+</div>
+<div id="content">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Written by Cédric Beust and first published on 2010-07-26 on <a href="https://beust.com/posts/local-message-bus/">his blog</a>. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.</p>
+</div>
+<div class="paragraph">
+<p>This is a historical article. Some of the APIs or options it shows no longer exist: see the <a href="../index.html">current documentation</a>.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p><a href="index.html">All articles</a></p>
+</div>
+<div class="paragraph">
+<p>Recently, I started wondering how I could improve the TestNG listener architecture.</p>
+</div>
+<div class="paragraph">
+<p>TestNG exposes a lot of different listeners, which users can specify before starting a test run (using either of the command line, ant, Maven, testng.xml or programmatically).</p>
+</div>
+<div class="paragraph">
+<p>These listeners tell you whenever:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>A test succeeds, fails or is skipped.</p>
+</li>
+<li>
+<p>A test method is about to be called and when it returns.</p>
+</li>
+<li>
+<p>A configuration method starts or finishes (there are five types of each: suite, test, class, method and group, and you have a before and an after event for each).</p>
+</li>
+<li>
+<p>A reporter should be notified to update its results (either at the end of the suite run or after each test methd). All these listeners are captured <a href="http://testng.org/javadocs/org/testng/IInvokedMethod.html">by</a> <a href="http://testng.org/javadocs/org/testng/IReporter.html">different</a> <a href="http://testng.org/javadocs/org/testng/ISuiteListener.html">interfaces</a> and they have evolved somewhat organically over these past six years as the needs and requests emerged, showing some overlap in functionalities and also requiring the awkward interface evolution that Java imposes (<a href="http://testng.org/javadocs/org/testng/IAnnotationTransformer.html">exhibit A</a> and <a href="http://testng.org/javadocs/org/testng/IAnnotationTransformer2.html">exhibit B</a>).</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>One possible solution to such a problem is a message (or event) bus.</p>
+</div>
+<div class="paragraph">
+<p>Message buses have been around for a very long time and most of <a href="http://picasaweb.google.com/lh/photo/wTJOoGA-teAcWiq0fgWLW5W9A4YlyCGvBl_1gZdsJDM?feat=directlink">my PhD thesis</a> revolved around their usage and their impact on distributed applications. I even wrote one for my PhD called <a href="http://old.koalateam.com/ftp/pub/KoalaTalk/koalatalk.html">Koala Talk</a>. This was around 1993, almost twenty years ago.</p>
+</div>
+<div class="paragraph">
+<p>The <em>de facto</em> standard in the Java world is the JMS specification, which has been implemented in many products such as ActiveMQ or RabbitMQ. Both the specification and implementations have been battle tested and proven to be of great usefulness for today&#8217;s software.</p>
+</div>
+<div class="paragraph">
+<p>However, JMS is overkill for what I need to do. First of all in terms of functionalities, but also more simply because I need a local software bus, one that will always be passing messages within the same JVM. No network is necessary.</p>
+</div>
+<div class="paragraph">
+<p>The message bus model brings a lot of simplification to a listener heavy framework such as TestNG. Instead of having to decide which interface and which method are applicable when, all TestNG needs to do is publish events as a test run is progressing. Where these events get handled and who they eventually reach is resolved outside of the TestNG engine.</p>
+</div>
+<div class="paragraph">
+<p>Another benefit is that looking at the system in terms of events will allow to remove quite a bit of overlap. For example, in TestNG, you can be notified both when a suite finishes and when your reporter should start doing its work (generating reports). Most of the time, these events coincide.</p>
+</div>
+<div class="paragraph">
+<p>I started sketching out what such an API could look like and I came up with the following very early draft:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="java">public class App {
+  @Subscriber
+  public void event1(NotifyEvent ne) {
+    System.out.println("event1: " + ne);
+  }
+}
+
+
+
+MessageBus mb = new MessageBus();
+mb.register(new App());
+mb.post(new NotifyEvent("notify"));</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Receivers describe the kind of events they are interested in and publishers simply post these events. With these ideas in mind, I started looking around to see if anything like this exists and I quickly came across <a href="http://eventbus.org/">EventBus</a>, by Michael Bushe.</p>
+</div>
+<div class="paragraph">
+<p>EventBus turns out to be remarkably close to what I had in mind, including annotation support and type based dispatching. EventBus also supports all kinds of other mechanisms, some I had in mind (string based publishing with regexp matching, event inheritance) and a few others I didn&#8217;t think of (vetos).</p>
+</div>
+<div class="paragraph">
+<p>EventBus seems to be very extensive, very well designed and tested (nice job, Michael!), but probably too big for what I need. It also contains quite a few ties to Swing because it apparently started as a support library for Swing applications that publish events (something that Swing developers have to deal with all the time). Admittedly, there is a portion of EventBus that seems to be graphic independent, but I haven&#8217;t been able to really understand its full extent and whether it&#8217;s possible to carve it out at all (I have no interest in dragging in Swing dependencies).</p>
+</div>
+<div class="paragraph">
+<p>Interestingly, it&#8217;s the only library of that type that I was able to find, so before I dig further, has anyone heard of a framework allowing the kind of simple intra JVM publish/subscribe functionality I&#8217;m looking for?</p>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/run_prettify.min.js"></script>
+</body>
+</html>

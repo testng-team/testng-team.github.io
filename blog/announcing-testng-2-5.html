@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Asciidoctor 2.0.18">
+<meta name="author" content="Cédric Beust">
+<title>Announcing TestNG 2.5</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,300italic,400,400italic,600,600italic%7CNoto+Serif:400,400italic,700,700italic%7CDroid+Sans+Mono:400,700">
+<link rel="stylesheet" href="./asciidoctor.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/prettify.min.css">
+</head>
+<body class="article">
+<div id="header">
+<h1>Announcing TestNG 2.5</h1>
+<div class="details">
+<span id="author" class="author">Cédric Beust</span><br>
+<span id="revdate">2005-08-08</span>
+</div>
+</div>
+<div id="content">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Written by Cédric Beust and first published on 2005-08-08 on <a href="https://beust.com/posts/announcing-testng-2-5/">his blog</a>. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.</p>
+</div>
+<div class="paragraph">
+<p>This is a historical article. Some of the APIs or options it shows no longer exist: see the <a href="../index.html">current documentation</a>.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p><a href="index.html">All articles</a></p>
+</div>
+<div class="paragraph">
+<p><span class="image"><img src="http://testng.org/pictures/idea-output.png" alt="http://testng.org/pictures/idea-output"></span></p>
+</div>
+<div class="paragraph">
+<p>The TestNG team is happy to announce the release of TestNG 2.5.</p>
+</div>
+<div class="paragraph">
+<p>Highlights of this release:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>A <a href="http://testng.org">brand new Web site</a>.</p>
+</li>
+<li>
+<p>An IDEA plug-in, courtesy of Hani Suleiman and <a href="http://www.talios.com/testngj010.htm">Mark Derricutt</a>.</p>
+</li>
+<li>
+<p>An improved Maven plug-in.</p>
+</li>
+<li>
+<p>You can now specify entire packages in <code>testng.xml</code> instead of enumerating all your test classes.</p>
+</li>
+<li>
+<p><code>alwaysRun</code> configuration methods:  if a test fails, any configuration methods annotated with this boolean will always be run, regardless of whether something wrong happened during the tests.</p>
+</li>
+<li>
+<p>Package support in <code>testng.xml</code>.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The full list of changes is included below.</p>
+</div>
+<div class="paragraph">
+<p>The Eclipse plug-in has also been updated (2.5.0) and is available from the update site (&lt;/posts/hippie-completion-in-eclipse&gt;) or downloadable as a zip file from <a href="http://testng.org/download.html">http://testng.org</a>.</p>
+</div>
+<div class="paragraph">
+<p>Thanks a lot to everyone who contributed to this release, it&#8217;s a pretty major step for TestNG!</p>
+</div>
+<div class="paragraph">
+<p>_Change list for TestNG 2.5<br>
+_<br>
+<strong>Core</strong></p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Added: <code>ITestListener.onTestStart(ITestResult)</code></p>
+</li>
+<li>
+<p>Added: Support for <code>&lt;packages&gt;</code></p>
+</li>
+<li>
+<p>Fixed: <code>@Configuration</code> methods were not invoked with individual test methods</p>
+</li>
+<li>
+<p>Added: Resource files for easier ant <code>taskdefs</code></p>
+</li>
+<li>
+<p>Fixed: Bug with <code>ExpectedExceptions</code></p>
+</li>
+<li>
+<p>Fixed: Didn&#8217;t support nested factory classes</p>
+</li>
+<li>
+<p>Fixed: NPE if <code>-target</code> is omitted with JDK 1.4</p>
+</li>
+<li>
+<p>Fixed: <code>@Configuration</code> failures in a class would cause other classes to fail</p>
+</li>
+<li>
+<p>Fixed: <code>beforeTestClass/afterTestClass</code> were broken for a pathological case</p>
+</li>
+<li>
+<p>Added: <code>@Configuration(alwaysRun)</code></p>
+</li>
+<li>
+<p>Added: <code>JUnitConverter</code> task</p>
+</li>
+<li>
+<p>Fixed: &lt; and &gt; characters in reports were not escaped</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p><strong>Eclipse plug-in:</strong></p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Fixed: Class dialog wasn&#8217;t showing <code>@Factory</code> classes</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p><strong>IDEA plug-in:</strong></p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>First release!</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p><strong>Documentation:</strong></p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Added: Brand new look!!!</p>
+</li>
+<li>
+<p>Added: Section on <code>testng.xml</code></p>
+</li>
+<li>
+<p>Fixed: Numbering of sections</p>
+</li>
+</ul>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/run_prettify.min.js"></script>
+</body>
+</html>

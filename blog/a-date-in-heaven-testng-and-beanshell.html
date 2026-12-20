@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Asciidoctor 2.0.18">
+<meta name="author" content="Cédric Beust">
+<title>A date in heaven: TestNG and BeanShell</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,300italic,400,400italic,600,600italic%7CNoto+Serif:400,400italic,700,700italic%7CDroid+Sans+Mono:400,700">
+<link rel="stylesheet" href="./asciidoctor.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/prettify.min.css">
+</head>
+<body class="article">
+<div id="header">
+<h1>A date in heaven: TestNG and BeanShell</h1>
+<div class="details">
+<span id="author" class="author">Cédric Beust</span><br>
+<span id="revdate">2005-09-30</span>
+</div>
+</div>
+<div id="content">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Written by Cédric Beust and first published on 2005-09-30 on <a href="https://beust.com/posts/a-date-in-heaven-testng-and-beanshell/">his blog</a>. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.</p>
+</div>
+<div class="paragraph">
+<p>This is a historical article. Some of the APIs or options it shows no longer exist: see the <a href="../index.html">current documentation</a>.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p><a href="index.html">All articles</a></p>
+</div>
+<div class="paragraph">
+<p><span class="image"><img src="http://www.beanshell.org/images/bshsplash3.gif" alt="http://www.beanshell.org/images/bshsplash3"></span></p>
+</div>
+<div class="paragraph">
+<p>Recently, several <a href="http://testng.org">TestNG</a> users started asking for more control in the way test methods are selected.  For example, here is one way you specify which groups to run:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="xml">&lt;groups&gt;
+  &lt;run&gt;
+  &lt;include name="nopackage"/&gt;
+  &lt;exclude name="broken" /&gt;
+  &lt;/run&gt;
+&lt;/groups&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The include/exclude syntax is fairly flexible, but it doesn&#8217;t help when you want to perform more complex expressions, such as <em>'run the test methods that belong to the group "g1" and "g2" but not "g3"'</em>.</p>
+</div>
+<div class="paragraph">
+<p>There are many ways to solve this problem, and the most obvious one to me is to support a scripting language inside TestNG.</p>
+</div>
+<div class="paragraph">
+<p>After thinking about it for a while, I decided to go for <a href="http://www.beanshell.org/">BeanShell</a> for two reasons:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>It&#8217;s Java.</p>
+</li>
+<li>
+<p>It&#8217;s small (the core interpreter is 140k).</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>I was tempted to pick Groovy for a short while but I decided that the learning curve and the sheer size of its jar file made it a non-starter.  BeanShell is cleary designed to be embedded and has a solid reputation, so it was an easy choice.</p>
+</div>
+<div class="paragraph">
+<p>  And so far, I don&#8217;t regret my choice:  integrating BeanShell in TestNG took less than one hour, and you can now specify things such as:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="xml">&lt;test&gt;
+ &lt;eval&gt;&lt;![**CDATA**[
+       groups.containKey("group1") &amp;&amp;
+     method.getName().equals("test1")
+     ]]
+ &lt;/eval&gt;
+ ...
+&lt;/test&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Since I never miss an opportunity to do something silly, I tried the following expression:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="java">0 == JOptionPane.showConfirmDialog(
+  new JFrame(),
+  "Run this method?\n" + method,
+  "TestNG",
+  JOptionPane.YES_NO_OPTION);</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>which promptly displayed the following dialog for every single test method:</p>
+</div>
+<div class="paragraph">
+<p><span class="image"><img src="images/beanshell-testng.png" alt="images/beanshell-testng"></span></p>
+</div>
+<div class="paragraph">
+<p>This way, I can hand pick the test methods one by one for every run.  Not exactly practical, but you get the idea.</p>
+</div>
+<div class="paragraph">
+<p>The possibilities offered by embedding a scripting language inside TestNG are quite exciting and I&#8217;m looking forward to more twisted ways to abuse this feature :-)</p>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/run_prettify.min.js"></script>
+</body>
+</html>

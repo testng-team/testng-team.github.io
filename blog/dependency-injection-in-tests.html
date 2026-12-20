@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Asciidoctor 2.0.18">
+<meta name="author" content="Cédric Beust">
+<title>Dependency injection in tests</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,300italic,400,400italic,600,600italic%7CNoto+Serif:400,400italic,700,700italic%7CDroid+Sans+Mono:400,700">
+<link rel="stylesheet" href="./asciidoctor.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/prettify.min.css">
+</head>
+<body class="article">
+<div id="header">
+<h1>Dependency injection in tests</h1>
+<div class="details">
+<span id="author" class="author">Cédric Beust</span><br>
+<span id="revdate">2005-04-07</span>
+</div>
+</div>
+<div id="content">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Written by Cédric Beust and first published on 2005-04-07 on <a href="https://beust.com/posts/dependency-injection-in-tests/">his blog</a>. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.</p>
+</div>
+<div class="paragraph">
+<p>This is a historical article. Some of the APIs or options it shows no longer exist: see the <a href="../index.html">current documentation</a>.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p><a href="index.html">All articles</a></p>
+</div>
+<div class="paragraph">
+<p>I came across this <a href="http://www.jroller.com/page/ara_e/20040717">old entry from Ara about dependency injection in tests</a>.</p>
+</div>
+<div class="paragraph">
+<p>The idea is to define your beans in XML with a framework like Spring and then use his decorator to inject the beans inside your tests.  The problem with this approach can be summed up in three words:  "too much magic".</p>
+</div>
+<div class="paragraph">
+<p>Ara&#8217;s solution uses reflection to enumerate the fields in your test class and match them against the name of the bean as declared in your XML file.  Another problem with this approach is that you need to declare this field inside your class whereas only a few methods might need it, but I agree that JUnit doesn&#8217;t leave you much choice there.</p>
+</div>
+<div class="paragraph">
+<p>I believe a better solution is simply to pass the resolved bean as a parameter to the test method.</p>
+</div>
+<div class="paragraph">
+<p>Ara&#8217;s test case can then simply be rewritten like this:</p>
+</div>
+<div class="quoteblock">
+<blockquote>
+<div class="paragraph">
+<p>public void testSomething(UserDAO userDao) throws Exception \{<br>
+  userDao.createAdmin();<br>
+}</p>
+</div>
+</blockquote>
+</div>
+<div class="paragraph">
+<p>The advantages of this approach are:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>No more reflection magic and mysterious naming.</p>
+</li>
+<li>
+<p><code>userDao</code> is scoped to the method that uses it, which makes for better isolation.</p>
+</li>
+<li>
+<p>Uses the standard Java way to pass parameters.</p>
+</li>
+<li>
+<p>No need to declare it as a field.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Now, how do we get the testing framework to pass this parameter to the method?</p>
+</div>
+<div class="paragraph">
+<p>It&#8217;s pretty easy to do with TestNG, but as of today, passing parameters is limited to primitive types (no XML bean support such as in Spring), so TestNG only solves half of this problem.</p>
+</div>
+<div class="paragraph">
+<p>In the future, I am definitely considering adding support for Spring&#8217;s bean factory so that the limitation to primitive types can be entirely lifted.  Then we could have:</p>
+</div>
+<div class="quoteblock">
+<blockquote>
+<div class="paragraph">
+<p>@Test(parameters = \{ "user-dao" })<br>
+public void testSomething(UserDAO userDao) throws Exception \{<br>
+  userDao.createAdmin();<br>
+}</p>
+</div>
+</blockquote>
+</div>
+<div class="paragraph">
+<p>and in testng.xml:</p>
+</div>
+<div class="quoteblock">
+<blockquote>
+
+</blockquote>
+</div>
+<div class="paragraph">
+<p>The good thing about this approach is that it leverages a well-known and robust framework, but we now have two indirections (one Java file and two XML file), so another possibility would be to offer bean support in <code>testng.xml</code> itself:</p>
+</div>
+<div class="quoteblock">
+<blockquote>
+
+</blockquote>
+</div>
+<div class="paragraph">
+<p>Whatever solution we eventually support, I think that passing parameters to test methods is a very important feature that has been overlooked for too long.</p>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/run_prettify.min.js"></script>
+</body>
+</html>

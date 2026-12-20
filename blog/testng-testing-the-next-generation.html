@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Asciidoctor 2.0.18">
+<meta name="author" content="Cédric Beust">
+<title>TestNG: Testing, the Next Generation</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,300italic,400,400italic,600,600italic%7CNoto+Serif:400,400italic,700,700italic%7CDroid+Sans+Mono:400,700">
+<link rel="stylesheet" href="./asciidoctor.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/prettify.min.css">
+</head>
+<body class="article">
+<div id="header">
+<h1>TestNG: Testing, the Next Generation</h1>
+<div class="details">
+<span id="author" class="author">Cédric Beust</span><br>
+<span id="revdate">2004-04-28</span>
+</div>
+</div>
+<div id="content">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Written by Cédric Beust and first published on 2004-04-28 on <a href="https://beust.com/posts/testng-testing-the-next-generation/">his blog</a>. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.</p>
+</div>
+<div class="paragraph">
+<p>This is a historical article. Some of the APIs or options it shows no longer exist: see the <a href="../index.html">current documentation</a>.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p><a href="index.html">All articles</a></p>
+</div>
+<div class="paragraph">
+<p>It&#8217;s been a few weeks since I announced another killer app, hasn&#8217;t it?</p>
+</div>
+<div class="paragraph">
+<p>I have complained about JUnit many times, both in <a href="http://www.jroller.com/page/cbeust/20030425">terms</a> <a href="http://www.jroller.com/page/cbeust/20030425">of</a> <a href="https://beust.com/posts/junit-pain/">design</a> and <a href="testng-testing-the-next-generation.html">implementation</a>.  I think my complaints are justified, but if there is something I don&#8217;t like, it&#8217;s people who complain but don&#8217;t do anything to solve the problem they are complaining about.</p>
+</div>
+<div class="paragraph">
+<p>Therefore, without further ado, I give you&#8230;&#8203;  <a href="https://testng.org">TestNG&#44; the JUnit killer.</a></p>
+</div>
+<div class="paragraph">
+<p>For quite a while, I have seen very little reason to write a replacement to JUnit since I didn&#8217;t think the added value would be enough to convince the vast number of JUnit users to switch.  After reading up about NUnit, it occurred to me that using JSR 175 annotations for testing was an interesting evolution, but still not quite the quantum leap I expected (besides, in its effort to mimick JUnit, NUnit repeats a lot of its flaws).</p>
+</div>
+<div class="paragraph">
+<p>So I went back to the drawing board, in search of one last killer argument to justify taking on this endeavor, and I came up with another ultimate complaint that, strangely, I hadn&#8217;t voiced about JUnit:  the test Suite.</p>
+</div>
+<div class="paragraph">
+<p>I have always been confused by JUnit&#8217;s Test Suites.  Where should the method belong?  In the test class?  Separately?  Should it be static?  And if I want to change the tests run, why do I need to rebuild my code?</p>
+</div>
+<div class="paragraph">
+<p>With these changes in mind, I came up with the design principles that are the foundation of TestNG.  To quote the documentation:</p>
+</div>
+<div class="quoteblock">
+<blockquote>
+<div class="paragraph">
+<p>TestNG is a testing framework inspired from JUnit and NUnit but introducing some new functionalities that make it more powerful and easier to use, such as:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>JSR 175 Annotations.</p>
+</li>
+<li>
+<p>Flexible test configuration.</p>
+</li>
+<li>
+<p>Default JDK functions for runtime and logging (no dependencies).</p>
+</li>
+<li>
+<p>Powerful execution model (no more TestSuite).</p>
+</li>
+</ul>
+</div>
+</blockquote>
+</div>
+<div class="paragraph">
+<p>I think the combined use of JSR 175 annotations and Test Groups make TestNG a very flexi&#8230;&#8203;  (augh, sorry Hani)&#8230;&#8203;  a very supple testing framework that should compare decently with JUnit.</p>
+</div>
+<div class="paragraph">
+<p>Check out <a href="https://testng.org">the documentation</a>, take it for a run and let me know what you think.</p>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/run_prettify.min.js"></script>
+</body>
+</html>

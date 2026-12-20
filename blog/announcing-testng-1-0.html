@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Asciidoctor 2.0.18">
+<meta name="author" content="Cédric Beust">
+<title>Announcing TestNG 1.0!</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,300italic,400,400italic,600,600italic%7CNoto+Serif:400,400italic,700,700italic%7CDroid+Sans+Mono:400,700">
+<link rel="stylesheet" href="./asciidoctor.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/prettify.min.css">
+</head>
+<body class="article">
+<div id="header">
+<h1>Announcing TestNG 1.0!</h1>
+<div class="details">
+<span id="author" class="author">Cédric Beust</span><br>
+<span id="revdate">2004-09-01</span>
+</div>
+</div>
+<div id="content">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Written by Cédric Beust and first published on 2004-09-01 on <a href="https://beust.com/posts/announcing-testng-1-0/">his blog</a>. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.</p>
+</div>
+<div class="paragraph">
+<p>This is a historical article. Some of the APIs or options it shows no longer exist: see the <a href="../index.html">current documentation</a>.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p><a href="index.html">All articles</a></p>
+</div>
+<div class="paragraph">
+<p>I am happy to announce the availability of <a href="https://testng.org">TestNG 1.0</a>. A lot of changes have been made since the early releases thanks to the recent addition of Jolly Chen to the team.</p>
+</div>
+<div class="paragraph">
+<p>As a quick reminder, TestNG is a testing framework using annotations to provide a more powerful way to test your code in various ways: unit, regression, functional, integration, etc&#8230;&#8203; TestNG allows you to clearly separate your Java code from the way your tests are run. You never need to recompile any of your classes if you decide to run a different set of tests or suites.</p>
+</div>
+<div class="paragraph">
+<p>TestNG also provides a very flexible configuration mechanism allowing you to specify arbitrary methods to be invoked at particular moments during your test run, such as "before every test method" or "after all the test methods have run".</p>
+</div>
+<div class="paragraph">
+<p>Here is a quick example of what TestNG code looks like:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="java">import com.beust.testng.annotations.*;
+
+public class SimpleTest {
+    @Configuration(beforeTestClass = true)
+    public void setUp() {
+    // code that will be invoked when this test is instantiated
+}
+
+    @Test(groups = { "functest" })
+    public void itWorks() {
+      // This method will be invoked if the current run
+      // includes the group "functest"
+    }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Some of the major changes since the previous versions include:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>XML</strong>. The property files were easy to work with in the beginning but it was quickly obvious that they wouldn&#8217;t scale. Now, the information for a suite run (which contains several tests, each test containing several classes) is conveniently located in one XML file.</p>
+</li>
+<li>
+<p><strong>Dependent methods</strong>. With this feature, you can guarantee that certain groups of methods are always invoked before others. If the dependents didn&#8217;t run or fail, the method will be marked as a SKIP, which can be seen as less critical than a FAILURE since SKIPs will typically be automatically resolved when the FAILURE that caused them is fixed.</p>
+</li>
+<li>
+<p><strong>Groups of groups</strong>. Once you have specified that your test methods belong in specific groups, you can specify bigger groups, giving you a lot of flexibility on exactly what tests are run each time.</p>
+</li>
+<li>
+<p><strong>Better reporting</strong>. Not only does TestNG have its <a href="https://testng.org/test-output/index.html">own HTML reporting</a>, it is also compatible with JUnitReport. You can see an example <a href="https://testng.org/test-report/junit-noframes.html">here</a>.</p>
+</li>
+<li>
+<p><strong>Open API</strong>. TestNG exposes its engine with a convenient set of listeners which allow you to plug-in your own reporting mechanism or for any other purpose (as a matter of fact, the JUnitReport code is such a listener). It is also trivial to invoke TestNG programmatically, thus skipping the XML phase and providing TestNG with direct Java objects.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The XML is fully validate and has a <a href="https://testng.org/testng-1.0.dtd">public DTD</a>, but here is a quick description. testng.xml lets you specify a test Suite, which contains parameters and tests. Tests contain three kinds of data:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Parameters</strong> , which override the Suite parameters.</p>
+</li>
+<li>
+<p><strong>Groups</strong> , made of two parts, definitions and runs.</p>
+</li>
+<li>
+<p><strong>Classes</strong> , which define which classes are going to be part of this test run</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>In turn, groups are made of two parts:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Definitions</strong> , when you want to create groups that contain other groups.</p>
+</li>
+<li>
+<p><strong>Runs</strong> , which specify the groups to be run.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The TODO list for future versions is pretty long but this version should give you a good idea of the future directions.</p>
+</div>
+<div class="paragraph">
+<p><a href="https://testng.org">Download TestNG</a> and try it, you won&#8217;t regret it!</p>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/run_prettify.min.js"></script>
+</body>
+</html>

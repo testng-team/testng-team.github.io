@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Asciidoctor 2.0.18">
+<meta name="author" content="Cédric Beust">
+<title>The feature that almost was</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,300italic,400,400italic,600,600italic%7CNoto+Serif:400,400italic,700,700italic%7CDroid+Sans+Mono:400,700">
+<link rel="stylesheet" href="./asciidoctor.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/prettify.min.css">
+</head>
+<body class="article">
+<div id="header">
+<h1>The feature that almost was</h1>
+<div class="details">
+<span id="author" class="author">Cédric Beust</span><br>
+<span id="revdate">2006-08-07</span>
+</div>
+</div>
+<div id="content">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Written by Cédric Beust and first published on 2006-08-07 on <a href="https://beust.com/posts/the-feature-that-almost-was/">his blog</a>. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.</p>
+</div>
+<div class="paragraph">
+<p>This is a historical article. Some of the APIs or options it shows no longer exist: see the <a href="../index.html">current documentation</a>.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p><a href="index.html">All articles</a></p>
+</div>
+<div class="paragraph">
+<p><span class="image"><img src="images/light-bulb.jpg" alt="images/light-bulb"></span></p>
+</div>
+<div class="paragraph">
+<p>It started as a simple TestNG idea I had while riding my bicycle on my way to playing tennis.</p>
+</div>
+<div class="paragraph">
+<p>TestNG allows you to specify that a certain test method is expected to throw an exception.  If the test does, then TestNG marks it as a success.  If it fails to throw or throws a different exception than the one expected, then TestNG will record the test as a failure.</p>
+</div>
+<div class="paragraph">
+<p>The current syntax uses an attribute of the <code>@Test</code> annotation:</p>
+</div>
+<div class="quoteblock">
+<blockquote>
+<div class="paragraph">
+<p>@Test(expectedExceptions = NumberFormatException.class)<br>
+public void shouldThrow() \{ &#8230;&#8203; }</p>
+</div>
+</blockquote>
+</div>
+<div class="paragraph">
+<p>But now, I was wondering if I couldn&#8217;t replace this with:</p>
+</div>
+<div class="quoteblock">
+<blockquote>
+<div class="paragraph">
+<p>@Test<br>
+public void shouldThrow() throws NumberFormatException \{ &#8230;&#8203; }</p>
+</div>
+</blockquote>
+</div>
+<div class="paragraph">
+<p>The idea is that whenever TestNG encounters a test method that declares a ` throws` clause, it will expect that test method to throw that exception, exactly as if the developer had specified <code>expectedExceptions</code>.</p>
+</div>
+<div class="paragraph">
+<p>I ran the idea by a couple of people who didn&#8217;t see anything wrong with it, so I went ahead and implemented it. The fix took two minutes and ten lines of code.</p>
+</div>
+<div class="paragraph">
+<p>An idea that everybody likes and that takes ten lines of code&#8230;&#8203; sounds like a winner, right?</p>
+</div>
+<div class="paragraph">
+<p>Well, it was&#8230;&#8203; until I ran the TestNG regression tests and noticed that a few of them failed. I investigated and found a test like this:</p>
+</div>
+<div class="quoteblock">
+<blockquote>
+<div class="paragraph">
+<p>@Test<br>
+public void verifyFile() throws IOException \{<br>
+ // test that uses File and can throw IOException<br>
+}</p>
+</div>
+</blockquote>
+</div>
+<div class="paragraph">
+<p>Unsurprisingly, the new TestNG expected this method to throw an IOException while the throws clause is just saying that this code <strong>could</strong> throw. Since there is no reason to declare this, I decide that I can get rid of the <code>throws</code> clause as follows:</p>
+</div>
+<div class="quoteblock">
+<blockquote>
+<div class="paragraph">
+<p>@Test<br>
+public void verifyFile() \{<br>
+  try \{<br>
+    // test that uses File and can throw IOException<br>
+  }<br>
+  catch(IOException ex) \{ &#8230;&#8203;<br>
+  }<br>
+}</p>
+</div>
+</blockquote>
+</div>
+<div class="paragraph">
+<p>It works, but&#8230;&#8203; is it wise?</p>
+</div>
+<div class="paragraph">
+<p>First of all, the regression tests failed. This is always a red flag: if they failed, it means you just introduced a change that could break existing code.</p>
+</div>
+<div class="paragraph">
+<p>But more importantly, it looks like I now need to handle exceptions in all my future test methods myself. Come to think of it, it&#8217;s pretty nice to be able to ignore all the possible exceptions that your test code can throw and know that TestNG will notice this and automatically fail the test, regardless of what went wrong.</p>
+</div>
+<div class="paragraph">
+<p>When I write a test to verify that something works well, that&#8217;s exactly what I want to focus on: everything must go as planned. If the slightest thing goes wrong, such as an unexpected exception, I want the testing framework to take care of it.</p>
+</div>
+<div class="paragraph">
+<p>In the face of this mounting evidence, I decided that the change was not worth it and reverted my code.</p>
+</div>
+<div class="paragraph">
+<p>Moral of the story: tests that break are trying to tell you something.  Listen to them.</p>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/run_prettify.min.js"></script>
+</body>
+</html>

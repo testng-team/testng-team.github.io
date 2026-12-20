@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Asciidoctor 2.0.18">
+<meta name="author" content="Cédric Beust">
+<title>Are your unit tests talking to each other behind your back?</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,300italic,400,400italic,600,600italic%7CNoto+Serif:400,400italic,700,700italic%7CDroid+Sans+Mono:400,700">
+<link rel="stylesheet" href="./asciidoctor.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/prettify.min.css">
+</head>
+<body class="article">
+<div id="header">
+<h1>Are your unit tests talking to each other behind your back?</h1>
+<div class="details">
+<span id="author" class="author">Cédric Beust</span><br>
+<span id="revdate">2011-02-07</span>
+</div>
+</div>
+<div id="content">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Written by Cédric Beust and first published on 2011-02-07 on <a href="https://beust.com/posts/are-your-unit-tests-talking-to-each-other-behind-your-back/">his blog</a>. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.</p>
+</div>
+<div class="paragraph">
+<p>This is a historical article. Some of the APIs or options it shows no longer exist: see the <a href="../index.html">current documentation</a>.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p><a href="index.html">All articles</a></p>
+</div>
+<div class="paragraph">
+<p>As you have heard and read many times, unit tests should be isolated from each other. In other words, each test method should be self contained and not rely on any state other than the one it created and initialized (typically with an <code>@BeforeMethod</code> method).</p>
+</div>
+<div class="paragraph">
+<p>While this constraint can impose a lot of complexity on your test methods (they sometimes need to create a lot of state before they are able to perform their testing), the general idea behind test isolation seems pretty easy to enforce. But is it?</p>
+</div>
+<div class="paragraph">
+<p>How confident are you that your unit tests are isolated from each other? Wouldn&#8217;t you like to know for sure?</p>
+</div>
+<div class="paragraph">
+<p>Here is how you can use TestNG&#8217;s JUnit conversion tool to verify the isolation of your unit tests in just a few clicks (this works especially well for JUnit 3 tests, JUnit 4 tests might not convert fully without some manual work).</p>
+</div>
+<div class="paragraph">
+<p>The first step is to install the TestNG Eclipse plug-in <a href="http://testng.org/doc/download.html">as explained here</a>. If you are not an Eclipse user, consider doing this anyway since it takes just a few clicks and you never have to launch Eclipse ever again after that.</p>
+</div>
+<div class="paragraph">
+<p>Once the plug-in is installed, open the Java Explorer and right click on the package or source folder that contains your unit tests:</p>
+</div>
+<div class="paragraph">
+<p><span class="image"><img src="http://testng.org/pictures/refactoring1.png" alt="http://testng.org/pictures/refactoring1"></span></p>
+</div>
+<div class="paragraph">
+<p>The first page of the wizard lets you create a <code>testng.xml</code> file. You only need to modify two things on this page: the type of parallelism ("methods") and the number of threads you want to use (start with 15).</p>
+</div>
+<div class="paragraph">
+<p><span class="image"><img src="http://testng.org/pictures/refactoring10.png" alt="http://testng.org/pictures/refactoring10"></span></p>
+</div>
+<div class="paragraph">
+<p>Press Next and then Finish. Once the wizard completes it will have converted all your JUnit tests to TestNG. Don&#8217;t panic, you can revert this either by undoing the Eclipse refactoring or simply by reverting the files with your source control tool (e.g. <code>git checkout</code>).</p>
+</div>
+<div class="paragraph">
+<p>Now, launch your newly converted tests: right click on the <code>testng.xml</code> file that was generated and select "Run as TestNG suite":</p>
+</div>
+<div class="paragraph">
+<p><span class="image"><img src="http://testng.org/pictures/refactoring11.png" alt="http://testng.org/pictures/refactoring11"></span></p>
+</div>
+<div class="paragraph">
+<p>TestNG is now running all your test methods in parallel, with a thread pool of the size that you specified above. If your test methods are properly isolated from each other, you should see a 100% success. If not&#8230;&#8203; what went wrong?</p>
+</div>
+<div class="paragraph">
+<p>After converting hundreds of tests like this, I have made some interesting observations on what isolation errors developers can make, but I&#8217;ll save this for another post. For now, I&#8217;d love to hear how the conversion process went for you, whether it was a complete success but especially if some tests failed. In this case, feel free to share the reason for the failures.</p>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/run_prettify.min.js"></script>
+</body>
+</html>

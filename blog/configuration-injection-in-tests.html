@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Asciidoctor 2.0.18">
+<meta name="author" content="Cédric Beust">
+<title>Configuration injection in tests</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,300italic,400,400italic,600,600italic%7CNoto+Serif:400,400italic,700,700italic%7CDroid+Sans+Mono:400,700">
+<link rel="stylesheet" href="./asciidoctor.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/prettify.min.css">
+</head>
+<body class="article">
+<div id="header">
+<h1>Configuration injection in tests</h1>
+<div class="details">
+<span id="author" class="author">Cédric Beust</span><br>
+<span id="revdate">2004-07-24</span>
+</div>
+</div>
+<div id="content">
+<div id="preamble">
+<div class="sectionbody">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Written by Cédric Beust and first published on 2004-07-24 on <a href="https://beust.com/posts/configuration-injection-in-tests/">his blog</a>. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.</p>
+</div>
+<div class="paragraph">
+<p>This is a historical article. Some of the APIs or options it shows no longer exist: see the <a href="../index.html">current documentation</a>.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p><a href="index.html">All articles</a></p>
+</div>
+<div class="paragraph">
+<p>Why does JUnit force you to have test() and setUp() methods that don&#8217;t have any parameters?</p>
+</div>
+<div class="paragraph">
+<p>Because there is no easy way in Java 1.4 and under to specify the values for these parameters.</p>
+</div>
+<div class="paragraph">
+<p>As a consequence to this shortcoming, various JUnit add-ons have added the possibility to look up property files in your setUp() method which are then initialized inside your test method (and incidentally, will be initialized over and over again for each invocation of the test method, as I reported in an <a href="testng-testing-the-next-generation.html">earlier JUnit bug report</a>).</p>
+</div>
+<div class="paragraph">
+<p>A better way to address this problem is to use annotations as a bridge between your Java code and a property file.  I just added support for this in TestNG, and here is how it works (excerpt from the new TestNG documentation).</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_parameters">Parameters</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Test methods don&#8217;t have to be parameterless.  You can use an arbitrary number of parameters on each of your test method, and you instruct TestNG to pass you the correct parameters with the <em>parameters</em> method on the @Test annotation.  For example:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="java">@Test(parameters = { "first-name" })
+public void testSingleString(String firstName) {
+System.out.println("Invoked testString " + firstName);
+assert "Cedric".equals(firstName);
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>In this code, we specify that the Java parameter "firstName" of your Java method should receive the value of the property called <em>first-name.</em>   This property is defined in the testng.properties that you used to invoke this test:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="properties">#testng.properties
+first-name = Cedric</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_the_same_technique_can_be_used_for_the_configuration_annotations">The same technique can be used for the @Configuration annotations:</h2>
+<div class="sectionbody">
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="java">@Configuration(beforeTestMethod = true,
+parameters = {"datasource", "jdbc-driver")
+public void beforeTest(String ds, String jdbcDriver) {
+m_dataSource = ...;  // look up the value of datasource
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>This time, the two Java parameter <em>ds</em> and <em>driver</em> will receive the value given to the properties <em>datasource</em> and <em>jdbc-driver</em> respectively.  Note that the properties are mapped to the Java parameters in the same order as they are found in the annotation, and TestNG will issue an error if the numbers don&#8217;t match.</p>
+</div>
+<div class="paragraph">
+<p>This system allows for a flexible configuration of the runtime configuration of your tests and allow you to arbitrarily define how granular this configuration will be (configuration method or test method).</p>
+</div>
+</div>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/run_prettify.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Asciidoctor 2.0.18">
+<meta name="author" content="Cédric Beust">
+<title>Announcing TestNG 4.0</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,300italic,400,400italic,600,600italic%7CNoto+Serif:400,400italic,700,700italic%7CDroid+Sans+Mono:400,700">
+<link rel="stylesheet" href="./asciidoctor.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/prettify.min.css">
+</head>
+<body class="article">
+<div id="header">
+<h1>Announcing TestNG 4.0</h1>
+<div class="details">
+<span id="author" class="author">Cédric Beust</span><br>
+<span id="revdate">2005-10-11</span>
+</div>
+</div>
+<div id="content">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Written by Cédric Beust and first published on 2005-10-11 on <a href="https://beust.com/posts/announcing-testng-4-0/">his blog</a>. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.</p>
+</div>
+<div class="paragraph">
+<p>This is a historical article. Some of the APIs or options it shows no longer exist: see the <a href="../index.html">current documentation</a>.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p><a href="index.html">All articles</a></p>
+</div>
+<div class="paragraph">
+<p>I am very happy to announce the immediate availability of <a href="http://testng.org">TestNG 4.0</a>.  There are a lot of improvements and new features in this release, so we decided to skip to a major version (actually, we considered calling it version 5, but it wouldn&#8217;t have been fair to JUnit ;-)).</p>
+</div>
+<div class="paragraph">
+<p>The change log is included below, but I&#8217;d like to take this opportunity to discuss one of the new features:  Data Providers.</p>
+</div>
+<div class="paragraph">
+<p>TestNG lets you specify parameters to your test methods, and their values are then defined in <code>testng.xml</code>.  This approach works fine in simple cases but is not enough when:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>You need to pass complex objects.</p>
+</li>
+<li>
+<p>These parameters need some complex logic to be created.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Data Providers address these two problems and also let you specify as many sets of parameters as you want, so that your test methods will be invoked several times, each time with a different set of parameters.</p>
+</div>
+<div class="paragraph">
+<p>Here is an example:</p>
+</div>
+<div class="quoteblock">
+<blockquote>
+<div class="paragraph">
+<p>@Test(dataProvider = "test1")<br>
+public void verifyData1(String n1, Integer n2) \{<br>
+  System.out.println(n1 + " " + n2);<br>
+}</p>
+</div>
+<div class="paragraph">
+<p>@DataProvider(name = "test1")<br>
+public Object[][] createData1() \{<br>
+  return new Object[][] \{<br>
+    new Object[] \{ "Cedric", new Integer(36) },<br>
+    new Object[] \{ "Anne", new Integer(37)},<br>
+  };<br>
+}<br>
+ </p>
+</div>
+</blockquote>
+</div>
+<div class="paragraph">
+<p>This code will cause the method <code>verifyData1()</code> to be invoked twice, once with <code>"Cedric", 36</code> and then with <code>"Anne", 37</code>.</p>
+</div>
+<div class="paragraph">
+<p>Of course, this data can come from more complex places, such as a file, a database or the network.  Since the creation of the parameters is done in Java, anything is possible.</p>
+</div>
+<div class="paragraph">
+<p>This is a big release for the TestNG team, and it wouldn&#8217;t have been possible without a lot of hard work from Alexandru Popescu and Hani Suleiman.  Thanks guys!</p>
+</div>
+<div class="paragraph">
+<p>TestNG 4.0 can be downloaded on <a href="http://testng.org" class="bare">http://testng.org</a> and the Eclipse plug-in has also been uploaded to the update site.  Here is the change log:</p>
+</div>
+<div class="paragraph">
+<p>_Change log for TestNG 4.0<br>
+_<br>
+<strong>Core:</strong></p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Fixed: suite methods now invoked only once in a hierarchy</p>
+</li>
+<li>
+<p>Added: @DataProvider and @testng.data-provider</p>
+</li>
+<li>
+<p>Fixed: Interleave order now respected for before/afterClass methods</p>
+</li>
+<li>
+<p>Added: Can now invoke java -jar testng-4.0.jar &lt;&#8230;&#8203;&gt;</p>
+</li>
+<li>
+<p>Added: Support for BeanShell</p>
+</li>
+<li>
+<p>Added: Method Selectors (IMethodSelector)</p>
+</li>
+<li>
+<p>Fixed: In the absence of dependencies, @Configuration methods respect inheritance</p>
+</li>
+<li>
+<p>Fixed: Bug in multithreaded dependencies on methods</p>
+</li>
+<li>
+<p>Fixed: dependsOnGroups wasn&#8217;t working on regular expressions</p>
+</li>
+<li>
+<p>Fixed: Bug in when directories contain spaces in their names</p>
+</li>
+<li>
+<p>Fixed: Introduced a JDK5 dependency in the JDK1.4 build (getEnclosingClass())</p>
+</li>
+<li>
+<p>Fixed: Output directory in ant task was not honored if it didn&#8217;t exist</p>
+</li>
+<li>
+<p>Fixed: Problem with timeout according to <a href="http://forums.opensymphony.com/thread.jspa?threadID=6707" class="bare">http://forums.opensymphony.com/thread.jspa?threadID=6707</a><br>
+ </p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p><strong>Eclipse plug-in:</strong></p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Fixed: Wasn&#8217;t handling linked directories correctly</p>
+</li>
+<li>
+<p>Fixed: Bug in QuickFix implementation</p>
+</li>
+<li>
+<p>Added: Quick Fix for JUnit conversion (Annotations and JavaDoc)</p>
+</li>
+<li>
+<p>Fixed: Methods Run as TestNG test</p>
+</li>
+<li>
+<p>Added: Package level Run as TestNG test</p>
+</li>
+<li>
+<p>Fixed: Resources from the linked directories are using a wrong path when</p>
+</li>
+<li>
+<p>passed to command line TestNG</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p><strong>IDEA plug-in:</strong></p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Added: Support for JDK 1.4 (both projects and IDEA itself)</p>
+</li>
+<li>
+<p>Fixed: Classes that contained only configuration were ignored</p>
+</li>
+</ul>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/run_prettify.min.js"></script>
+</body>
+</html>

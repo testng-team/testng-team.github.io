@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Asciidoctor 2.0.18">
+<meta name="author" content="Cédric Beust">
+<title>Advanced parallel testing with TestNG and data providers</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,300italic,400,400italic,600,600italic%7CNoto+Serif:400,400italic,700,700italic%7CDroid+Sans+Mono:400,700">
+<link rel="stylesheet" href="./asciidoctor.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/prettify.min.css">
+</head>
+<body class="article">
+<div id="header">
+<h1>Advanced parallel testing with TestNG and data providers</h1>
+<div class="details">
+<span id="author" class="author">Cédric Beust</span><br>
+<span id="revdate">2009-04-22</span>
+</div>
+</div>
+<div id="content">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Written by Cédric Beust and first published on 2009-04-22 on <a href="https://beust.com/posts/advanced-parallel-testing-with-testng-and-data-providers/">his blog</a>. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.</p>
+</div>
+<div class="paragraph">
+<p>This is a historical article. Some of the APIs or options it shows no longer exist: see the <a href="../index.html">current documentation</a>.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p><a href="index.html">All articles</a></p>
+</div>
+<div class="paragraph">
+<p>TestNG allows you to run your test methods in separate threads. You can configure the size of the thread pool and the time-out and TestNG takes care of the rest. For example, consider the following test class invoked with a thread pool size of 2:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="java">@Test
+public class A {
+public void g1() { log("g1"); }
+public void g2() { log("g2"); }
+public void g3() { log("g3"); }
+public void g4() { log("g4"); }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The output:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="text">Thread:9 g4()
+Thread:8 g2()
+Thread:8 g3()
+Thread:9 g1()</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>As you can see, TestNG created a pool of two threads and it is dispatching all the test methods on each of these threads as they become available. You can also configure the threading strategy ("each test method in its own thread", "each class in its own thread", etc&#8230;&#8203;) and the time out for each of these thread pools.</p>
+</div>
+<div class="paragraph">
+<p>Another popular feature of TestNG is data providers. Let&#8217;s add two methods and two data providers to the test class above:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="java">@DataProvider()
+public Object[][] dp1() {
+return new Object[][] {
+new Object[] { 1 },
+new Object[] { 2 },
+new Object[] { 3 },
+new Object[] { 4 },
+};
+}
+@Test(dataProvider = "dp1")
+public void f1(Integer n) {
+log("f1", n);
+}
+@DataProvider
+public Object[][] dp2() {
+return new Object[][] {
+new Object[] { 11 },
+new Object[] { 12 },
+new Object[] { 13 },
+new Object[] { 14 },
+};
+}
+@Test(dataProvider = "dp2")
+public void f2(Integer n) {
+log("f2", n);
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><code>f1()</code> will be invoked with 1, 2, 3 and 4 while <code>t2()</code> will receive 11, 12, 13 and 14.</p>
+</div>
+<div class="paragraph">
+<p>Here is the output (each color represents a different kind of test method: one for the four methods that don&#8217;t use any data provider, one for <code>f1()</code> and one for <code>f2()</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="text">Thread:9 g4()
+Thread:8 g3()
+Thread:9 g2()
+Thread:8 f1(1)
+Thread:9 f2(11)
+Thread:9 f2(12)
+Thread:9 f2(13)
+Thread:8 f1(2)
+Thread:9 f2(14)
+Thread:8 f1(3)
+Thread:9 g1()
+Thread:8 f1(4)</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Everything is still running on a thread pool of size 2, but you will also notice that the two methods using data providers (<code>f1()</code> and <code>f2()</code>) are invoked in sequence on the same thread. In other words, <code>f1()</code> is invoked on one thread an then it remains on that same thread until it has received all the values from its data provider (1, 2, 3 and then 4). Same thing for <code>f2()</code> and the values 11, 12, 13 and 14.</p>
+</div>
+<div class="paragraph">
+<p>Extending multithreading to data providers has been one of the most requested features for TestNG, and I&#8217;m happy to announce that it&#8217;s now implemented and it will be part of the next release of TestNG.</p>
+</div>
+<div class="paragraph">
+<p>In order to make a data provider run in a pool of threads, you use the new annotation <code>parallel</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="java">@DataProvider(parallel = true)
+public Object[][] dp2() {</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Data Providers are run in their own thread pool, which is different from the thread pool used for test methods. Let&#8217;s run the example above again with a test thread pool size of 2 and a data provider thread pool of 3:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="text">Thread:9 g4()
+Thread:8 g3()
+Thread:8 g2()
+Thread:9 f1(1)
+Thread:10 f2(11)
+Thread:11 f2(12)
+Thread:12 f2(13)
+Thread:9 f1(2)
+Thread:12 f2(14)
+Thread:9 f1(3)
+Thread:9 f1(4)
+Thread:8 g1()</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>In this run, both the <code>g</code> methods and <code>f1()</code> are running on the test thread pool (remember that even though <code>f1()</code> is using a data provider, it&#8217;s not using <code>parallel=true</code>, so it&#8217;s using the test thread pool). The novelty here is that the four invocations of <code>f2()</code> are now happening on three different threads (10, 11 and 12). These three threads are part of the data provider thread pool, which was configured with a size of three.</p>
+</div>
+<div class="paragraph">
+<p>Let&#8217;s now make the other data provider parallel as well:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="java">@DataProvider(parallel = true)
+public Object[][] dp1() {</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The output:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="text">Thread:9 g4()
+Thread:8 g3()
+Thread:8 g2()
+Thread:10 f2(11)
+Thread:11 f1(1)
+Thread:12 f1(2)
+Thread:10 f1(3)
+Thread:11 f1(4)
+Thread:12 f2(12)
+Thread:11 f2(13)
+Thread:10 f2(14)
+Thread:9 g1()</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>This time, only the <code>g()</code> methods are using the test thread pool (threads 8 and 9) while the two methods using a data provider (<code>f1()</code> and <code>f2()</code>) are sharing the data provider thread pool (threads 10, 11 and 12).</p>
+</div>
+<div class="paragraph">
+<p>With this new feature, TestNG makes it even easier to run your tests in parallel, and tests that are using data providers returning large sets of values are likely to see a significant decrease in running time.</p>
+</div>
+<div class="paragraph">
+<p>Parallel data providers will be part of TestNG 5.10 but you can already <a href="http://testng.org/beta">download the beta</a> and try it for yourself.</p>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/run_prettify.min.js"></script>
+</body>
+</html>

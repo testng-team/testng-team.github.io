@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Asciidoctor 2.0.18">
+<meta name="author" content="Cédric Beust">
+<title>YAML, the forgotten victim of the format wars</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,300italic,400,400italic,600,600italic%7CNoto+Serif:400,400italic,700,700italic%7CDroid+Sans+Mono:400,700">
+<link rel="stylesheet" href="./asciidoctor.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/prettify.min.css">
+</head>
+<body class="article">
+<div id="header">
+<h1>YAML, the forgotten victim of the format wars</h1>
+<div class="details">
+<span id="author" class="author">Cédric Beust</span><br>
+<span id="revdate">2010-08-15</span>
+</div>
+</div>
+<div id="content">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Written by Cédric Beust and first published on 2010-08-15 on <a href="https://beust.com/posts/yaml-the-forgotten-victim-of-the-format-wars/">his blog</a>. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.</p>
+</div>
+<div class="paragraph">
+<p>This is a historical article. Some of the APIs or options it shows no longer exist: see the <a href="../index.html">current documentation</a>.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p><a href="index.html">All articles</a></p>
+</div>
+<div class="paragraph">
+<p>I have been thinking about providing an additional way of specifying test suites for TestNG for a while. The current format is XML, which has quite a few benefits, but no matter how hard you try to specify an XML file to make it as concise as possible, the end result will always end up being more verbose than you&#8217;d really like, especially if that format grows organically throughout the years and ends up having to cover cases that you didn&#8217;t envision initially. I designed the TestNG DTD in 2004, and while I think it&#8217;s evolved reasonably well, I&#8217;m looking for a format that might be easier to work with.</p>
+</div>
+<div class="paragraph">
+<p><a href="http://www.yaml.org/">YAML</a> attracted my attention when I started playing with Ruby on Rails a few years ago. It&#8217;s fairly expressive and concise, but for some reason, it never really took off in the Java world. These past few days, I started experimenting with YAML and TestNG, and I have to say that the initial results are pretty promising.</p>
+</div>
+<div class="paragraph">
+<p>Here is a simple testng.xml:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="xml">  &lt;parameter name="n" value="42" /&gt;
+
+        &lt;exclude name="broken" /&gt;
+
+      &lt;class name="test.listeners.ResultEndMillisTest" /&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>and here is its YAML version:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="java">name: SingleSuite
+threadCount: 4
+parameters: { n: 42 }
+tests:
+  - name: Regression2
+    parameters: { count: 10 }
+    excludedGroups: [ broken ]
+    classes:
+      - test.listeners.ResultEndMillisTest</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The result is even more telling on bigger files:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="text">-rw-r--r--  1 cbeust  502  17638 Aug  6 11:07 src/test/resources/testng.xml
+-rw-r--r--  1 cbeust  502  10732 Aug 12 16:03 src/test/resources/testng.yaml</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>That&#8217;s almost a 40% reduction in size. And the gain in readability is also pretty obvious: here is <a href="http://github.com/cbeust/testng/blob/yaml/src/test/resources/testng.xml">testng.xml</a> and <a href="http://github.com/cbeust/testng/blob/yaml/src/test/resources/testng.yaml">testng.yaml</a>. By the way, this is the main file that describes all the TestNG tests and the YAML file is completely equivalent to its XML version.</p>
+</div>
+<div class="paragraph">
+<p>Adding a YAML front-end to TestNG turned out to be pretty easy. I found several libraries and I ended up picking <a href="http://code.google.com/p/snakeyaml/">SnakeYAML</a> because it still seemed relatively active (the last activity dates from January) and also because it&#8217;s available in Maven.</p>
+</div>
+<div class="paragraph">
+<p>TestNG&#8217;s XML front-end is entirely captured in the <a href="http://www.testng.org/javadocs/org/testng/xml/package-frame.html">org.testng.xml</a> package, which only contains six classes. Each of these classes maps exactly to a TestNG tag (<code>&lt;suite&gt;</code> to <code>XmlSuite</code>, <code>&lt;test&gt;</code> to <code>XmlTest</code>, etc&#8230;&#8203;). As long as you can hand an <code>XmlSuite</code> object that defines the root of your suite to TestNG, the engine doesn&#8217;t care what file was used to produce it.</p>
+</div>
+<div class="paragraph">
+<p>The only task was therefore to parse the YAML file and create all the XML objects that TestNG expects. YAML makes this pretty easy since it lets you map keywords to classes.</p>
+</div>
+<div class="paragraph">
+<p>The entire effort is contained in these few lines:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="java">Constructor constructor = new Constructor(XmlSuite.class);
+TypeDescription suiteDescription = new TypeDescription(XmlSuite.class);
+suiteDescription.putListPropertyType("packages", XmlPackage.class);
+suiteDescription.putListPropertyType("listeners", String.class);
+suiteDescription.putListPropertyType("tests", XmlTest.class);
+suiteDescription.putListPropertyType("method-selectors",
+    XmlMethodSelector.class);
+constructor.addTypeDescription(suiteDescription);
+TypeDescription testDescription = new TypeDescription(XmlTest.class);
+testDescription.putListPropertyType("classes", XmlClass.class);
+testDescription.putMapPropertyType("metaGroups", String.class, List.class);
+testDescription.putListPropertyType("method-selectors",
+    XmlMethodSelector.class);
+constructor.addTypeDescription(testDescription);
+Loader loader = new Loader(constructor);
+org.yaml.snakeyaml.Yaml y = new org.yaml.snakeyaml.Yaml(loader);
+FileInputStream is = new FileInputStream(new File(filePath));
+XmlSuite result = (XmlSuite) y.load(is);</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>This part was really easy. I had to make a few additional adjustments that I&#8217;ll gloss over, but overall, the process was very smooth.</p>
+</div>
+<div class="paragraph">
+<p>Additionally, since XML objects can dump themselves in XML, adding the similar functionality for YAML gave me an XML &lt;&#8594; YAML converter for free, which will come in handy for users who want to convert their files or just see for themselves how their XML files will look once converted to YAML.</p>
+</div>
+<div class="paragraph">
+<p>As for YAML itself, the specification makes it look harder than it really is, so here are a few simple rules:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>You can define key-value pairs, lists and maps.</p>
+</li>
+<li>
+<p>Lists and maps can be specified either on one line or on several lines.</p>
+</li>
+<li>
+<p>Single line list: [ a, b, c ]</p>
+</li>
+<li>
+<p>Single line map: \{ a:1, b:2, c:3 }</p>
+</li>
+<li>
+<p>Multi line list:</p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="text">    - a
+        - b
+        - c</code></pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Multi line map:</p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="yaml">    a: 1
+        b: 2
+        c: 3</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>There are a couple of downsides to YAML: there are not a lot of tools available for it and it&#8217;s also not very easy to validate (I am not aware of anything similar to a DTD or a schema). Despite these limitations, I&#8217;m still very tempted to officially add support for YAML in TestNG because of the convenience it brings.</p>
+</div>
+<div class="paragraph">
+<p>If you have any experience to share about YAML, please feel free to comment.</p>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/run_prettify.min.js"></script>
+</body>
+</html>

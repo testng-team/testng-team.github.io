@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Asciidoctor 2.0.18">
+<meta name="author" content="Cédric Beust">
+<title>Testing JMS and asynchronous code</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,300italic,400,400italic,600,600italic%7CNoto+Serif:400,400italic,700,700italic%7CDroid+Sans+Mono:400,700">
+<link rel="stylesheet" href="./asciidoctor.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/prettify.min.css">
+</head>
+<body class="article">
+<div id="header">
+<h1>Testing JMS and asynchronous code</h1>
+<div class="details">
+<span id="author" class="author">Cédric Beust</span><br>
+<span id="revdate">2004-10-14</span>
+</div>
+</div>
+<div id="content">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Written by Cédric Beust and first published on 2004-10-14 on <a href="https://beust.com/posts/testing-jms-and-asynchronous-code/">his blog</a>. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.</p>
+</div>
+<div class="paragraph">
+<p>This is a historical article. Some of the APIs or options it shows no longer exist: see the <a href="../index.html">current documentation</a>.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p><a href="index.html">All articles</a></p>
+</div>
+<div class="paragraph">
+<p>I recently added a couple of features to TestNG that make testing asynchronous code (such as JMS) very easy:  parallelism and time-outs.</p>
+</div>
+<div class="paragraph">
+<p>Parallelism instructs <a href="https://testng.org">TestNG</a> to run your test methods in different threads.  The trick here is that some of these test methods depend on each other, so these methods will obviously be invoked sequentially in the same thread.  But all the other test methods that do not depend on anything else will be run in a separate thread, picked from a pool (which size is configurable).  Here is an example configuration:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="xml">&lt;suite name="Main Suite" parallel="true" thread-count="10"&gt;
+&lt;test name="First Test"&gt;
+&lt;classes&gt;
+&lt;class name="test.Test1" /&gt;
+&lt;class name="test.Test2" /&gt;
+&lt;/classes&gt;
+&lt;/test&gt;
+&lt;/suite&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>After the run, you can use the <a href="https://testng.org/test-output/methods.html">chronological view</a> to see which methods were invoked and in what threads they ran.</p>
+</div>
+<div class="paragraph">
+<p>Another interesting feature is time-outs, where you can indicate that a specific test method is expected to return within a certain number of milliseconds.  If it fails to do so, it will be interrupted and marked as a FAIL with a TimeOutException.</p>
+</div>
+<div class="paragraph">
+<p>With that in mind, testing JMS (or asynchronous code) becomes trivial.  For example, imagine that our application posts a message on a JMS topic whenever an error condition arises.  Here is how you could test it:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="java">public class ErrorMessageTest implements MessageListener {
+// Used to block
+private Object m_done = new Object();
+@Test(timeout = 5000 /* 5 seconds */)
+public verifyErrorMessageGetsPosted() {
+// register this class as a listener on the error topic
+// create the error condition
+// wait for completion
+m_done.wait();
+}
+// implements MessageListener
+public void onMessage(Message msg) {
+if ( /* msg contains what we expect */) {
+m_done.notify();
+}
+// else, do nothing, wait for another message
+// or for the time-out to kick-in
+}
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>This code is fairly self-explanatory and it leaves the dirty part (handling the time-out and multi-threading issues to the testing framework).</p>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/run_prettify.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Asciidoctor 2.0.18">
+<meta name="author" content="Cédric Beust">
+<title>Announcing TestNG 6.0</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,300italic,400,400italic,600,600italic%7CNoto+Serif:400,400italic,700,700italic%7CDroid+Sans+Mono:400,700">
+<link rel="stylesheet" href="./asciidoctor.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/prettify.min.css">
+</head>
+<body class="article">
+<div id="header">
+<h1>Announcing TestNG 6.0</h1>
+<div class="details">
+<span id="author" class="author">Cédric Beust</span><br>
+<span id="revdate">2011-03-15</span>
+</div>
+</div>
+<div id="content">
+<div id="preamble">
+<div class="sectionbody">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Written by Cédric Beust and first published on 2011-03-15 on <a href="https://beust.com/posts/announcing-testng-6-0/">his blog</a>. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.</p>
+</div>
+<div class="paragraph">
+<p>This is a historical article. Some of the APIs or options it shows no longer exist: see the <a href="../index.html">current documentation</a>.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p><a href="index.html">All articles</a></p>
+</div>
+<div class="paragraph">
+<p>I&#8217;m happy to announce the release of TestNG 6.0. A lot of changes have gone into this release, which have slowly accumulated in the 5.14 line over the past few months. I&#8217;ll go over the most important features and bug fixes in this entry and I&#8217;m including the full change log at the bottom of this post.</p>
+</div>
+<div class="paragraph">
+<p>If I had to pick the most prominent features for TestNG 6.0, they would be:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>YAML.</p>
+</li>
+<li>
+<p>Guice.</p>
+</li>
+<li>
+<p>Improvements to the Eclipse plug-in.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_yaml">YAML</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>As most of you know, TestNG uses an XML file to capture the entire description of your test suite, and while I think the schema for this file has managed to remain fairly simple over the years, the XML aspect of it can sometimes get in the way of making quick changes. I considered supporting an additional format for a while and I ended up narrowing my choices down to JSON and YAML. In the end, YAML won on tiny details such as not requiring the constant use of double quotes and the fact that JSON seems to be more optimized for computer than human consumption. Here is a short TestNG YAML example:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="java">name: SingleSuite
+threadCount: 4
+parameters: { n: 42 }
+tests:
+  - name: Regression2
+    parameters: { count: 10 }
+    excludedGroups: [ broken ]
+    classes:
+      - test.listeners.ResultEndMillisTest
+      - test.listeners.TimeOutTest</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Unfortunately, YAML and JSON don&#8217;t have as much tooling support as XML especially when it comes to editing and validation, but one thing that I liked in YAML is that it&#8217;s much more "copy/paste friendly" than XML. In XML, it&#8217;s rarely possible to just cut a line and paste it somewhere else in the file: you usually end up having to add surrounding tags or move closing tags. In YAML, you can usually just cut/paste lines right away. It&#8217;s also much easier to comment out regions than XML&#8217;s awkward &#8220;&lt;!--&#8221; and &#8220;-&#8594;&#8221; delimiters.</p>
+</div>
+<div class="paragraph">
+<p>I discussed my choice of YAML in <a href="yaml-the-forgotten-victim-of-the-format-wars.html">this blog entry</a>, and <a href="http://testng.org/doc/documentation-main.html#yaml">here is the official TestNG documentation</a>.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_guice">Guice</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>From the very early days (around 2006), TestNG has made it possible for users to take control of the instantiation of their test classes thanks to the very useful <a href="http://testng.org/javadocs/org/testng/IObjectFactory.html"><code>IObjectFactory</code></a> interface. Developers in need of creating the instances of their test classes themselves in order to prepopulate them could use this factory to perform whatever operations they needed and then return these instances back to TestNG, which would then use these to run the tests.</p>
+</div>
+<div class="paragraph">
+<p>The release of <a href="http://code.google.com/p/google-guice/">Guice</a> made this interface even more useful: instead of instantiating their test objects, users were now able to simply ask Guice to hand them a fully injected instance. This worked great but considering the number of discussions and requests that we received on the mailing-list on this topic, I started wondering if we couldn&#8217;t provide an even better way to support Guice directly with TestNG.</p>
+</div>
+<div class="paragraph">
+<p>A few hours later, TestNG&#8217;s official Guice support was born:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="java">@Guice(modules = GuiceExampleModule.class)
+public class GuiceTest {
+  @Inject
+  ISingleton m_singleton;
+  @Test
+  public void singletonShouldWork() {
+    m_singleton.doSomething();
+  }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>In this example, TestNG will use the <code>GuiceExampleModule</code> module to retrieve an instance of the <code>GuiceTest</code> class and then use that instance to run the tests.</p>
+</div>
+<div class="paragraph">
+<p>You no longer need to use the object factory, you can now directly tell TestNG which Guice module(s) should be used to create the instance of a given test. Here is the <a href="testng-and-guice-a-marriage-made-in-heaven.html">original blog post that started the discussion</a> (note that the syntax changed slightly since then) and the <a href="http://testng.org/doc/documentation-main.html#guice-dependency-injection">direct link to the documentation</a>.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_improved_eclipse_plug_in">Improved Eclipse plug-in</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><span class="image"><img src="http://testng.org/pictures/summary1.png" alt="http://testng.org/pictures/summary1"></span></p>
+</div>
+<div class="paragraph">
+<p>I have been adding a lot of features to the Eclipse plug-ins over the past months, among which:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>A summary tab that allows you to browse the results very easily (shown partially above).</p>
+</li>
+<li>
+<p>A search functionality for whenever you need to look for the result of a specific test among hundreds.</p>
+</li>
+<li>
+<p>Vastly improved automatic conversions from JUnit 3 and JUnit 4 to TestNG.</p>
+</li>
+<li>
+<p>A revamped display view that matches the <code>testng.xml</code> format more closely. Here is <a href="eclipse-and-testng-the-next-next-generation.html">a quick rundown of the latest features</a> and the <a href="http://testng.org/doc/eclipse.html">full documentation</a>.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="_miscellaneous">Miscellaneous</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>These are the big items, here is the full change log, along with the contributors:</p>
+</div>
+<div class="sect2">
+<h3 id="_core">Core</h3>
+<div class="ulist">
+<ul>
+<li>
+<p>Added: @Guice(moduleFactory) and IModuleFactory</p>
+</li>
+<li>
+<p>Added: @Guice(module)</p>
+</li>
+<li>
+<p>Added: timeOut for configuration methods</p>
+</li>
+<li>
+<p>Added: -randomizesuites (Nalin Makar)</p>
+</li>
+<li>
+<p>Added: IConfigurable</p>
+</li>
+<li>
+<p>Fixed: @Test(priority) was not being honored in parallel mode</p>
+</li>
+<li>
+<p>Fixed: @Test(timeOut) was causing threadPoolSize to be ignored</p>
+</li>
+<li>
+<p>Fixed: <a href="http://jira.opensymphony.com/browse/TESTNG-468">TESTNG-468</a>: Listeners defined in suite XML file are ignored (Michael Benz)</p>
+</li>
+<li>
+<p>Fixed: TESTNG-465: Guice modules are bound individually to an injector meaning that multiple modules can&#8217;t be effectively used (Danny Thomas)</p>
+</li>
+<li>
+<p>Fixed: Method selectors from suites were not properly initialized (toddq)</p>
+</li>
+<li>
+<p>Fixed: Throw an error when two data providers have the same name</p>
+</li>
+<li>
+<p>Fixed: Better handling of classes that don&#8217;t have any TestNG annotations</p>
+</li>
+<li>
+<p>Fixed: XmlTest#toXml wasn&#8217;t displaying the thread-count attribute</p>
+</li>
+<li>
+<p>Fixed: <a href="http://jira.opensymphony.com/browse/TESTNG-438">TESTNG-415</a>: Regression in 5.14.1: JUnit Test Execution no longer working</p>
+</li>
+<li>
+<p>Fixed: <a href="http://jira.opensymphony.com/browse/TESTNG-438">TESTNG-436</a>: Deep Map comparison for assertEquals() (Nikolay Metchev)</p>
+</li>
+<li>
+<p>Fixed: Skipped tests were not always counted.</p>
+</li>
+<li>
+<p>Fixed: test listeners that throw were not reporting correctly (ansgarkonermann)</p>
+</li>
+<li>
+<p>Fixed: wasn&#8217;t working.</p>
+</li>
+<li>
+<p>Fixed: In parallel "methods" mode, method interceptors that remove methods would cause a lock up</p>
+</li>
+<li>
+<p>Fixed: EmailableReporter now sorts methods chronologically</p>
+</li>
+<li>
+<p>Fixed: <a href="http://jira.opensymphony.com/browse/TESTNG-411">TESTNG-411</a>: Throw exception on mismatch of parameter values (via DP and/or Inject) and test parameters</p>
+</li>
+<li>
+<p>Fixed: IDEA-59073: exceptions that don&#8217;t match don&#8217;t have stack trace printed in console (Anna Kozlova)</p>
+</li>
+<li>
+<p>Fixed: IDEA&#8217;s plug-in was not honoring ITest (fixed in TestResultMessage)</p>
+</li>
+<li>
+<p>Fixed: Methods depending on a group they belong were skipped instead of throwing a cycle exception</p>
+</li>
+<li>
+<p>Fixed: <a href="http://jira.opensymphony.com/browse/TESTNG-401">TESTNG-401</a>: ClassCastException when using a listener from Maven</p>
+</li>
+<li>
+<p>Fixed: <a href="http://jira.opensymphony.com/browse/TESTNG-186">TESTNG-186</a>: Rename IWorkerApadter to IWorkerAdapter (Tom??s Pollak)</p>
+</li>
+<li>
+<p>Fixed: [TESTNG-415](&lt;a href=): Assert.assertEquals() for sets and maps fails with 'null' as arguments</p>
+</li>
+<li>
+<p>Fixed: typo -testRunFactory</p>
+</li>
+<li>
+<p>Fixed: NPE while printing results for an empty suite (Nalin Makar)</p>
+</li>
+<li>
+<p>Fixed: Invoke IInvokedMethodListener.afterInvocation after fixing results for tests expecting exceptions (Nalin Makar)</p>
+</li>
+<li>
+<p>Fixed: <a href="http://jira.opensymphony.com/browse/TESTNG-441">TESTNG-441</a>: NPE in SuiteHTMLReporter#generateMethodsChronologically caused by a race condition (Slawomir Ginter)</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_eclipse">Eclipse</h3>
+<div class="ulist">
+<ul>
+<li>
+<p>Added: Convert to YAML</p>
+</li>
+<li>
+<p>Added: New global preference: JVM args</p>
+</li>
+<li>
+<p>Added: Eclipse can now monitor a test-output/ directory and update the view when a new result is created</p>
+</li>
+<li>
+<p>Added: Right clicking on a class/package/project now offers a menu "TestNG/Convert to TestNG"</p>
+</li>
+<li>
+<p>Added: Excluded methods are now listed in the Summary tab</p>
+</li>
+<li>
+<p>Added: "Description" column in the excluded methods table</p>
+</li>
+<li>
+<p>Added: Dialog box when the plug-in can&#8217;t contact RemoteTestNG</p>
+</li>
+<li>
+<p>Added: Double clicking on an excluded method in the Summary tab will take you to its definition</p>
+</li>
+<li>
+<p>Added: If you select a package before invoking the "New TestNG class" wizard, the source and package text boxes will be auto-filled</p>
+</li>
+<li>
+<p>Added: When an item is selected in a tab, the same item will be selected when switching tabs</p>
+</li>
+<li>
+<p>Added: A new "Summary" tab that allows the user to see a summary of the tests, sort them by time, name, etc&#8230;&#8203;</p>
+</li>
+<li>
+<p>Added: It&#8217;s now possible "Run/Debug As" with a right click from pretty much any element that makes sense in the tree.</p>
+</li>
+<li>
+<p>Added: JUnit conversion: correctly replaces assertNull and assertNotNull</p>
+</li>
+<li>
+<p>Added: JUnit conversion: removes super.setUp() and super.tearDown()</p>
+</li>
+<li>
+<p>Added: JUnit conversion: removes @Override</p>
+</li>
+<li>
+<p>Added: JUnit conversion: replaces @Test(timeout) with @Test(timeOut) (5.14.2.4)</p>
+</li>
+<li>
+<p>Added: JUnit conversion: replaces @Test(expected) with @Test(expectedExceptions) (5.14.2.4)</p>
+</li>
+<li>
+<p>Added: JUnit conversion: replaces fail() with AssertJUnit.fail() (5.14.2.2)</p>
+</li>
+<li>
+<p>Added: JUnit conversion: replaces Assert with AssertJUnit (5.14.2.1)</p>
+</li>
+<li>
+<p>Added: The progress bar is now orange if the suite contained skipped tests and no failures</p>
+</li>
+<li>
+<p>Added: Skipped test and suite icons are now orange (previously: blue)</p>
+</li>
+<li>
+<p>Added: New method shortcuts: "Alt+Shift+X N", "Alt+Shift+D N" (Sven Johansson)</p>
+</li>
+<li>
+<p>Added: "Create TestNG class" context menu</p>
+</li>
+<li>
+<p>Added: When generating a new class, handle overridden methods by generating mangled test method names</p>
+</li>
+<li>
+<p>Fixed: Green nodes could override red parent nodes back to green</p>
+</li>
+<li>
+<p>Fixed: Was trying to load the classes found in the XML template file</p>
+</li>
+<li>
+<p>Fixed: Stack traces of skipped tests were not showing in the Exception view</p>
+</li>
+<li>
+<p>Fixed: XML files should be run in place and not copied.</p>
+</li>
+<li>
+<p>Fixed: NPE when you select a passed test and click on the Compare Result icon (Mohamed Mansour)</p>
+</li>
+<li>
+<p>Fixed: When the run is over, the plug-in will no longer force the focus back to the Console view</p>
+</li>
+<li>
+<p>Fixed: The counter in the progress bar sometimes went over the total number of test methods (5.14.2.9)</p>
+</li>
+<li>
+<p>Fixed: org.eclipse.ui.internal.ErrorViewPart cannot be cast to org.testng.eclipse.ui.TestRunnerViewPart (5.14.2.9)</p>
+</li>
+<li>
+<p>Fixed: Workspace preferences now offer the "XML template" option as well as the project specific preferences (Asiel Brumfield)</p>
+</li>
+<li>
+<p>Fixed: <a href="http://jira.opensymphony.com/browse/TESTNG-418">TESTNG-418</a>: Only last suite-file in testng.xml run by Eclipse plugin</p>
+</li>
+</ul>
+</div>
+</div>
+<div class="sect2">
+<h3 id="_documentation">Documentation</h3>
+<div class="ulist">
+<ul>
+<li>
+<p>Added: Section on Selenium (Felipe Knorr Kuhn)</p>
+</li>
+<li>
+<p>Added: Link to an article on TestNG, Mockito and Emma in the Misc section</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="upgrading-to-testng-60">Upgrading to TestNG 6.0</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Ant users can download TestNG 6.0 <a href="http://testng.org/doc/download.html">directly from the web site</a> while Maven users only need to specify the following dependency:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="text">      org.testng
+      testng
+      6.0</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Don&#8217;t forget to <a href="http://testng.org/doc/download.html">update your Eclipse plug-in</a> as well.</p>
+</div>
+</div>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/run_prettify.min.js"></script>
+</body>
+</html>

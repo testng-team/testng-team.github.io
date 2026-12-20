@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Asciidoctor 2.0.18">
+<meta name="author" content="Cédric Beust">
+<title>Announcing TestNG 5.1: making testing easier, one thread at a time</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,300italic,400,400italic,600,600italic%7CNoto+Serif:400,400italic,700,700italic%7CDroid+Sans+Mono:400,700">
+<link rel="stylesheet" href="./asciidoctor.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/prettify.min.css">
+</head>
+<body class="article">
+<div id="header">
+<h1>Announcing TestNG 5.1: making testing easier, one thread at a time</h1>
+<div class="details">
+<span id="author" class="author">Cédric Beust</span><br>
+<span id="revdate">2006-08-18</span>
+</div>
+</div>
+<div id="content">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Written by Cédric Beust and first published on 2006-08-18 on <a href="https://beust.com/posts/announcing-testng-5-1-making-testing-easier-one-thread-at-a-time/">his blog</a>. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.</p>
+</div>
+<div class="paragraph">
+<p>This is a historical article. Some of the APIs or options it shows no longer exist: see the <a href="../index.html">current documentation</a>.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p><a href="index.html">All articles</a></p>
+</div>
+<div class="paragraph">
+<p>TestNG 5.1 is now available for download from <a href="http://testng.org"> http://testng.org</a>.  The change log is included below and contains a lot of bug fixes, but also a particular feature I&#8217;d like to expand on.</p>
+</div>
+<div class="paragraph">
+<p>TestNG makes it very easy for you to run your tests in separate threads, which provides a very significant speed up in a lot of cases (this particular user said that switching to multithreaded tests <a href="http://groups.google.com/group/testng-users/browse_frm/thread/dff9feb2d28a59d0/6894d9b909c2b722?lnk=gst&amp;q=feuer&amp;rnum=2#6894d9b909c2b722"> reduced their test run times from forty minutes down to&#8230;&#8203; four minutes!</a>).  However, when you do this, you can encounter various problems if the classes you are testing are not multithread-safe (which is very often the case).</p>
+</div>
+<div class="paragraph">
+<p>For example:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="java">public class ATest {
+private A a;
+@BeforeClass
+public void init() {
+this.a = new A();
+}
+@Test
+public void testf1() {
+// test a.f1();
+}
+@Test
+public void testf2() {
+// test a.f2();
+}
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>In this example, the two test methods <code>testf1()</code> and <code>testf2()</code> test the methods <code>A#f1</code> and <code>A#f2</code> respectively, but when you ask TestNG to run these tests in parallel mode, these two methods will be invoked from different threads, and if they don&#8217;t properly synchronize with each other, you will most likely end up in a corrupt state.</p>
+</div>
+<div class="paragraph">
+<p>One way to solve this problem is to declare that the test methods depend on each other, thus forcing TestNG to run them in the same thread, but that&#8217;s obviously tedious and also not semantically correct (they don&#8217;t really depend on each other).</p>
+</div>
+<div class="paragraph">
+<p>Another possibility is to make <code>A#f1</code> and <code>A#f2</code> properly synchronized, but again, it&#8217;s a lot of work just to enable testing, and while I&#8217;m fine with making minor modifications to my classes to make them easier to test (making certain methods more visible, adding accessors, etc&#8230;&#8203;), I think that making my classes multithread-safe crosses the line.</p>
+</div>
+<div class="paragraph">
+<p>Therefore, TestNG 5.1 provides a new attribute in the <code>@Test</code> annotation, which can be specified at the class level:</p>
+</div>
+<div class="quoteblock">
+<blockquote>
+<div class="paragraph">
+<p>@Test(sequential = true)<br>
+public class ATest \{<br>
+  &#8230;&#8203;</p>
+</div>
+</blockquote>
+</div>
+<div class="paragraph">
+<p>When TestNG sees this flag, it will make sure that all the test methods in the given class are always run sequentially (right now, it uses the simplest way to achieve this goal:  run all the test methods in the same thread, but there are other ways to do this).</p>
+</div>
+<div class="paragraph">
+<p>An interesting consequence of this fix (which was trivial to make since support for sequential runs this was already in TestNG because of dependencies) is that the workers used by TestNG can now contain either:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>A single test method.</p>
+</li>
+<li>
+<p>A set of ordered methods (if <code>dependsOnGroups</code> or ` dependsOnMethods` is being used).</p>
+</li>
+<li>
+<p>A set of unordered methods (if <code>@Test(sequential = true)</code> was used).</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Obviously, the last two workers are going to be holding on to threads longer than the first one, but I still think that the runs will be faster than if the parallel flag is not set.</p>
+</div>
+<div class="paragraph">
+<p>Note that the link to the thread of discussion that I posted above (<a href="http://groups.google.com/group/testng-users/browse_frm/thread/dff9feb2d28a59d0/6894d9b909c2b722?lnk=gst&amp;q=feuer&amp;rnum=2#6894d9b909c2b722">here it is again</a>) is a good example of how new features are added to TestNG:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>A user posts a request for a feature.</p>
+</li>
+<li>
+<p>I ask for other people to comment on the issue, we validate the need.</p>
+</li>
+<li>
+<p>Once the feature has been deemed useful, a few emails are exchanged on the proper way to add it to TestNG.</p>
+</li>
+<li>
+<p>The feature is implemented, tested and I upload a beta on <a href="http://testng.org" class="bare">http://testng.org</a> for immediate validation by the user.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Here is the complete change log for TestNG 5.1 (big thanks to Alexandru for all the bug fixing!)</p>
+</div>
+<div class="paragraph">
+<p>Enjoy!</p>
+</div>
+<div class="paragraph">
+<p>Core</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Added: @Test(sequential = true)</p>
+</li>
+<li>
+<p>Fixed: TESTNG-102 (Incorrect ordering of @BeforeMethod calls when a dependency is specified)</p>
+</li>
+<li>
+<p>Fixed: TESTNG-101 (HTML output contains nested tags and a missing tag)</p>
+</li>
+<li>
+<p>Added: support for specifying test-only classpath (<a href="http://forums.opensymphony.com/thread.jspa?messageID=78048&amp;tstart=0">http://forums.opensymphony.com/thread.jspa?mesageID=78048&amp;tstart=0</a>)</p>
+</li>
+<li>
+<p>Fixed: TESTNG-93 (method selectors filtering @BeforeMethod)</p>
+</li>
+<li>
+<p>Fixed: TESTNG-81 (Assert.assertFalse() displays wrong expected, actual value)</p>
+</li>
+<li>
+<p>Fixed: TESTNG-59 (multiple method selectors usage results in no tests run)</p>
+</li>
+<li>
+<p>Fixed: TESTNG-56 (invocation of @Before/AfterClass methods in parallel/sequential scenarios)</p>
+</li>
+<li>
+<p>Fixed: TESTNG-40 (failures suite does not contain @Before/After Suite/Test methods)</p>
+</li>
+<li>
+<p>Fixed: TESTNG-37 (allow passing null parameter value from testng.xml)</p>
+</li>
+<li>
+<p>Fixed: TESTNG-7 (display classname when hovering method)</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Eclipse plug-in</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Added: run contextual test classes with parameters from suite definition files</p>
+</li>
+<li>
+<p>Added: TESTNG-100 (Show HTML reports after running tests)</p>
+</li>
+<li>
+<p>Added: TESTNG-97 (Double click top stack to raise comparison)</p>
+</li>
+<li>
+<p>Added: TESTNG-84 (plug-in UI for suite option should support absolute path)</p>
+</li>
+<li>
+<p>Added: TESTNG-20 (copy stack trace)</p>
+</li>
+<li>
+<p>Fixed: TESTNG-72 (display groups with non-array values)</p>
+</li>
+<li>
+<p>Fixed: TESTNG-64 (Eclipse plug-in applies added groups to all launch configurations)</p>
+</li>
+<li>
+<p>Fixed: TESTNG-28 (Cannot select groups from dependent eclipse projects)</p>
+</li>
+<li>
+<p>Fixed: TESTNG-25 (do not display fully qualified method name when running contextual test class)</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Improved behavior</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>TESTNG-98 (temporary files have guaranteed fixed names)</p>
+</li>
+<li>
+<p>TESTNG-95 (Assertion failed comparison trims trailing "&gt;")</p>
+</li>
+<li>
+<p>TESTNG-70 (TestNG prevents eclipse from opening an older CVS version of a java class)</p>
+</li>
+<li>
+<p>Display of test hierarchy information (TESTNG-29)</p>
+</li>
+</ul>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/run_prettify.min.js"></script>
+</body>
+</html>

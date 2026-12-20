@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Asciidoctor 2.0.18">
+<meta name="author" content="Cédric Beust">
+<title>TestNG and Guice: a marriage made in heaven</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,300italic,400,400italic,600,600italic%7CNoto+Serif:400,400italic,700,700italic%7CDroid+Sans+Mono:400,700">
+<link rel="stylesheet" href="./asciidoctor.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/prettify.min.css">
+</head>
+<body class="article">
+<div id="header">
+<h1>TestNG and Guice: a marriage made in heaven</h1>
+<div class="details">
+<span id="author" class="author">Cédric Beust</span><br>
+<span id="revdate">2010-12-10</span>
+</div>
+</div>
+<div id="content">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Written by Cédric Beust and first published on 2010-12-10 on <a href="https://beust.com/posts/testng-and-guice-a-marriage-made-in-heaven/">his blog</a>. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.</p>
+</div>
+<div class="paragraph">
+<p>This is a historical article. Some of the APIs or options it shows no longer exist: see the <a href="../index.html">current documentation</a>.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p><a href="index.html">All articles</a></p>
+</div>
+<div class="paragraph">
+<p>TestNG has allowed users to control the instantation of their objects for a while now (around 2007).</p>
+</div>
+<div class="paragraph">
+<p>This is enabled by the <code>IObjectFactory</code> interface:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="java">public interface IObjectFactory extends Serializable {
+  Object newInstance(Constructor constructor, Object... params);
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Implement this interface, let TestNG know about your implementation and whenever TestNG needs to instantiate a test class, it will call the <code>newInstance</code> method of your object factory. This allows for a lot of flexibility, and interestingly, this interface appeared in the TestNG distribution long before Dependency Injection became as popular as it is today.</p>
+</div>
+<div class="paragraph">
+<p><a href="http://testng.org/javadocs/org/testng/IObjectFactory.html"><code>IObjectFactory</code></a> has been very useful to TestNG users throughout the years, but the emergence of Dependency Injection has made its existence even more important. More and more TestNG users want to inject their test classes with DI frameworks, and over the past few months, I have noticed a sharp increase in <a href="http://code.google.com/p/google-guice/">Guice</a> users.</p>
+</div>
+<div class="paragraph">
+<p><code>IObjectFactory</code> obviously works great with Guice (and Hani and I documented this extensively in <a href="http://www.amazon.com/Next-Generation-Java-Testing-ebook/dp/B0013TOXIW">our book</a>) but the increased number of questions on the <a href="http://groups.google.com/group/testng-users">mailing-list</a> prompted me to wonder if I couldn&#8217;t make this easier on Guice users.</p>
+</div>
+<div class="paragraph">
+<p>As it turns out, the answer is yes.</p>
+</div>
+<div class="paragraph">
+<p>Meet my little new friend, the <code>guiceModule</code> attribute:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="java">@Test(guiceModule = GuiceExampleModule.class)
+public class GuiceTest {
+  @Inject
+  ISingleton m_singleton;
+  @Test
+  public void singletonShouldWork() {
+    m_singleton.doSomething();
+  }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>And that&#8217;s it! No need for <code>IObjectFactory</code> or modifying your build files, everything you need is contained in this new <code>guiceModule</code> attribute of the <code>@Test</code> annotation.</p>
+</div>
+<div class="paragraph">
+<p>Obviously, this module needs to create the necessary bindings for the <code>@Inject</code> annotation to work properly, for example:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="java">public class GuiceExampleModule implements Module {
+  @Override
+  public void configure(Binder binder) {
+    binder.bind(ISingleton.class).to(ExampleSingleton.class)
+        .in(Singleton.class);
+  }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>With this new attribute, using TestNG with Guice has never been easier. Try it for yourself, <a href="http://testng.org/beta">download the beta</a> and <a href="http://groups.google.com/group/testng-users">tell us what you think!</a></p>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/run_prettify.min.js"></script>
+</body>
+</html>

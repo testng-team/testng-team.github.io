@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Asciidoctor 2.0.18">
+<meta name="author" content="Cédric Beust">
+<title>Using annotation inheritance for testing</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,300italic,400,400italic,600,600italic%7CNoto+Serif:400,400italic,700,700italic%7CDroid+Sans+Mono:400,700">
+<link rel="stylesheet" href="./asciidoctor.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/prettify.min.css">
+</head>
+<body class="article">
+<div id="header">
+<h1>Using annotation inheritance for testing</h1>
+<div class="details">
+<span id="author" class="author">Cédric Beust</span><br>
+<span id="revdate">2004-08-18</span>
+</div>
+</div>
+<div id="content">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Written by Cédric Beust and first published on 2004-08-18 on <a href="https://beust.com/posts/using-annotation-inheritance-for-testing/">his blog</a>. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.</p>
+</div>
+<div class="paragraph">
+<p>This is a historical article. Some of the APIs or options it shows no longer exist: see the <a href="../index.html">current documentation</a>.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p><a href="index.html">All articles</a></p>
+</div>
+<div class="paragraph">
+<p>Imagine I am trying to test a server.  In order to do this, my test class will contain the following test methods:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Check that we are running the correct JVM.</p>
+</li>
+<li>
+<p>Check that the server started correctly.</p>
+</li>
+<li>
+<p>About twenty methods making various calls to the server.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Obviously, the first two test methods listed above should be run before everything else.  The way you would do this with JUnit is to put the first two methods in the initialization code, which will probably have to be static since JUnit instantiates a new object before each test method invocation, and we can&#8217;t use setUp() either since it&#8217;s invoked before each test method.  This initialization code will set two booleans and the twenty test methods will have to test for these two booleans before proceeding, and if one of them is false, it will fail.</p>
+</div>
+<div class="paragraph">
+<p>Now let&#8217;s assume that on a test run, I used the wrong JVM.  In this case, JUnit will probably report this in the initialization code and it will then report twenty more failures for each test method.</p>
+</div>
+<div class="paragraph">
+<p>This is very bad for a variety of reasons:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>The initialization code is not in a test method per itself.  This is bad because report of its success/failure will be done in a separate track.</p>
+</li>
+<li>
+<p>When QA reads the result of this test run, they will see "1 SUCCESS, 21 FAILS" and they will, rightfully, get really scared.</p>
+</li>
+<li>
+<p>Upon reading of this result, QA will have to provision for fixing 20 tests, while the reality is that only one test failed.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>This is why I believe that a test framework needs to provide support for "dependent test methods", where you can mark test method b() as depending on the successful run of test method a().  If a() failed, then b() will be marked as a SKIP, and not a FAIL.</p>
+</div>
+<div class="paragraph">
+<p>With such a feature, the test run will be marked "1 SUCCESS, 1 FAIL, 20 SKIPS", which is much more accurate.</p>
+</div>
+<div class="paragraph">
+<p>Here is how I would write this test using <a href="https://testng.org">TestNG</a>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="java">@Test
+public correctVM() {}
+@Test
+public serverStartedOk() {}
+@Test(dependsOnMethods = { "correctVM", "serverStartedOk" })
+public method1() {}
+...</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>This is a good start, but having to list all the methods that we depend on for each new test method on is error-prone, so instead, let&#8217;s use TestNG&#8217;s groups:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="java">@Test(groups = { "init" })
+public correctVM() {}
+@Test(groups = { "init" })
+public serverStartedOk() {}
+@Test(dependsOnGroups = { "init.* })
+public method1() {}
+...</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>We have gained a lot of flexibility with groups.  For example, imagine that I want to add another init test method, such as "firewall is on".  All I need to do is add this test method and declare that it is part of the group "init".</p>
+</div>
+<div class="paragraph">
+<p>Also, note that I used a regular expression in the "dependsOnGroups" declaration, as a reminder that you can actually define several init groups (such as "initOS", "initJVM", etc&#8230;&#8203;) and they will automatically be run before any test method is invoked.</p>
+</div>
+<div class="paragraph">
+<p>But we can do even better.</p>
+</div>
+<div class="paragraph">
+<p>In the above example, I don&#8217;t like the fact that whenever I add a new "real" test method, I need to remember to specify that it depends on the group "init.*".  In TestNG, the traditional way to indicate that an annotation should apply to all test methods is to move this annotation at the class level.</p>
+</div>
+<div class="paragraph">
+<p>Also, I don&#8217;t like the fact that "init" methods and "real" test methods are in the same class, so I&#8217;d like to use inheritance to provide a cleaner separation of roles.</p>
+</div>
+<div class="paragraph">
+<p>Therefore, I will restructure my tests like this:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="java">@Test(groups = "init")
+public class BaseTest {
+public correctVM() {}
+public serverStartedOk() {}
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>This is now the base class for my tests.  The @Test annotation is now on the class, which means it applies to all the public methods inside that class (so there is no need to repeat it on each individual method).  Therefore, each public method automatically becomes part of the group "init".</p>
+</div>
+<div class="paragraph">
+<p>Next, I write my test class as a subclass of BaseTest:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="java">@Test(dependsOnGroups = { "init.*" })
+public class TestServer extends BaseTest {
+public method1() { ... }
+public method2() { ... }
+...
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Here again, the @Test annotation is now on the class, which means that it applies to all the public test methods, making it easier to add new testing methods.  Also, since this class extends BaseTest, it "sees" not only the methods that are being inherited, but their annotations as well, so TestNG will include all the methods from the base class that belong to the "init.*" group to determine which methods need to be run first.</p>
+</div>
+<div class="paragraph">
+<p>What&#8217;s the overall result?</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Two classes that have responsibilities that are very clearly delineated.<br>
+ </p>
+</li>
+<li>
+<p>Very easy maintenance and evolution, since adding test methods (whether they are init or "real" test methods) boils down to just adding these methods to the right class (no need to annotate them).  A newcomer doesn&#8217;t even need to know about what annotations that are needed to get all this to work.<br>
+ </p>
+</li>
+<li>
+<p>A report that will accurately reflect the result of the test runs and will correctly identify the real failures from those that are caused by a cascade effect, and whose resolution should therefore be postponed until all the FAILs have been resolved.</p>
+</li>
+</ul>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/run_prettify.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Asciidoctor 2.0.18">
+<meta name="author" content="Cédric Beust">
+<title>Reinventing assertions</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,300italic,400,400italic,600,600italic%7CNoto+Serif:400,400italic,700,700italic%7CDroid+Sans+Mono:400,700">
+<link rel="stylesheet" href="./asciidoctor.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/prettify.min.css">
+</head>
+<body class="article">
+<div id="header">
+<h1>Reinventing assertions</h1>
+<div class="details">
+<span id="author" class="author">Cédric Beust</span><br>
+<span id="revdate">2012-07-29</span>
+</div>
+</div>
+<div id="content">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Written by Cédric Beust and first published on 2012-07-29 on <a href="https://beust.com/posts/reinventing-assertions/">his blog</a>. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.</p>
+</div>
+<div class="paragraph">
+<p>This is a historical article. Some of the APIs or options it shows no longer exist: see the <a href="../index.html">current documentation</a>.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p><a href="index.html">All articles</a></p>
+</div>
+<div class="paragraph">
+<p>If you have ever written a test in Java, you are undoubtedly familiar with the <code>Assert</code> class:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="java">  Assert.assertEquals(result, expected);</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Java 5 introduced the <code>assert</code> keyword, but because it wasn&#8217;t enabled by default, the world of testing has continued to use the <code>Assert</code> class.</p>
+</div>
+<div class="paragraph">
+<p>I&#8217;ve always been bothered by the fact that the methods on this class are static, which shouldn&#8217;t come as a surprise since getting rid of statics in my test code base was one of the motivating factors I had for creating TestNG.</p>
+</div>
+<div class="paragraph">
+<p>Over the past years, I have received an increasing number of requests to make assertions more flexible in order to support various scenarios:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Logging all the assertions as they are happening, even if they succeed.</p>
+</li>
+<li>
+<p>Accumulating the results of multiple assertions inside a test method but not failing until the end of the method.</p>
+</li>
+<li>
+<p>Performing a certain operation whenever an assertion fails (for example, taking a screen shot of the browser, as is often required in Selenium).</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>I decided that the time had come to revisit assertions in order to make it more flexible so it can accomodate all these real world scenarios.</p>
+</div>
+<div class="paragraph">
+<p>The first step is to create a new assertion class that supports exactly the same methods as <code>Assert</code> but without these methods being static. Here is a test that uses this new assertion class:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="java">import org.testng.asserts.Assertion;
+@Test
+public class A {
+  private Assertion m_assert = new Assertion();
+  public void test1() {
+    m_assert.assertTrue(true, "test1()");
+  }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>On top of having all its assertion methods being instance methods and not static ones, the class <code>Assertion</code> defines several life cycle methods that subclasses can override. Here is the list as it stands today:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>onBeforeAssert()</code></p>
+</li>
+<li>
+<p><code>executeAssert()</code></p>
+</li>
+<li>
+<p><code>onAssertSuccess()</code></p>
+</li>
+<li>
+<p><code>onAssertFailure()</code></p>
+</li>
+<li>
+<p><code>onAfterAssert()</code> I&#8217;m not going to go into details right now, these names should be self-explanatory. All these methods receive an instance of <code>IAssert</code> in parameter which captures the assert that&#8217;s about to be run:</p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="java">public interface IAssert {
+  public String getMessage();
+  public void doAssert();
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>For example, here is what a class that logs each assert would look like:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="java">public class LoggingAssert extends Assertion {
+  private List&lt;String&gt; m_messages = Lists.newArrayList();
+  @Override
+  public void onBeforeAssert(IAssert a) {
+    m_messages.add("Test:" + a.getMessage());
+  }
+  public List&lt;String&gt; getMessages() {
+    return m_messages;
+  }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Here&#8217;s how to use this class in your test:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="java">@Test
+public class A {
+  private LoggingAssert m_assert = new LoggingAssert();
+  public void test1() {
+    m_assert.assertTrue(true, "test1()");
+  }
+  public void test2() {
+    m_assert.assertTrue(true, "test2()");
+  }
+  @AfterClass
+  public void ac() {
+    System.out.println("Tests run in this class:" + m_assert.getMessages());
+  }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Now let&#8217;s take a look at the implementation of a "soft assert" class: we want each assert to just run but not throw an exception if it fails. Instead, we just want to record it and once we&#8217;ve reached the end of the class (or the suite), assert the whole result.</p>
+</div>
+<div class="paragraph">
+<p>Here a simple implementation of such a class. The idea is simply to override the <code>executeAssert()</code> and if an exception occurs, catch it, store it and carry on:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="java">public class SoftAssert extends Assertion {
+  private Map&lt;AssertionError, IAssert&gt; m_errors = Maps.newHashMap();
+  @Override
+  public void executeAssert(IAssert a) {
+    try {
+      a.doAssert();
+    } catch(AssertionError ex) {
+      m_errors.put(ex, a);
+    }
+  }
+  public void assertAll() {
+    if (! m_errors.isEmpty()) {
+      StringBuilder sb =
+            new StringBuilder("The following asserts failed:\n");
+      boolean first = true;
+      for (Map.Entry&lt;AssertionError, IAssert&gt; ae : m_errors.entrySet()) {
+        if (first) {
+          first = false;
+        } else {
+          sb.append(", ");
+        }
+        sb.append(ae.getValue().getMessage());
+      }
+      throw new AssertionError(sb.toString());
+    }
+  }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>How to use it:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="java">@Test
+public class A {
+  private SoftAssert m_assert = new SoftAssert();
+  public void multiple() {
+    m_assert.assertTrue(true, "Success 1");
+    m_assert.assertTrue(true, "Success 2");
+    m_assert.assertTrue(false, "Failure 1");
+    m_assert.assertTrue(true, "Success 3");
+    m_assert.assertTrue(false, "Failure 2");
+    m_assert.assertAll();
+  }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The result:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="text">FAILED: multiple
+java.lang.AssertionError: The following asserts failed:
+Failure 2, Failure 1
+    at org.testng.SoftAssert.assertAll(SoftAssert.java:32)</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>On top of the default new assertion classes that TestNG will ship with, I expect the following techniques to become fairly common:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Using different assertion instance fields to mix and match the type of assertions depending on which one you need</p>
+</li>
+<li>
+<p>Extending the assertion classes to add new methods or override specific ones.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Of course, the older (static) <code>Assert</code> class will continue to work in TestNG, but starting with the next TestNG version, consider using <code>Assertion</code> in your test code to gain some additional flexibility. And as always, feel free to send me your feedback, especially now that this implementation hasn&#8217;t officially shipped yet.</p>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/run_prettify.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Asciidoctor 2.0.18">
+<meta name="author" content="Cédric Beust">
+<title>Announcing TestNG 5.3</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,300italic,400,400italic,600,600italic%7CNoto+Serif:400,400italic,700,700italic%7CDroid+Sans+Mono:400,700">
+<link rel="stylesheet" href="./asciidoctor.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/prettify.min.css">
+</head>
+<body class="article">
+<div id="header">
+<h1>Announcing TestNG 5.3</h1>
+<div class="details">
+<span id="author" class="author">Cédric Beust</span><br>
+<span id="revdate">2006-10-30</span>
+</div>
+</div>
+<div id="content">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Written by Cédric Beust and first published on 2006-10-30 on <a href="https://beust.com/posts/announcing-testng-5-3/">his blog</a>. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.</p>
+</div>
+<div class="paragraph">
+<p>This is a historical article. Some of the APIs or options it shows no longer exist: see the <a href="../index.html">current documentation</a>.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p><a href="index.html">All articles</a></p>
+</div>
+<div class="paragraph">
+<p>I&#8217;m pleased to announce the immediate <a href="http://testng.org">availability of TestNG 5.3</a>.</p>
+</div>
+<div class="paragraph">
+<p>The main feature in this new release is the introduction of Annotation Transformers, that I described in a <a href="announcing-testng-5-3.html">previous post</a>.  The full documentation for Annotation Transformers can be found <a href="http://testng.org/doc/documentation-main.html#annotationtransformers">here</a>.  As you can see below, the change log is quite big as well, so if we failed to fix a bug you reported or an improvement you requested, please let us know and we&#8217;ll try to get it in for the next release!</p>
+</div>
+<div class="paragraph">
+<p>Thanks to all who helped make 5.3 a reality!</p>
+</div>
+<div class="paragraph">
+<p>Core</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Fixed: use a single instance of bsh.Interpreter</p>
+</li>
+<li>
+<p>Added: @Before/@AfterMethod can declare a java.lang.reflect.Method parameter to be informed about the @Test method</p>
+</li>
+<li>
+<p>Fixed: super classes must not be listed in testng-failures.xml</p>
+</li>
+<li>
+<p>Fixed: parallel attribute must not appear if empty or null in testng-failures.xml</p>
+</li>
+<li>
+<p>Fixed: parsing for javadoc annotations is done on request only</p>
+</li>
+<li>
+<p>Added: improved multiple suite summary page report</p>
+</li>
+<li>
+<p>Added: -target option deprecated in favor of -annotations javadoc|jdk</p>
+</li>
+<li>
+<p>Fixed: filesets in the ant task didn&#8217;t work if the paths have spaces in them</p>
+</li>
+<li>
+<p>Fixed: Before/After Suite were behaving wrong in parallel execution</p>
+</li>
+<li>
+<p>Added: A generic/extensible RemoteTestNG was added to the core</p>
+</li>
+<li>
+<p>Fixed: Before/AfterGroup-s were behaving wrong when using invocationCount, dataProvider and threadPoolSize</p>
+</li>
+<li>
+<p>Fixed: improved support for running different annotation type tests in the same suite</p>
+</li>
+<li>
+<p>Fixed: testng-failed.xml was generated even if there were no failures/skipps</p>
+</li>
+<li>
+<p>Fixed: -usedefaultlisteners was wrongly passed to JVM instead of TestNG options</p>
+</li>
+<li>
+<p>Added: Attribute dataProviderClass for @Test and @testng.test</p>
+</li>
+<li>
+<p>Fixed: Forgot to account for cases where both invocationCount and DataProviders are present</p>
+</li>
+<li>
+<p>Fixed: AfterGroups were invoked out of order with invocationCount and DataProviders</p>
+</li>
+<li>
+<p>Fixed: Reporter.getOutput() returned an empty array if a timeOut was specified</p>
+</li>
+<li>
+<p>Added: testng.xml now supports</p>
+</li>
+<li>
+<p>Added: ant task can receive several listeners</p>
+</li>
+<li>
+<p>Fixed: TESTNG-109 Skipped tests with expected exceptions are reported as failures</p>
+</li>
+<li>
+<p>Added: ant task can now select the parallel mode for running tests</p>
+</li>
+<li>
+<p>Fixed: ant task correctly deals with empty groups and excludedgroups parameters</p>
+</li>
+<li>
+<p>Added: ant task can override default suite and test names</p>
+</li>
+<li>
+<p>Added: comand line support for setting parallel mode, suite and test names</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Eclipse plug-in</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>Added: Support for configuring per project usedefaultlisteners</p>
+</li>
+<li>
+<p>Added: Contextual drop-down menu on failures tab of the TestNG view to enable running/debugging method failure only</p>
+</li>
+<li>
+<p>Added: Suppport for configuring per project TestNG jar usage (project provided one or plugin provided one)</p>
+</li>
+</ul>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/run_prettify.min.js"></script>
+</body>
+</html>

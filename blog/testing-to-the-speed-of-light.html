@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Asciidoctor 2.0.18">
+<meta name="author" content="Cédric Beust">
+<title>Testing to the speed of light</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,300italic,400,400italic,600,600italic%7CNoto+Serif:400,400italic,700,700italic%7CDroid+Sans+Mono:400,700">
+<link rel="stylesheet" href="./asciidoctor.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/prettify.min.css">
+</head>
+<body class="article">
+<div id="header">
+<h1>Testing to the speed of light</h1>
+<div class="details">
+<span id="author" class="author">Cédric Beust</span><br>
+<span id="revdate">2011-01-19</span>
+</div>
+</div>
+<div id="content">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Written by Cédric Beust and first published on 2011-01-19 on <a href="https://beust.com/posts/testing-to-the-speed-of-light/">his blog</a>. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.</p>
+</div>
+<div class="paragraph">
+<p>This is a historical article. Some of the APIs or options it shows no longer exist: see the <a href="../index.html">current documentation</a>.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p><a href="index.html">All articles</a></p>
+</div>
+<div class="paragraph">
+<p>When you are under pressure to ship a feature, every little detail that makes your coding process faster counts. Especially when it&#8217;s about writing tests. For example, if you are one of the many people who don&#8217;t use TDD, you first write a class, iterate a few times over the initial implementation and when you&#8217;ve reached a point where you are satisfied, you are ready to write a test for it.</p>
+</div>
+<div class="paragraph">
+<p>With TestNG and Eclipse, writing tests just became easier.</p>
+</div>
+<div class="paragraph">
+<p>The "New TestNG class" wizard has just received a new page that looks at the Java file that&#8217;s currently in your editor and then allows you to select public methods in it. Methods selected in this page will be automatically included in the generated test class, with a default implementation that throws an exception, so you don&#8217;t forget to implement it:</p>
+</div>
+<div class="paragraph">
+<p><span class="image"><img src="http://testng.org/pictures/new-2.png" alt="http://testng.org/pictures/new-2"></span></p>
+</div>
+<div class="paragraph">
+<p>The wizard is also pretty clever in trying to stay as much out of the way as possible. For example, it will automatically detect the package, come up with a test class name and, more importantly, it will guess what is the most appropriate directory for your test class. For example, if you are using Maven, this directory will be <code>src/test/java</code>:</p>
+</div>
+<div class="paragraph">
+<p><span class="image"><img src="http://testng.org/pictures/new-3.png" alt="http://testng.org/pictures/new-3"></span></p>
+</div>
+<div class="paragraph">
+<p><a href="http://testng.org/doc/eclipse.html">Happy testing!</a></p>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/run_prettify.min.js"></script>
+</body>
+</html>

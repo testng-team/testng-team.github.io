@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Asciidoctor 2.0.18">
+<meta name="author" content="Cédric Beust">
+<title>XML is not human-editable</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,300italic,400,400italic,600,600italic%7CNoto+Serif:400,400italic,700,700italic%7CDroid+Sans+Mono:400,700">
+<link rel="stylesheet" href="./asciidoctor.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/prettify.min.css">
+</head>
+<body class="article">
+<div id="header">
+<h1>XML is not human-editable</h1>
+<div class="details">
+<span id="author" class="author">Cédric Beust</span><br>
+<span id="revdate">2005-01-24</span>
+</div>
+</div>
+<div id="content">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Written by Cédric Beust and first published on 2005-01-24 on <a href="https://beust.com/posts/xml-is-not-human-editable/">his blog</a>. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.</p>
+</div>
+<div class="paragraph">
+<p>This is a historical article. Some of the APIs or options it shows no longer exist: see the <a href="../index.html">current documentation</a>.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p><a href="index.html">All articles</a></p>
+</div>
+<div class="paragraph">
+<p><a href="http://jroller.com/comments/acg6764/JavaASerenePerspective/junit_testng_why#comments"> This post</a> brings up a few interesting comments about XML:</p>
+</div>
+<div class="quoteblock">
+<blockquote>
+<div class="paragraph">
+<p>XML seems to me overhyped. it is <em>just</em> a container for data structuring it in most cases.</p>
+</div>
+</blockquote>
+</div>
+<div class="paragraph">
+<p>Saying that XML is overhyped is a bit like saying that text files are overhyped.  The thing is, before XML became a standard, we had a flurry of text formats used to contain various external information that programs need (take a look at sendmail.cf or the hundreds of different configuration files used by any UNIX installation for example).  You never knew what to expect if you tried to read or edit one.</p>
+</div>
+<div class="paragraph">
+<p>At least, XML gave us a suite of tools that make editing and reading such files easier.  It also gave us a wealth of API&#8217;s in all languages to avoid reinventing your own parser, another Good Thing.</p>
+</div>
+<div class="paragraph">
+<p>In that same comment, Klaus adds:</p>
+</div>
+<div class="quoteblock">
+<blockquote>
+<div class="paragraph">
+<p>Besides that it is in fact <em>not really</em> human-editable.</p>
+</div>
+</blockquote>
+</div>
+<div class="olist lowerroman">
+<ol class="lowerroman" type="i">
+<li>
+<p>and this I fully agree with.  This is a message I have been pushing for years but I&#8217;ve had a very hard time convincing people.  My early dislike for XML as an editable format was what prompted me to create EJBGen in the first place, which was one of the very early tools that used annotations to replace XML (EJBGen started in <a href="http://groups.yahoo.com/group/ejbgen/">early 2001</a>, and its immediate success showed that I was not the only one having a problem with XML as an editable format).</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>It is pretty obvious to me now that as soon as you are creating more than just a toy program and that your code needs to store data outside the code, XML is the only sane way to go.</p>
+</div>
+<div class="paragraph">
+<p>So the question is not really "Why is TestNG using XML?" but "Why is TestNG using an external file to configure its tests?", as opposed to JUnit where this is done in code.</p>
+</div>
+<div class="paragraph">
+<p>The answer is that I make a clear distinction between the static (the business logic) and the dyamic (what tests are being run) part of your tests.  I believe JUnit makes the mistake of conflating the two, which forces you to recompile your code when you decide to run a different set of tests.</p>
+</div>
+<div class="paragraph">
+<p>If you picture a team of ten programmers, each of them will want to run a different set of tests as part of their day, and all the time spent recompiling their test suites is a waste of time.  Not mentioning that they are modifying code that they need to remember not to submit to the source control system, since it only runs a subset of all the tests.</p>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/run_prettify.min.js"></script>
+</body>
+</html>

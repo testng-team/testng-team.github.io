@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Asciidoctor 2.0.18">
+<meta name="author" content="Cédric Beust">
+<title>Testing asynchronous code</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,300italic,400,400italic,600,600italic%7CNoto+Serif:400,400italic,700,700italic%7CDroid+Sans+Mono:400,700">
+<link rel="stylesheet" href="./asciidoctor.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/prettify.min.css">
+</head>
+<body class="article">
+<div id="header">
+<h1>Testing asynchronous code</h1>
+<div class="details">
+<span id="author" class="author">Cédric Beust</span><br>
+<span id="revdate">2005-02-01</span>
+</div>
+</div>
+<div id="content">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Written by Cédric Beust and first published on 2005-02-01 on <a href="https://beust.com/posts/testing-asynchronous-code/">his blog</a>. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.</p>
+</div>
+<div class="paragraph">
+<p>This is a historical article. Some of the APIs or options it shows no longer exist: see the <a href="../index.html">current documentation</a>.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p><a href="index.html">All articles</a></p>
+</div>
+<div class="paragraph">
+<p>A user recently submitted his problem on the TestNG mailing-list:  he needed to send asynchronous messages (this part hardly ever failed) and then wanted to use TestNG to make sure that the response to these messages was well received.</p>
+</div>
+<div class="paragraph">
+<p>As I was considering adding asynchronous support to TestNG, it occurred to me that it was actually very easy to achieve:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="java">private boolean m_success = false;
+@BeforeClass
+public void sendMessage() {
+  // send the message, specify the callback
+}
+private void callback() {
+  // if we receive the correct result, m_success = true
+}
+@Test(timeOut = 10000)
+public void waitForAnswer() {
+  while (! m_success) {
+    Thread.sleep(1000);
+  }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>In this test, the message is sent as part of the initialization of the test with <code>@BeforeClass</code>, guaranteeing that this code will be executed before the test methods are invoked.</p>
+</div>
+<div class="paragraph">
+<p>After this, TestNG will invoke the <code>waitForAnswer()</code> test method which will be doing some partially busy wait (this is just for clarity: messaging systems typically give you better ways to wait for the reception of a message).  The loop will exit as soon as the callback has received the right message, but in order not to block TestNG forever, we specify a time-out in the <code>@Test</code> annotation.</p>
+</div>
+<div class="paragraph">
+<p>This code can be adapted to more sophisticated needs:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>If the sending of the message can also fail and you want to test that as well, you should turn the <code>sendMessage()</code> into a <code>@Test</code> method as well, and in order to guarantee that it will be called before <code>waitForAnswer()</code>, simply have <code>waitForAnswer()</code> depend on <code>sendMessage()</code>:</p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="java">    @Test(groups = { "send" })
+    public void sendMessage() {
+      // send the message, specify the callback
+    }
+    @Test(timeOut = 10000, dependsOnGroups = { "send" })
+    public void waitForAnswer() {
+      while (! m_success) {
+        Thread.sleep(1000);
+      }
+    }</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The difference with the code above is that now that <code>sendMessage()</code> is a <code>@Test</code> method, it will be included in the final report.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>It is not uncommon for messaging systems to be unreliable (or more precisely, "as reliable as the underlying medium"), so your business logic should take into account the potential loss of packets.  To achieve this, you can use the "partial failure" feature of TestNG:</p>
+</li>
+</ul>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="prettyprint highlight"><code data-lang="java">    @Test(timeOut = 10000, invocationCount = 1000, successPercentage = 98)
+    public void waitForAnswer() {
+      while (! m_success) {
+        Thread.sleep(1000);
+      }
+    }</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>which instructs TestNG to invoke this method a thousand times, but to consider the overall test passed even if only 98% of them succeed (of course, in order for this test to work, you should invoke sendMessage() a thousand times as well).</p>
+</div>
+<div class="paragraph">
+<p>"Partial failures" are a new feature of TestNG 2.1, which will be released very soon.</p>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/run_prettify.min.js"></script>
+</body>
+</html>

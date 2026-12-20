@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="generator" content="Asciidoctor 2.0.18">
+<meta name="author" content="Cédric Beust">
+<title>Testing private methods? You bet.</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Open+Sans:300,300italic,400,400italic,600,600italic%7CNoto+Serif:400,400italic,700,700italic%7CDroid+Sans+Mono:400,700">
+<link rel="stylesheet" href="./asciidoctor.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/prettify.min.css">
+</head>
+<body class="article">
+<div id="header">
+<h1>Testing private methods? You bet.</h1>
+<div class="details">
+<span id="author" class="author">Cédric Beust</span><br>
+<span id="revdate">2005-07-18</span>
+</div>
+</div>
+<div id="content">
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+<div class="paragraph">
+<p>Written by Cédric Beust and first published on 2005-07-18 on <a href="https://beust.com/posts/testing-private-methods-you-bet/">his blog</a>. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.</p>
+</div>
+<div class="paragraph">
+<p>This is a historical article. Some of the APIs or options it shows no longer exist: see the <a href="../index.html">current documentation</a>.</p>
+</div>
+</td>
+</tr>
+</table>
+</div>
+<div class="paragraph">
+<p><a href="index.html">All articles</a></p>
+</div>
+<div class="paragraph">
+<p>My answer to the question "Should you test private methods" is a resounding YES!</p>
+</div>
+<div class="paragraph">
+<p>Let me start by giving you two examples.</p>
+</div>
+<div class="paragraph">
+<p>Imagine that you are writing a Swing table widget that lets you order your columns in several different ways. Your sorting algorithm is private and one day, you introduce a bug in it. If all you do is test the public methods, the widget will simply start showing wrong results and your tests won&#8217;t tell you anything more. For all you know, there might be a bug in your Swing code. If you unit test your (private) sorting algorithm, you will catch the error right away instead of wasting time "higher up the stack".</p>
+</div>
+<div class="paragraph">
+<p>While this first example is fictitious, this second one is from TestNG itself.</p>
+</div>
+<div class="paragraph">
+<p>TestNG uses a partial ordering algorithm to determine in what order methods should be invoked. Methods that have no dependent can be invoked at any time but methods that depend on others (or that are depended upon) need to be invoked in a certain order. This requirement creates a "partially ordered set" of methods, which means that some of its elements are ordered but not all.</p>
+</div>
+<div class="paragraph">
+<p>This algorithm is completely private, but if it goes wrong, TestNG will start failing in very mysterious ways, indicating dependency failures and other strange error messages. It was pretty obvious to me that I needed a separate test for this section of the code.</p>
+</div>
+<div class="paragraph">
+<p>I am sure that anyone can relate to a similar situation where their code was so dependent on a private section of code that it was vital to make sure that you would know right away if this part should break.</p>
+</div>
+<div class="paragraph">
+<p>When it comes down to testing, I follow a very simple rule: <strong>"if it can break, test it"</strong>.</p>
+</div>
+<div class="paragraph">
+<p>Now that we have determined that there are actually two kinds of testing (private and public), I would actually go one step further and argue the following points:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Private tests should run before public tests.</strong> I don&#8217;t think there is much point in running your public tests if some of your private tests are failing. When private tests fail, the entirety of your code might be jeopardized and will probably fail in random places or maybe even pass in places where it should fail. This situation is a little bit like using a compiler that generates invalid code: wouldn&#8217;t you try to fix the compiler before you try to compile any program with it?</p>
+</li>
+<li>
+<p><strong>Private tests should prevent public tests from running if they fail.</strong> This is a consequence of the first point. If your private tests fail, you might as well save yourself the trouble of spending time running your public tests since they will be meaningless.</p>
+</li>
+<li>
+<p><strong>Private tests should be listed first in the reports.</strong> If some of your private tests fail, they should be the first thing you investigate since fixing them might actually fix the potential failures in your public tests.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Since TestNG supports dependent testing ("don&#8217;t bother running test method <code>b()</code> if test method <code>a()</code> didn&#8217;t succeed"), it might actually be interesting to add a way to specify that a certain test is testing your private API. This way, TestNG would run it first and make all other non-private tests depend on it&#8230;&#8203;</p>
+</div>
+<div class="paragraph">
+<p>What do you think?</p>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/run_prettify.min.js"></script>
+</body>
+</html>
