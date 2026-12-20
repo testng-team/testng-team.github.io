@@ -1,0 +1,16 @@
+= JavaPolis 2004
+Cédric Beust
+2004-12-08
+:page-original: https://beust.com/posts/javapolis-2004/
+:nofooter:
+
+[NOTE]
+====
+Written by Cédric Beust and first published on 2004-12-08 on https://beust.com/posts/javapolis-2004/[his blog]. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.
+
+This is a historical article. Some of the APIs or options it shows no longer exist: see the link:../index.html[current documentation].
+====
+
+link:index.html[All articles]
+
+I am headed out to Antwerp, Belgium next week, to attend http://www.javapolis.com/confluence/display/JP04/Home[JavaPolis].  I will be http://www.javapolis.com/confluence/display/JP04/Beyond+JUnit+,+introducing+TestNG,+the+next+generation+in+testing[presenting] https://testng.org[TestNG] Wednesday at 4:55pm and my coworkers, Josh and Neal, will follow with their http://www.javapolis.com/confluence/display/JP04/JDK+5.0+in+Action[famous Tiger talk].  In case you have any doubt attending these talks, know that we will be giving away cool freebies and, of course, we are always interested in talking to potential hires, so bring your résumé with you!

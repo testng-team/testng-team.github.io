@@ -1,0 +1,54 @@
+= Announcing TestNG 4.5
+Cédric Beust
+2006-02-07
+:page-original: https://beust.com/posts/announcing-testng-4-5/
+:nofooter:
+
+[NOTE]
+====
+Written by Cédric Beust and first published on 2006-02-07 on https://beust.com/posts/announcing-testng-4-5/[his blog]. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.
+
+This is a historical article. Some of the APIs or options it shows no longer exist: see the link:../index.html[current documentation].
+====
+
+link:index.html[All articles]
+
+image:images/testng.jpg[images/testng]
+
+I'm happy to announce the immediate availability of http://testng.org[TestNG 4.5].  It features a lot of bug fixes, a few new minor features (`runAfter` didn't make it in this release but will appear in the next one).  And of course, a new look for the Eclipse plug-in (the update site has been updated as well), a new look for the documentation and a few added sections as well.
+
+_[Interestingly, this is my 350th entry on this weblog, not counting the two years I spent on JRoller before that]_
+
+Here is the change log.
+
+*4.5*
+
+_Core:_
+
+* Fixed: Methods were not implicitly included, only groups
+* Fixed: Bug with failed parent @Configuration don't skip child @Configuration/@Test invocations
+* Fixed: Bug with overridding @Configuration methods (both parent and child were run)
+* Fixed: Bug when overriding beforeClass methods in base class (cyclic graph)
+* Added: Support for JAAS (see org.testng.IHookable)
+* Fixed: Problem with nested classes inside <package name="foo.*"
+* Fixed: If a group is not found, mark the method as a skip instead of aborting
+* Fixed: testng-failed.xml was not respecting dependencies
+* Fixed: class/include method in testng.xml didn't work on default package
+* Fixed: DTD only allowed one
+* Fixed: ArrayIndexOutOfBoundsException for jMock
+* Added: dependsOnMethods can contain methods from another class
+* Fixed: JUnitConverter required -restore, not any more (option is now a no-op)
+* Fixed: JUnit mode wasn't invoking setName() on test classes
+* Added: Regular expressions for classes in
+* Added: Distributed TestNG
+* Fixed: Command line parameters and testng.xml are now cumulative
+* Fixed: Reports now work for multiple suites
+* Fixed: Was ignoring abstract classes even if they have non-abstract instances
+* Fixed: If setUp() failed, methods were not skipped
+* Fixed: Was not clearly indicating when beforeSuite fails
+* Added: @Configuration.inheritGroups
+* Fixed: inconsistency between testng.xml and objects regarding method selectors
+
+_Eclipse plug-in:_
+
+* New look for the progress view.

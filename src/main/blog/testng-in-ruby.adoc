@@ -1,0 +1,40 @@
+= TestNG in Ruby
+Cédric Beust
+2005-08-04
+:page-original: https://beust.com/posts/testng-in-ruby/
+:nofooter:
+
+[NOTE]
+====
+Written by Cédric Beust and first published on 2005-08-04 on https://beust.com/posts/testng-in-ruby/[his blog]. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.
+
+This is a historical article. Some of the APIs or options it shows no longer exist: see the link:../index.html[current documentation].
+====
+
+link:index.html[All articles]
+
+We're going global with this baby...
+
+A discussion recently started on the comp.lang.ruby mailing-list about the possibility to http://groups-beta.google.com/group/comp.lang.ruby/browse_thread/thread/3a0952199bb1bc1d/8a4a6d7931c039ce?lnk=st&q=testng+ruby&rnum=1&hl=en[ port TestNG to Ruby].
+
+While Ruby doesn't support annotations natively, it's actually quite easy to simulate and both http://tinyurl.com/6xjnj[Aslak] and a participant of this thread have posted a technique to add annotations to Ruby.  For example:
+
+____
+config :after_test => true +
+def teardown +
+  puts "Test2#teardown called" +
+end
+
+test :groups => ['one'] +
+def test_method1 +
+  puts "Test2#test_method1 called" +
+end
+____
+
+This trick relies on the fact that it's possible to add definitions to ` Class` in Ruby.  The annotations `config` and `test` above are actually real methods that update fields added to the `Class` class.  When one of these methods is encountered in a `Class` definition, it is parsed and then silently discarded so it never actually gets added to the `Class` definition.  This is made possible by overriding the `method_added` method of the `Class` class, where you can control what to do whenever a new method definition is found by the parser.
+
+You can find the full listing for an example implementation of this technique in http://groups-beta.google.com/group/comp.lang.ruby/msg/59e3ef4e4730a15d?hl=en&[ this message from Ryan Leavengood].
+
+I also suggested to replace `testng.xml` with a Ruby file containing these definitions (the Ruby community is usually not very friendly to XML file, and I can certainly sympathize with this feeling).
+
+I'm curious to see where all this will lead...

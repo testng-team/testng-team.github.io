@@ -1,0 +1,72 @@
+= A date in heaven: TestNG and BeanShell
+Cédric Beust
+2005-09-30
+:page-original: https://beust.com/posts/a-date-in-heaven-testng-and-beanshell/
+:nofooter:
+
+[NOTE]
+====
+Written by Cédric Beust and first published on 2005-09-30 on https://beust.com/posts/a-date-in-heaven-testng-and-beanshell/[his blog]. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.
+
+This is a historical article. Some of the APIs or options it shows no longer exist: see the link:../index.html[current documentation].
+====
+
+link:index.html[All articles]
+
+image:http://www.beanshell.org/images/bshsplash3.gif[http://www.beanshell.org/images/bshsplash3]
+
+Recently, several http://testng.org[TestNG] users started asking for more control in the way test methods are selected.  For example, here is one way you specify which groups to run:
+
+[source,xml]
+----
+<groups>
+  <run>
+  <include name="nopackage"/>
+  <exclude name="broken" />
+  </run>
+</groups>
+----
+
+The include/exclude syntax is fairly flexible, but it doesn't help when you want to perform more complex expressions, such as _'run the test methods that belong to the group "g1" and "g2" but not "g3"'_.
+
+There are many ways to solve this problem, and the most obvious one to me is to support a scripting language inside TestNG.
+
+After thinking about it for a while, I decided to go for http://www.beanshell.org/[BeanShell] for two reasons:
+
+* It's Java.
+* It's small (the core interpreter is 140k).
+
+I was tempted to pick Groovy for a short while but I decided that the learning curve and the sheer size of its jar file made it a non-starter.  BeanShell is cleary designed to be embedded and has a solid reputation, so it was an easy choice.
+
+  And so far, I don't regret my choice:  integrating BeanShell in TestNG took less than one hour, and you can now specify things such as:
+
+[source,xml]
+----
+<test>
+ <eval><![**CDATA**[
+       groups.containKey("group1") &&
+     method.getName().equals("test1")
+     ]]
+ </eval>
+ ...
+</test>
+----
+
+Since I never miss an opportunity to do something silly, I tried the following expression:
+
+[source,java]
+----
+0 == JOptionPane.showConfirmDialog(  
+  new JFrame(),  
+  "Run this method?\n" + method,  
+  "TestNG",  
+  JOptionPane.YES_NO_OPTION);
+----
+
+which promptly displayed the following dialog for every single test method:
+
+image:images/beanshell-testng.png[images/beanshell-testng]
+
+This way, I can hand pick the test methods one by one for every run.  Not exactly practical, but you get the idea.
+
+The possibilities offered by embedding a scripting language inside TestNG are quite exciting and I'm looking forward to more twisted ways to abuse this feature :-)

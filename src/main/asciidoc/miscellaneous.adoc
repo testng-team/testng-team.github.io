@@ -4,6 +4,8 @@
 
 Here are several articles and presentations about TestNG (English, French, German).
 
+Cédric Beust, who created TestNG, wrote 82 articles about its design and its releases from 2004 to 2012. This site keeps a copy of them: link:blog/index.html[Cédric Beust's TestNG articles].
+
 ==== English
 
 * https://www.slideshare.net/LevonApreyan/testng-framework-72078619[TestNG presentation (Levon Apreyan, February 2017)]

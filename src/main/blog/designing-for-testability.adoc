@@ -1,0 +1,26 @@
+= Designing for Testability
+Cédric Beust
+2007-03-15
+:page-original: https://beust.com/posts/designing-for-testability/
+:nofooter:
+
+[NOTE]
+====
+Written by Cédric Beust and first published on 2007-03-15 on https://beust.com/posts/designing-for-testability/[his blog]. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.
+
+This is a historical article. Some of the APIs or options it shows no longer exist: see the link:../index.html[current documentation].
+====
+
+link:index.html[All articles]
+
+image:http://qcon.infoq.com/qcon/file?path=/2007/qcon/qcon_logo.gif[http://qcon.infoq.com/qcon/file?path=/2007/qcon/qcon_logo]
+
+Today, Alexandru and I made our presentation at http://qcon.infoq.com/qcon/conference/[QCon]. We split the talk in two parts: Alexandru covered a section we called "Three TestNG features that you will like" and I followed with a brand new presentation entitled "Designing for Testability", which I made purposely non-TestNG specific.
+
+As you probably guessed, a lot of the ideas discussed in this presentation are covered in greater lengths in https://beust.com/posts/upcoming-testing-book/[our upcoming book].
+
+Here are some of the topics I covered:
+
+* Designing for Testability can sometimes be at odds with well-established software engineering practices, such as certain design patterns and extreme encapsulation. You need to be ready to question your beliefs.
+* You should avoid using statics, and there are some very valuable frameworks that make this very easy (Guice and Spring, to name two).
+* Test-Driven Development does not necessarily lead to code that is better designed, and is best used to expose junior programmers to testing. As for the conference, I'm enjoying it quite a bit: the location is absolutely terrific and it's nice to be able to attend non-Java tracks, for a change. Hats off to Floyd, Alexandru and the rest of the crew for a top-notch conference!

@@ -1,0 +1,18 @@
+= New home for TestNG
+Cédric Beust
+2005-06-21
+:page-original: https://beust.com/posts/new-home-for-testng/
+:nofooter:
+
+[NOTE]
+====
+Written by Cédric Beust and first published on 2005-06-21 on https://beust.com/posts/new-home-for-testng/[his blog]. Reproduced with permission of the author, who keeps the copyright: this page is not under the Apache 2.0 license of the rest of this site. Reader comments are not included.
+
+This is a historical article. Some of the APIs or options it shows no longer exist: see the link:../index.html[current documentation].
+====
+
+link:index.html[All articles]
+
+By popular demand, TestNG has a new home:  http://testng.org[ http://testng.org].
+
+The package will also be renamed to `org.testng` to reflect this change and the next version (2.4, due out soon) will include the new naming.
