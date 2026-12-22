@@ -131,3 +131,55 @@ By default, TestNG will run your tests in the order they are found in the XML fi
 ----
 
 Please see the DTD for a complete list of the features, or read on.
+
+==== Suites of suites
+
+You can run several suites together by listing their XML files in the `<suite-files>` element of a parent suite.
+For example, save the following suite as `parent.xml` and pass it to TestNG:
+
+[source, xml]
+
+----
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="Regression">
+  <parameter name="browser" value="firefox"/>
+  <suite-files>
+    <suite-file path="suites/login.xml"/>
+    <suite-file path="suites/checkout.xml"/>
+  </suite-files>
+</suite>
+----
+
+Each file defines a child suite. For example, `suites/login.xml` might contain:
+
+[source, xml]
+
+----
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="Login">
+  <test name="Sign in">
+    <classes>
+      <class name="test.LoginTest"/>
+    </classes>
+  </test>
+</suite>
+----
+
+TestNG first looks for each relative path in the directory containing the parent XML file.
+If the file is missing there, TestNG tries the working directory.
+If neither location contains the file, TestNG fails to parse the suite.
+
+The `Login` suite inherits the `browser` parameter from `Regression`.
+A child suite can override a parameter by declaring it with the same name.
+The parent's `parallel` and `thread-count` attributes control execution within the parent suite. Child suites do not inherit these settings.
+
+By default, TestNG runs the child suites one at a time, then runs the parent's own tests, if any.
+To run up to two suites at a time, use `-suitethreadpoolsize 2` on the command line.
+This limit applies to the entire run. You cannot set a separate suite thread pool size for each parent.
+The parent waits for all its children to finish even when they run in parallel.
+
+TestNG runs the parent as a suite even if it has no `<test>` elements.
+Listeners declared in any of these files apply to the whole run.
+For example, an `ISuiteListener` declared in `parent.xml` receives `onStart` and `onFinish` for each child and for the parent, and one declared in `suites/login.xml` receives them for `Regression` and the suite in `suites/checkout.xml` as well.
+The parent's console summary includes the test counts from its child suites.
+Reporters receive separate `ISuite` instances for the parent and each child.
