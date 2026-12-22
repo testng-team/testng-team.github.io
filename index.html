@@ -1331,9 +1331,25 @@ You can have as many occurrences of this option, one for each reporter that need
 <div class="listingblock">
 <div class="content">
 <pre class="prettyprint highlight"><code data-lang="shell">C:&gt; more c:\command.txt
--d test-output testng.xml
+-d test-output
+testng.xml
 C:&gt; java org.testng.TestNG @c:\command.txt</code></pre>
 </div>
+</div>
+<div class="paragraph">
+<p>Put one option with its value, or one suite file, on each line. A line that starts with <code>#</code> is a comment.</p>
+</div>
+<div class="admonitionblock note">
+<table>
+<tr>
+<td class="icon">
+<i class="fa icon-note" title="Note"></i>
+</td>
+<td class="content">
+Since TestNG 8.0, several arguments on one line no longer work: <code>-d test-output testng.xml</code> sets the output directory to <code>test-output testng.xml</code>. An option value can contain spaces. Do not put quotes around it, because they become part of the value.
+</td>
+</tr>
+</table>
 </div>
 <div class="paragraph">
 <p>Additionally, TestNG can be passed properties on the command line of the Java Virtual Machine, for example</p>
@@ -6337,7 +6353,7 @@ tng.run();</code></pre>
 <div id="footer">
 <div id="footer-text">
 7.9.0 <br>
-Last updated 2026-12-20 09:05:11 UTC
+Last updated 2026-12-22 22:44:14 UTC
 </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/prettify/r298/run_prettify.min.js"></script>
