@@ -197,9 +197,14 @@ You can also put the command line switches in a text file, say `c:\command.txt`,
 
 ----
 C:> more c:\command.txt
--d test-output testng.xml
+-d test-output
+testng.xml
 C:> java org.testng.TestNG @c:\command.txt
 ----
+
+Put one option with its value, or one suite file, on each line. A line that starts with `#` is a comment.
+
+NOTE: Since TestNG 8.0, several arguments on one line no longer work: `-d test-output testng.xml` sets the output directory to `test-output testng.xml`. An option value can contain spaces. Do not put quotes around it, because they become part of the value.
 
 Additionally, TestNG can be passed properties on the command line of the Java Virtual Machine, for example
 
