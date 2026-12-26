@@ -1,6 +1,6 @@
 == Migrating from TestNG 7 to TestNG 8
 
-This guide lists what to change in a project that runs on TestNG 7. Most projects need three changes: Java 21, one new dependency for the assertions, and the new version number.
+This guide lists what to change in a project that runs on TestNG 7. Most projects need three changes: Java 21, an assertion library such as AssertJ in place of the TestNG assertions, and the new version number.
 
 NOTE: TestNG 8.0.0 is not released yet. You can try it now with a <<testng8-prerelease,pre-release>>, and this guide can still change. Please https://github.com/testng-team/testng/issues[report] what does not work, or what this guide does not say.
 
@@ -14,7 +14,7 @@ NOTE: TestNG 8.0.0 is not released yet. You can try it now with a <<testng8-prer
 |<<testng8-java,Run the tests on Java 21 or newer>>
 
 |Uses `org.testng.Assert`, `SoftAssert`, `AssertJUnit` or `FileAssert`
-|<<testng8-asserts,Add `testng-asserts`>>
+|<<testng8-asserts,Move to AssertJ, or add `testng-asserts` for the transition>>
 
 |Starts TestNG with `java org.testng.TestNG`, or uses `@file` arguments
 |<<testng8-cli,Add `testng-cli` and change the main class>>
@@ -42,6 +42,7 @@ NOTE: TestNG 8.0.0 is not released yet. You can try it now with a <<testng8-prer
 
 . Move to the latest TestNG 7 release first, and make your build pass. Read the section _Possible backward incompatible changes_ of each release that you skip in the https://github.com/testng-team/testng/blob/master/CHANGELOG.md[changelog]. This guide covers only the changes after 7.13.0.
 . Fix the deprecation warnings that name TestNG. TestNG 8 removes several of these methods.
+. Replace the TestNG assertions with a dedicated library, such as <<testng8-asserts,AssertJ>>. You can do it while you still use TestNG 7.
 . Run the tests on Java 21, still with TestNG 7.
 . Change the version to 8.0.0 and add the artifacts that you need.
 . Compare the number of tests before and after. A test that no longer runs does not make a build fail.
@@ -92,7 +93,7 @@ These tests no longer run on Java 17 itself.
 |SLF4J API
 
 |`org.testng:testng-asserts`
-|`Assert`, `SoftAssert`, `AssertJUnit` and `FileAssert`. It has its own version number.
+|The deprecated assertions: `Assert`, `SoftAssert`, `AssertJUnit` and `FileAssert`. Only for the transition. It has its own version number.
 |AssertJ
 
 |`org.testng:testng-cli`
@@ -136,13 +137,6 @@ These tests no longer run on Java 17 itself.
     <artifactId>testng</artifactId>
     <scope>test</scope>
   </dependency>
-  <!-- Only if you use the TestNG assertions. The next section explains this version. -->
-  <dependency>
-    <groupId>org.testng</groupId>
-    <artifactId>testng-asserts</artifactId>
-    <version>1.0.1</version>
-    <scope>test</scope>
-  </dependency>
 </dependencies>
 ----
 
@@ -153,60 +147,61 @@ These tests no longer run on Java 17 itself.
 dependencies {
     testImplementation(platform("org.testng:testng-bom:8.0.0"))
     testImplementation("org.testng:testng")
-    // Only if you use the TestNG assertions. The next section explains this version.
-    testImplementation("org.testng:testng-asserts:1.0.1!!")
 }
 ----
-
-The two exclamation marks keep version 1.0.1 when the BOM asks for a newer one.
 
 [#testng8-asserts]
 === Assertions
 
-`testng.jar` no longer has the assertion classes. Without `testng-asserts`, the compiler reports `cannot find symbol` for `org.testng.Assert`. Choose the version of `testng-asserts`:
+The TestNG assertions are deprecated, in TestNG 7 and in TestNG 8. Use a dedicated assertion library, such as https://assertj.github.io/doc/[AssertJ].
 
-[cols="1,2,2",options="header"]
-|===
-| |testng-asserts 1.0.1 |testng-asserts 2.0
+`testng.jar` no longer has the assertion classes. Without them, the compiler reports `cannot find symbol` for `org.testng.Assert`. You have two ways to fix this:
 
-|Your imports
-|No change: `org.testng.Assert`
-|New package: `org.testng.asserts.Assert`
+* *Recommended:* move your tests to AssertJ.
+* *For the transition only:* add the artifact `testng-asserts`, which has the deprecated classes.
 
-|Tests on the class path
-|Yes
-|Yes
+==== Moving to AssertJ
 
-|Tests in a named Java module that requires `org.testng`
-|No
-|Yes
+An https://docs.openrewrite.org/[OpenRewrite] recipe changes the calls to `Assert` and `SoftAssert` for you. Run it before you change the version of TestNG:
 
-|Libraries that call `org.testng.Assert`
-|Work
-|Fail with `NoClassDefFoundError`
+. Add `org.assertj:assertj-core` to your test dependencies.
+. Run the recipe. With Maven, this command needs no change in your `pom.xml`:
++
+[source,shell]
+----
+mvn org.openrewrite.maven:rewrite-maven-plugin:run \
+  -Drewrite.recipeArtifactCoordinates=org.openrewrite.recipe:rewrite-testing-frameworks:RELEASE \
+  -Drewrite.activeRecipes=org.openrewrite.java.testing.testng.TestNgToAssertj
+----
+. Read the changes, and run your tests.
+. Change the calls to `AssertJUnit` and `FileAssert` by hand. The recipe leaves them as they are. `AssertJUnit` takes the expected value first, and `Assert` takes the actual value first.
 
-|Status
-|Released
-|Not released yet
-|===
+The https://github.com/testng-team/testng-asserts/blob/main/docs/MIGRATING_ASSERTIONS.md[assertion migration guide] has the setup for Gradle, and a table for the changes by hand.
 
-For most projects, 1.0.1 is the smallest change. Set its version in your build, as in the examples above. A later version of the BOM can bring 2.0, and your imports then stop compiling.
+==== Keeping the old assertions during the transition
+
+If you cannot change all your tests now, add `testng-asserts` 1.0.1. Your imports do not change.
+
+[source,xml]
+----
+<dependency>
+  <groupId>org.testng</groupId>
+  <artifactId>testng-asserts</artifactId>
+  <version>1.0.1</version>
+  <scope>test</scope>
+</dependency>
+----
+
+[source,kotlin]
+----
+testImplementation("org.testng:testng-asserts:1.0.1!!")
+----
+
+Keep the version in your build, also when you use the BOM. A later BOM can bring testng-asserts 2.0, and your imports then stop compiling. In Gradle, the two exclamation marks keep version 1.0.1.
 
 A library can also need `testng-asserts` without declaring it. For example, the tests of `org.reactivestreams:reactive-streams-tck` 1.0.4 fail with `NoClassDefFoundError: org/testng/Assert` until you add version 1.0.1.
 
-==== Moving to testng-asserts 2.0
-
-`Assert`, `AssertJUnit` and `FileAssert` move from `org.testng` to `org.testng.asserts`. `SoftAssert` and `Assertion` were already there. This command changes the names in the Java files of `src/test/java`:
-
-[source,shell]
-----
-find src/test/java -name '*.java' -exec perl -pi -e \
-  's/\borg\.testng\.(Assert|AssertJUnit|FileAssert)\b/org.testng.asserts.$1/g' {} +
-----
-
-It does not find a class that gets `Assert` from `import org.testng.*`. The compiler reports it. Some failure messages also change, those of `SoftAssert` above all. The https://github.com/testng-team/testng-asserts#migration[testng-asserts migration notes] have the details.
-
-If you plan to move to AssertJ, do it before you change the imports. The https://github.com/testng-team/testng-asserts/blob/main/docs/MIGRATING_ASSERTIONS.md[OpenRewrite recipe] looks for `org.testng.Assert`.
+testng-asserts 2.0 is not released yet. It moves `Assert`, `AssertJUnit` and `FileAssert` to the package `org.testng.asserts`, where they stay deprecated. You need it only if a named Java module that requires `org.testng` still uses these assertions. The https://github.com/testng-team/testng-asserts#migration[testng-asserts migration notes] have the details. Run the OpenRewrite recipe before you change these imports, because it looks for `org.testng.Assert`.
 
 [#testng8-build-tools]
 === Build tools
@@ -318,7 +313,7 @@ To migrate, replace `javax.inject` with `jakarta.inject` or `com.google.inject`.
 
 For a module that requires `org.testng`:
 
-* Use testng-asserts 2.0 and add `requires org.testng.asserts`. Version 1.0.1 has classes in the package `org.testng`, and Java does not allow two modules to share a package.
+* Use AssertJ, with `requires org.assertj.core`. If you still need the deprecated TestNG assertions, use testng-asserts 2.0 with `requires org.testng.asserts`. Version 1.0.1 has classes in the package `org.testng`, and Java does not allow two modules to share a package.
 * Add `requires com.google.guice` if your tests use `@Guice`.
 * Open the packages of your tests to `org.testng`, or declare an open module.
 * Do not use the internal packages of TestNG. The module exports only two of them, `org.testng.internal` and `org.testng.internal.annotations`, and a later version will close them.
@@ -327,7 +322,7 @@ For a module that requires `org.testng`:
 ----
 open module com.example.tests {
   requires org.testng;
-  requires org.testng.asserts;
+  requires org.assertj.core;
 }
 ----
 
@@ -337,7 +332,7 @@ open module com.example.tests {
 === OSGi
 
 * `testng-cli`, `testng-yaml` and `testng-script` are fragments of the TestNG bundle. Install them with their dependencies: the JCommander 3 bundle for the first, SnakeYAML for the second.
-* `testng-asserts` is the bundle `org.testng.asserts`. Install it with AssertJ and Byte Buddy.
+* If you still use the deprecated assertions, `testng-asserts` is the bundle `org.testng.asserts`. Install it with AssertJ and Byte Buddy.
 * Refresh the TestNG bundle after you install one of them, if the framework already resolved it.
 * With Guice 7, also install `jakarta.inject-api`.
 * With bnd and testng-asserts 1.0.1, declare `testng` before `testng-asserts` in the build. In the other order, bnd writes an import that hides the rest of `org.testng`. If a bundle uses `Assert` but not `org.testng.asserts`, also add the bundle `org.testng.asserts` to `-runrequires`.
