@@ -200,8 +200,8 @@ A library can also need `testng-asserts` without declaring it. For example, the 
 
 [source,shell]
 ----
-grep -rlE 'org\.testng\.(Assert|AssertJUnit|FileAssert)\b' src/test/java |
-  xargs perl -pi -e 's/\borg\.testng\.(Assert|AssertJUnit|FileAssert)\b/org.testng.asserts.$1/g'
+find src/test/java -name '*.java' -exec perl -pi -e \
+  's/\borg\.testng\.(Assert|AssertJUnit|FileAssert)\b/org.testng.asserts.$1/g' {} +
 ----
 
 It does not find a class that gets `Assert` from `import org.testng.*`. The compiler reports it. Some failure messages also change, those of `SoftAssert` above all. The https://github.com/testng-team/testng-asserts#migration[testng-asserts migration notes] have the details.
