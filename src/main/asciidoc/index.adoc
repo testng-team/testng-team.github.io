@@ -16,6 +16,8 @@ include::download.adoc[]
 
 include::documentation.adoc[]
 
+include::migrating_to_testng_8.adoc[]
+
 include::migrating_from_junit.adoc[]
 
 include::javadocs.adoc[]
