@@ -1,8 +1,42 @@
 == Migrating from TestNG 7 to TestNG 8
 
-This guide lists what to change in a project that runs on TestNG 7. Most projects need three changes: Java 21, an assertion library such as AssertJ in place of the TestNG assertions, and the new version number.
+// For the release of TestNG 8.0.0: change these versions, then remove the pre-release section and the note.
+:testng8-version: 8.0.0-SNAPSHOT
+:testng-asserts1-version: 1.0.1
+:testng-asserts2-version: 2.0.0-SNAPSHOT
 
-NOTE: TestNG 8.0.0 is not released yet. You can try it now with a <<testng8-prerelease,pre-release>>, and this guide can still change. Please https://github.com/testng-team/testng/issues[report] what does not work, or what this guide does not say.
+// On a phone, long code in a table cell wraps, so that the tables stay inside the page.
+// The style is here because the standalone pages do not read the docinfo files.
+++++
+<style>
+@media screen and (max-width: 767px) {
+  td.tableblock code { overflow-wrap: anywhere }
+}
+</style>
+++++
+
+This guide explains how to migrate an existing project from TestNG 7 to TestNG 8. Start with the <<testng8-quick-start,quick start>>. Then read only the sections that apply to your project.
+
+NOTE: TestNG 8.0.0 is not released yet, and this guide can still change. The examples use the version `{testng8-version}`, which comes from a <<testng8-prerelease,snapshot repository>>. If you find a problem in TestNG 8 or in this guide, please https://github.com/testng-team/testng/issues[report it].
+
+[#testng8-quick-start]
+=== Quick start
+
+==== Before the upgrade: recommended
+
+These steps make the upgrade easier, but TestNG 8 does not require them. Do them while you still use TestNG 7.
+
+. Move to the latest TestNG 7 release and make your build pass. For each release that you skip, read _Possible backward incompatible changes_ in the https://github.com/testng-team/testng/blob/master/CHANGELOG.md[changelog]. This guide covers only the changes after 7.13.0.
+. Replace calls to deprecated TestNG APIs. TestNG 8 <<testng8-api-removed,removes some of them>>.
+. Replace the TestNG assertions with a dedicated library, such as <<testng8-asserts,AssertJ>>. You can also do this after the upgrade.
+
+==== The upgrade: required
+
+. Run the tests on <<testng8-java,Java 21 or later>>.
+. Add the <<testng8-prerelease,snapshot repository>> to your build. You need it until the release of TestNG 8.0.0.
+. Change the version of TestNG to `{testng8-version}`.
+. Add the <<testng8-artifacts,artifacts>> that your project needs. For example, tests that still use `org.testng.Assert` need `testng-asserts`.
+. Run the tests, and compare the number of tests with the number before the upgrade. A test that no longer runs does not make a build fail.
 
 === What applies to your project
 
@@ -10,14 +44,20 @@ NOTE: TestNG 8.0.0 is not released yet. You can try it now with a <<testng8-prer
 |===
 |Your project |What to do
 
-|All projects
-|<<testng8-java,Run the tests on Java 21 or newer>>
+.4+|All projects
+|<<testng8-java,Run the tests on Java 21 or later>>
+|<<testng8-artifacts,Change the version and add the artifacts that you need>>
+|<<testng8-build-tools,Check the version of your build tool>>
+|<<testng8-behavior,Read the changes in behavior>>
 
 |Uses `org.testng.Assert`, `SoftAssert`, `AssertJUnit` or `FileAssert`
-|<<testng8-asserts,Move to AssertJ, or add `testng-asserts` for the transition>>
+|<<testng8-asserts,Add `testng-asserts`, or move to AssertJ (recommended)>>
 
 |Starts TestNG with `java org.testng.TestNG`, or uses `@file` arguments
 |<<testng8-cli,Add `testng-cli` and change the main class>>
+
+|Uses JCommander in its own code
+|<<testng8-jcommander,Declare JCommander and check its version>>
 
 |Has YAML suite files
 |<<testng8-yaml,Add `testng-yaml`>>
@@ -35,22 +75,13 @@ NOTE: TestNG 8.0.0 is not released yet. You can try it now with a <<testng8-prer
 |<<testng8-osgi,Install the new bundles>>
 
 |Starts TestNG from code, or has its own listeners, reporters or tools
-|<<testng8-api,Check the removed and the deprecated API>>
+|<<testng8-api,Check the removed and the deprecated APIs>>
 |===
-
-=== Recommended steps
-
-. Move to the latest TestNG 7 release first, and make your build pass. Read the section _Possible backward incompatible changes_ of each release that you skip in the https://github.com/testng-team/testng/blob/master/CHANGELOG.md[changelog]. This guide covers only the changes after 7.13.0.
-. Fix the deprecation warnings that name TestNG. TestNG 8 removes several of these methods.
-. Replace the TestNG assertions with a dedicated library, such as <<testng8-asserts,AssertJ>>. You can do it while you still use TestNG 7.
-. Run the tests on Java 21, still with TestNG 7.
-. Change the version to 8.0.0 and add the artifacts that you need.
-. Compare the number of tests before and after. A test that no longer runs does not make a build fail.
 
 [#testng8-java]
 === Java 21
 
-TestNG 8 needs Java 21 or newer. Stay on TestNG 7 to run the tests on Java 11 or 17.
+TestNG 8 requires Java 21 or later. If you must run the tests on Java 11 or 17, stay on TestNG 7.
 
 Each major version of TestNG supports the two latest long-term support (LTS) releases of Java on the day it ships. The older of the two is the minimum, and it does not change until the next major version.
 
@@ -58,18 +89,28 @@ For TestNG 8, the supported releases are Java 21 and Java 25.
 
 The TestNG build also runs its tests on newer Java releases, to find problems early. These releases are not part of the support policy.
 
-With an older Java, you see one of these messages:
+==== Errors with an older version of Java
 
-* `class file has wrong version 65.0, should be 61.0`, from the compiler.
-* `has been compiled by a more recent version of the Java Runtime (class file version 65.0)`, from the JVM that runs the tests.
-* `'org.testng:testng:8.0.0' is only compatible with JVM runtime version 21 or newer`, from Gradle.
+[cols="3,3",options="header"]
+|===
+|Error |What to do
+
+|`class file has wrong version 65.0, should be 61.0`, from the compiler
+|Compile the tests with JDK 21 or later.
+
+|`has been compiled by a more recent version of the Java Runtime (class file version 65.0)`, from the Java Virtual Machine (JVM) that runs the tests
+|Run the tests on Java 21 or later. Check the JDK of your continuous integration server, and the toolchain or the `jvm` parameter of your build.
+
+|`'org.testng:testng:{testng8-version}' is only compatible with JVM runtime version 21 or newer`, from Gradle
+|Set the Java toolchain to 21 or later. Do not set an older `release` option on `compileTestJava`.
+|===
 
 ==== A library that still supports Java 17
 
 Only the tests need Java 21. Your library can keep Java 17 as its target:
 
 * With Maven, run the build on JDK 21 or newer and keep `<maven.compiler.release>17</maven.compiler.release>`.
-* With Gradle, set the release only for the main code. With the same option on `compileTestJava`, Gradle refuses TestNG 8.
+* With Gradle, set the release only for the main code. If `compileTestJava` has `release = 17`, Gradle refuses TestNG 8.
 
 [source,kotlin]
 ----
@@ -77,23 +118,58 @@ java { toolchain { languageVersion = JavaLanguageVersion.of(21) } }
 tasks.compileJava { options.release = 17 }
 ----
 
-These tests no longer run on Java 17 itself.
+With this setup, the tests do not run on Java 17 itself.
+
+[#testng8-prerelease]
+=== Snapshot repository
+
+The project publishes a snapshot of the `master` branch after each change. Until the release of TestNG 8.0.0, add this repository to your build.
+
+For Maven, in `pom.xml`:
+
+[source,xml]
+----
+<repositories>
+  <repository>
+    <id>central-snapshots</id>
+    <url>https://central.sonatype.com/repository/maven-snapshots/</url>
+    <releases><enabled>false</enabled></releases>
+    <snapshots><enabled>true</enabled></snapshots>
+  </repository>
+</repositories>
+----
+
+For Gradle, in `build.gradle.kts`:
+
+[source,kotlin]
+----
+repositories {
+    mavenCentral()
+    maven("https://central.sonatype.com/repository/maven-snapshots/") {
+        mavenContent { snapshotsOnly() }
+    }
+}
+----
+
+If the build reports that it cannot find `{testng8-version}`, check that it reads this repository. A company mirror can hide it.
+
+A snapshot can change every day. Follow https://github.com/testng-team/testng/issues/3479[issue #3479] for updates on the pre-releases. When you report a problem, please give the versions of TestNG, Java and your build tool. Also say if the same project works with the latest TestNG 7.
 
 [#testng8-artifacts]
-=== New artifacts
+=== Version and artifacts
 
-`testng.jar` no longer contains everything. Add only the artifacts that you use:
+TestNG 8 moves some features from `testng.jar` to separate artifacts. Every project needs `org.testng:testng`. Add the other artifacts only if you use them:
 
 [cols="2,3,2",options="header"]
 |===
-|Artifact |Content |Brings
+|Artifact |Content |Main dependencies
 
 |`org.testng:testng`
 |The annotations, the API, the runner and the reports
 |SLF4J API
 
 |`org.testng:testng-asserts`
-|The deprecated assertions: `Assert`, `SoftAssert`, `AssertJUnit` and `FileAssert`. Only for the transition. It has its own version number.
+|The deprecated assertions: `Assert`, `SoftAssert`, `AssertJUnit` and `FileAssert`. Use it only for the transition. It has its own version number.
 |AssertJ
 
 |`org.testng:testng-cli`
@@ -106,25 +182,27 @@ These tests no longer run on Java 17 itself.
 
 |`org.testng:testng-script`
 |Script method selectors
-|Nothing. Add your script engine.
+|None. TestNG does not include a script engine.
 
 |`org.testng:testng-bom`
-|The versions of all these artifacts (a Maven BOM)
-|Nothing
+|A bill of materials (BOM), which sets the versions of these artifacts
+|None
 |===
 
-`org.testng:testng` no longer brings AssertJ and JCommander. If your code uses one of them, declare it in your build.
+`org.testng:testng` no longer depends on AssertJ or JCommander. If your code uses one of them, declare it in your build.
+
+These examples use the <<testng8-prerelease,snapshot repository>>.
 
 ==== Maven
 
-[source,xml]
+[source,xml,subs="attributes+"]
 ----
 <dependencyManagement>
   <dependencies>
     <dependency>
       <groupId>org.testng</groupId>
       <artifactId>testng-bom</artifactId>
-      <version>8.0.0</version>
+      <version>{testng8-version}</version>
       <type>pom</type>
       <scope>import</scope>
     </dependency>
@@ -142,27 +220,70 @@ These tests no longer run on Java 17 itself.
 
 ==== Gradle
 
-[source,kotlin]
+[source,kotlin,subs="attributes+"]
 ----
 dependencies {
-    testImplementation(platform("org.testng:testng-bom:8.0.0"))
+    testImplementation(platform("org.testng:testng-bom:{testng8-version}"))
     testImplementation("org.testng:testng")
 }
 ----
 
+[#testng8-build-tools]
+=== Build tools
+
+Maven Surefire and Gradle do not need `testng-cli`.
+
+We checked the versions in this table on 2026-12-26, on Java 21. TestNG was the snapshot of 2026-12-25 (commit https://github.com/testng-team/testng/commit/67a08b5[`67a08b5`]). Each check ran a small project. The table shows what we checked, and it does not guarantee that every configuration of these tools works.
+
+[cols="2,3,4",options="header"]
+|===
+|Tool |Checks that passed |Known limitations
+
+|Maven Surefire 3.5.6
+|Test classes, an XML suite and a YAML suite
+|None found in these checks
+
+|Maven Surefire 3.7.0
+|Test classes
+|Surefire refuses the `suiteXmlFiles` parameter, with every version of TestNG. Since 3.6.0, it runs TestNG through the JUnit Platform. To keep your suite files, stay on Surefire 3.5.
+
+|Maven Surefire 2.22.2
+|Test classes, an XML suite and a YAML suite
+|The `parallel` parameter fails with a `NoSuchMethodError` for `XmlSuite.setParallel`. It also fails with TestNG 7.13.0. Move to Surefire 3.5.6.
+
+|Gradle 8.14.9 and 9.9.4
+|Test classes, an XML suite, and test methods in parallel
+|None found in these checks
+|===
+
+We have not checked IntelliJ IDEA and Eclipse yet. Follow https://github.com/testng-team/testng/issues/3966[issue #3966] for updates on compatibility with these integrated development environments (IDEs).
+
 [#testng8-asserts]
 === Assertions
 
-The TestNG assertions are deprecated, in TestNG 7 and in TestNG 8. Use a dedicated assertion library, such as https://assertj.github.io/doc/[AssertJ].
+The TestNG assertions are deprecated in all versions of TestNG. We recommend a dedicated assertion library, such as https://assertj.github.io/doc/[AssertJ].
 
-`testng.jar` no longer has the assertion classes. Without them, the compiler reports `cannot find symbol` for `org.testng.Assert`. You have two ways to fix this:
+TestNG 8 moves the assertion classes out of `testng.jar`. If your tests use them and you change only the version, the compiler reports `cannot find symbol` for `org.testng.Assert`. To fix this error, choose one of these solutions:
 
-* *Recommended:* move your tests to AssertJ.
-* *For the transition only:* add the artifact `testng-asserts`, which has the deprecated classes.
+* *Recommended:* <<testng8-assertj,move your tests to AssertJ>>.
+* *For the transition:* <<testng8-asserts-transition,add the artifact `testng-asserts`>>, and move to AssertJ later.
 
+[#testng8-assertj]
 ==== Moving to AssertJ
 
-An https://docs.openrewrite.org/[OpenRewrite] recipe changes the calls to `Assert` and `SoftAssert` for you. Run it before you change the version of TestNG:
+This example shows the same check before and after:
+
+[source,java]
+----
+// Before
+Assert.assertEquals(user.getName(), "Ada");      // the actual value is first
+AssertJUnit.assertEquals("Ada", user.getName()); // the expected value is first
+
+// After
+assertThat(user.getName()).isEqualTo("Ada");
+----
+
+An https://docs.openrewrite.org/[OpenRewrite] recipe changes the calls to `Assert` and `SoftAssert` for you. Run it while your tests still compile with the old assertions, on TestNG 7 or with `testng-asserts` {testng-asserts1-version}:
 
 . Add `org.assertj:assertj-core` to your test dependencies.
 . Run the recipe. With Maven, this command needs no change in your `pom.xml`:
@@ -174,63 +295,65 @@ mvn org.openrewrite.maven:rewrite-maven-plugin:run \
   -Drewrite.activeRecipes=org.openrewrite.java.testing.testng.TestNgToAssertj
 ----
 . Read the changes, and run your tests.
-. Change the calls to `AssertJUnit` and `FileAssert` by hand. The recipe leaves them as they are. `AssertJUnit` takes the expected value first, and `Assert` takes the actual value first.
+. Change the calls to `AssertJUnit` and `FileAssert` by hand. The recipe does not change them.
 
 The https://github.com/testng-team/testng-asserts/blob/main/docs/MIGRATING_ASSERTIONS.md[assertion migration guide] has the setup for Gradle, and a table for the changes by hand.
 
+[#testng8-asserts-transition]
 ==== Keeping the old assertions during the transition
 
-If you cannot change all your tests now, add `testng-asserts` 1.0.1. Your imports do not change.
+If you cannot change all your tests now, add `testng-asserts` {testng-asserts1-version}. Your imports do not change.
 
-[source,xml]
+[source,xml,subs="attributes+"]
 ----
 <dependency>
   <groupId>org.testng</groupId>
   <artifactId>testng-asserts</artifactId>
-  <version>1.0.1</version>
+  <version>{testng-asserts1-version}</version>
   <scope>test</scope>
 </dependency>
 ----
 
-[source,kotlin]
+[source,kotlin,subs="attributes+"]
 ----
-testImplementation("org.testng:testng-asserts:1.0.1!!")
+testImplementation("org.testng:testng-asserts:{testng-asserts1-version}!!")
 ----
 
-Keep the version in your build, also when you use the BOM. A later BOM can bring testng-asserts 2.0, and your imports then stop compiling. In Gradle, the two exclamation marks keep version 1.0.1.
+Keep the version in your build, even if you use the BOM. A later BOM can set `testng-asserts` 2.0, and then your imports no longer compile. In Gradle, the two exclamation marks keep version {testng-asserts1-version}.
 
-A library can also need `testng-asserts` without declaring it. For example, the tests of `org.reactivestreams:reactive-streams-tck` 1.0.4 fail with `NoClassDefFoundError: org/testng/Assert` until you add version 1.0.1.
+A library can use the TestNG assertions without declaring `testng-asserts`. Then the tests fail with `NoClassDefFoundError: org/testng/Assert`. To fix this error, add `testng-asserts` {testng-asserts1-version} to your project. For example, `org.reactivestreams:reactive-streams-tck` 1.0.4 needs it.
 
-testng-asserts 2.0 is not released yet. It moves `Assert`, `AssertJUnit` and `FileAssert` to the package `org.testng.asserts`, where they stay deprecated. You need it only if a named Java module that requires `org.testng` still uses these assertions. The https://github.com/testng-team/testng-asserts#migration[testng-asserts migration notes] have the details. Run the OpenRewrite recipe before you change these imports, because it looks for `org.testng.Assert`.
+[#testng8-asserts-2]
+==== Using the old assertions in a named module
 
-[#testng8-build-tools]
-=== Build tools
+You need `testng-asserts` 2.0 only if both of these points are true:
 
-Maven Surefire and Gradle do not need `testng-cli`. These versions were tested with a snapshot of TestNG 8.0:
+* Your tests are in a named Java module that requires `org.testng`.
+* These tests still use the TestNG assertions.
 
-[cols="2,4",options="header"]
-|===
-|Tool |Result
+`testng-asserts` 2.0 moves the assertion classes to the package `org.testng.asserts`, where they stay deprecated. It is not released yet:
 
-|Maven Surefire 3.5.6
-|Works, also with suite files.
+. Add the <<testng8-prerelease,snapshot repository>>.
+. Add the dependency `org.testng:testng-asserts:{testng-asserts2-version}`.
+. Change the imports from `org.testng` to `org.testng.asserts`. If you want to use the OpenRewrite recipe, run it first, because it looks for `org.testng.Assert`.
+. Add `requires org.testng.asserts` to your `module-info.java`.
 
-|Maven Surefire 3.7.0
-|Works without suite files. Since 3.6.0, Surefire runs TestNG through the JUnit Platform and refuses the `suiteXmlFiles` parameter, with every version of TestNG. To keep your suite files, stay on Surefire 3.5.
+The https://github.com/testng-team/testng-asserts#migration[`testng-asserts` migration notes] have the details.
 
-|Maven Surefire 2.22.2
-|Works, but fails with the `parallel` parameter. It already failed with TestNG 7.13.0. Use 3.5.6.
+[#testng8-behavior]
+=== Changes in behavior
 
-|Gradle 8.14.9 and 9.9.4
-|Works.
-|===
-
-The integrations of IntelliJ IDEA and Eclipse are not validated yet. https://github.com/testng-team/testng/issues/3966[Issue 3966] has the progress.
+* *Package scan.* A `<package>` in `testng.xml` stops the run when TestNG cannot read a directory or a jar of the class path. TestNG 7 ran the suite without the tests of that package.
+* *Location of a document type definition (DTD).* A suite file can use a DTD only from an `https` URL, a local file, or a jar at one of these. For another location, such as `ftp` or a Windows network share, set `-Dtestng.dtd.http=true`. Do this only for a server that you trust.
+* *Missing suite file.* The cause of the exception is a `java.nio.file.NoSuchFileException`. It was a `java.io.FileNotFoundException`.
+* *Absolute path in `<suite-file>`.* TestNG uses only that file. It no longer looks for it below the folder of the parent suite first.
+* *Reports.* TestNG writes its HTML reports in UTF-8. It writes over an existing report, and no longer deletes a file or a symbolic link that it cannot write to.
+* *Logs.* TestNG sends more of its diagnostics to SLF4J, and still prints them. If your SLF4J provider writes to the console, you see these messages twice.
 
 [#testng8-cli]
 === Command line
 
-Add `org.testng:testng-cli` to the class path, and change the main class. The options and the exit codes do not change.
+Add `org.testng:testng-cli` and its dependencies to the class path, and change the main class. The options and the exit codes do not change.
 
 [source,shell]
 ----
@@ -240,13 +363,35 @@ java -cp "$CLASSPATH" org.testng.TestNG testng.xml
 java -cp "$CLASSPATH" org.testng.cli.jcommander.JCommanderCliRunner testng.xml
 ----
 
-With the old class, Java reports `Main method not found in class org.testng.TestNG`.
+If Java reports `Main method not found in class org.testng.TestNG`, your command still uses the old main class. Replace it with `org.testng.cli.jcommander.JCommanderCliRunner`.
 
 The converter between XML and YAML is now `org.testng.cli.jcommander.Converter`. It needs `testng-cli` and `testng-yaml`.
 
+[#testng8-jcommander]
+==== JCommander 2 and JCommander 3
+
+`testng-cli` brings JCommander 3. JCommander 2 has the same package and the same Maven coordinates, so a class path has only one of them.
+
+If your own code uses JCommander:
+
+. Declare `org.jcommander:jcommander` in your build. `org.testng:testng` no longer brings it.
+. If you also use `testng-cli`, use JCommander 3, and check that your code works with it. JCommander 3 has new rules for argument files, which can also change your own commands.
+. Check the version that your build selects, with `mvn dependency:tree` or `gradle dependencies`.
+
+If your code must stay on JCommander 2, run TestNG from Maven, Gradle or the Java API. They do not need `testng-cli`.
+
 ==== Argument files
 
-JCommander 3 reads an argument file such as `@command.txt` with new rules. Write one option with its value, or one suite file, on each line:
+JCommander 3 reads an argument file, such as `@command.txt`, with new rules. Write one option with its value, or one suite file, on each line.
+
+Before:
+
+[source]
+----
+-d test-output testng.xml
+----
+
+After:
 
 [source]
 ----
@@ -254,7 +399,9 @@ JCommander 3 reads an argument file such as `@command.txt` with new rules. Write
 testng.xml
 ----
 
-TestNG 7 accepted `-d test-output testng.xml` on one line. TestNG 8 reads that line as the output directory `test-output testng.xml`, and then finds no suite to run.
+TestNG 8 reads the old line as the output directory `test-output testng.xml`, and then finds no suite to run.
+
+Follow these rules:
 
 * Do not put quotes around a value. They become part of it.
 * Put one space between an option and its value, and no space at the start of a line.
@@ -268,7 +415,7 @@ TestNG 7 also accepts a file that follows these rules, so you can change it befo
 
 Add `org.testng:testng-yaml`. It brings SnakeYAML, so remove your own dependency on SnakeYAML unless your code uses it. The suite files do not change.
 
-Without the artifact, the run stops with `No parser found for the YAML suite file`.
+If the run stops with `No parser found for the YAML suite file`, the artifact is not on the class path. Add it.
 
 In Gradle, replace the capability `org.testng:testng-yaml` of `org.testng:testng` with a dependency on the artifact. The capability no longer exists.
 
@@ -278,14 +425,14 @@ In Gradle, replace the capability `org.testng:testng-yaml` of `org.testng:testng
 This applies to a suite that has a `<script>` tag in `<method-selectors>`.
 
 . Add `org.testng:testng-script`, in the version of `org.testng:testng`.
-. Keep your script engine, such as BeanShell. TestNG brings none.
-. Keep the opt-in of TestNG 7.13: the system property `testng.script.selection.enabled=true`, or a call to `TestNG.setScriptSelectionEnabled(true)`. The artifact does not turn scripts on.
+. Keep the dependency on your script engine, such as BeanShell. TestNG does not include a script engine.
+. Allow the scripts, as in TestNG 7.13. Set the system property `testng.script.selection.enabled=true`, or call `TestNG.setScriptSelectionEnabled(true)`. The artifact does not turn scripts on.
 
 WARNING: Scripts do not run in a sandbox. Turn them on only for suites that you trust.
 
 If your launcher has several class loaders, the one that loads TestNG must also find `testng-script`. On the module path, add the modules `java.scripting` and `org.testng.script`, for example with `--add-modules java.scripting,org.testng.script`.
 
-Without the artifact, the run stops with an error that names `org.testng:testng-script`.
+If the run stops with an error that names `org.testng:testng-script`, the artifact is not on the class path. Add it.
 
 [#testng8-guice]
 === Guice
@@ -304,25 +451,41 @@ Guice 7 ignores the annotations of `javax.inject`:
 
 WARNING: With Guice 7, a field with `javax.inject.Inject` stays `null`, and Guice reports no error. Search for `javax.inject` in your tests and in your Guice modules before you change the version.
 
-To migrate, replace `javax.inject` with `jakarta.inject` or `com.google.inject`. Guice 6 reads both packages, so you can use it during the change.
+To migrate, replace the imports. Guice 6 reads both packages, so you can use it during the change.
+
+[source,java]
+----
+// Before
+import javax.inject.Inject;
+
+// After
+import jakarta.inject.Inject; // or com.google.inject.Inject
+----
 
 [#testng8-jpms]
 === Java modules
 
-`testng.jar` is now an explicit module. Its name is still `org.testng`. Nothing changes on the class path. A project where only the main code has a `module-info.java`, and that does not require `org.testng`, usually runs its tests on the class path of the module.
+`testng.jar` is now an explicit module of the Java Platform Module System (JPMS). Its name is still `org.testng`. Nothing changes for tests that run on the class path.
 
-For a module that requires `org.testng`:
+You can skip this section if only your main code has a `module-info.java`, and that file does not require `org.testng`. The tests of such a project usually run on the class path.
 
-* Use AssertJ, with `requires org.assertj.core`. If you still need the deprecated TestNG assertions, use testng-asserts 2.0 with `requires org.testng.asserts`. Version 1.0.1 has classes in the package `org.testng`, and Java does not allow two modules to share a package.
-* Add `requires com.google.guice` if your tests use `@Guice`.
-* Open the packages of your tests to `org.testng`, or declare an open module.
-* Do not use the internal packages of TestNG. The module exports only two of them, `org.testng.internal` and `org.testng.internal.annotations`, and a later version will close them.
+If your tests are in a named module that requires `org.testng`:
+
+. Open the packages of your tests to `org.testng`, or declare an open module.
+. Add `requires com.google.guice` if your tests use `@Guice`.
+. Add the module of your assertion library, if you use one:
+** With no assertion library, `requires org.testng` is enough.
+** With AssertJ, add `requires org.assertj.core`.
+** With the deprecated TestNG assertions, use <<testng8-asserts-2,`testng-asserts` 2.0>> and add `requires org.testng.asserts`. You cannot use version {testng-asserts1-version} here. It has classes in the package `org.testng`, and Java does not allow two modules to share a package.
+. Do not use the internal packages of TestNG. The module exports only `org.testng.internal` and `org.testng.internal.annotations`, and a later version will close them.
+
+This example is a module whose tests use AssertJ:
 
 [source,java]
 ----
 open module com.example.tests {
   requires org.testng;
-  requires org.assertj.core;
+  requires org.assertj.core; // only because these tests use AssertJ
 }
 ----
 
@@ -338,9 +501,12 @@ open module com.example.tests {
 * With bnd and testng-asserts 1.0.1, declare `testng` before `testng-asserts` in the build. In the other order, bnd writes an import that hides the rest of `org.testng`. If a bundle uses `Assert` but not `org.testng.asserts`, also add the bundle `org.testng.asserts` to `-runrequires`.
 
 [#testng8-api]
-=== Java API
+=== Advanced: Java API reference
 
-==== Removed
+This section is for projects that start TestNG from code, or that have their own listeners, reporters or tools. Most test projects can skip it.
+
+[#testng8-api-removed]
+==== Removed APIs
 
 [cols="2,3",options="header"]
 |===
@@ -365,13 +531,13 @@ open module com.example.tests {
 |`org.testng.reporters.jq.Main`, the default HTML report. It writes `index.html`, not `old/index.html`.
 
 |`IClass.getInstances(boolean, String)`
-|`IClass.getInstances(boolean)`, itself deprecated, or `ITestNGMethod.getInstance()`
+|`IClass.getInstances(boolean)`, itself deprecated, or `ITestNGMethod.getInstance()`. The second one is not equivalent: read <<testng8-api-instances,the differences>>.
 
 |`IClass.addInstance(Object)`
 |No public replacement
 
 |`ITestNGMethod.getFactoryMethodParamsInfo()`
-|`getFactoryInstance()`, on the test method or on the test result
+|`getFactoryInstance()`, on the test method or on the test result. Its index has another meaning: read <<testng8-api-factory-index,the differences>>.
 
 |`toXml(String)` of `XmlClass`, `XmlInclude`, `XmlGroups` and other `Xml*` classes
 |`XmlSuite.toXml()` or `XmlTest.toXml(String)`
@@ -392,9 +558,9 @@ open module com.example.tests {
 |No replacement
 |===
 
-==== Deprecated, removed in 9.0
+==== Deprecated APIs
 
-These still work in TestNG 8. The compiler reports a `removal` warning for each use, which `@SuppressWarnings("deprecation")` does not hide. If your build treats warnings as errors, change the code or add `@SuppressWarnings("removal")`.
+These APIs still work in TestNG 8, and TestNG 9.0 removes them. The compiler reports a `removal` warning for each use, which `@SuppressWarnings("deprecation")` does not hide. If your build treats warnings as errors, change the code or add `@SuppressWarnings("removal")`.
 
 [cols="2,3",options="header"]
 |===
@@ -416,10 +582,10 @@ These still work in TestNG 8. The compiler reports a `removal` warning for each 
 |A reference to your `TestNG` object
 
 |`TestNG.setSourcePath(String)`
-|Nothing. The method does nothing.
+|No replacement. Remove the call. The method has no effect.
 
 |`IClass.getInstances(boolean)`
-|`ITestNGMethod.getInstance()` on each test method, without the duplicates
+|`ITestNGMethod.getInstance()` on each test method. It is not equivalent: read <<testng8-api-instances,the differences>>.
 
 |`IClass.getInstanceHashCodes()`
 |`ITestNGMethod.getInstanceHashCodes()`
@@ -439,9 +605,65 @@ These still work in TestNG 8. The compiler reports a `removal` warning for each 
 
 Also declare your variables with the new public type `org.testng.IConstructorOrMethod`, not with `org.testng.internal.ConstructorOrMethod`. The method `ITestNGMethod.getConstructorOrMethod()` will return the public type in 9.0.
 
+[#testng8-api-instances]
+==== From `IClass.getInstances` to `ITestNGMethod.getInstance`
+
+`ITestNGMethod.getInstance()` is not a drop-in replacement for `IClass.getInstances(boolean)`:
+
+* *Duplicates.* All the test methods of one instance return the same object. Compare the objects by identity to keep each instance once.
+* *Lazy factories.* If a `@Factory` constructor has `lazy = Lazy.TRUE`, the first call to `getInstance()` creates the object. `getInstances(false)` and `getInstances(true)` do not create it. A listener that calls `getInstance()` early can run the constructors before their tests start.
+* *Result.* `getInstance()` always returns the test object. With a `@Factory`, `getInstances` can return internal objects that hold it.
+
+[source,java]
+----
+// Before
+Object[] instances = testClass.getInstances(false);
+
+// After
+Set<Object> instances = Collections.newSetFromMap(new IdentityHashMap<>());
+for (ITestNGMethod method : testClass.getTestMethods()) {
+  instances.add(method.getInstance()); // can create a lazy instance
+}
+----
+
+If you only need to tell the instances apart, call `ITestNGMethod.getFactoryInstance()`. It does not create a lazy instance.
+
+[#testng8-api-factory-index]
+==== From `getFactoryMethodParamsInfo` to `getFactoryInstance`
+
+The parameters are the same, but the index is not:
+
+* `getFactoryMethodParamsInfo().getIndex()` was the position of the first instance from the same factory call.
+* `IFactoryInstance.getIndex()` is the position of the instance in the whole output of the factory.
+
+The two numbers differ when one call of a factory method returns several instances. In this example, the factory runs for `"a"` and for `"b"`, and each call returns two instances:
+
+[options="header"]
+|===
+|Instance |Old index |New index
+|First instance for `"a"` |0 |0
+|Second instance for `"a"` |0 |1
+|First instance for `"b"` |2 |2
+|Second instance for `"b"` |2 |3
+|===
+
+[source,java]
+----
+// Before
+Object[] parameters = method.getFactoryMethodParamsInfo().getParameters();
+int firstOfTheCall = method.getFactoryMethodParamsInfo().getIndex();
+
+// After
+Optional<IFactoryInstance> instance = method.getFactoryInstance(); // empty without a factory
+Object[] parameters = instance.map(IFactoryInstance::getParameters).orElse(new Object[0]);
+int position = instance.map(IFactoryInstance::getIndex).orElse(-1);
+----
+
+If your code uses the old index to group the instances of one factory call, change that code. TestNG 8 has no public replacement for that number.
+
 ==== Internal packages
 
-Packages with `internal` in their name are not a public API, and they can change in any release. If your tool uses them, look at these moves first. The classes keep their names:
+Packages with `internal` in their name are not a public API, and they can change in any release. If your tool uses them, check these moves first. The classes keep their names:
 
 [cols="2,2,3",options="header"]
 |===
@@ -469,42 +691,3 @@ Packages with `internal` in their name are not a public API, and they can change
 |===
 
 `ClassHelper` and `ReflectionRecipes` are removed. `TestResult`, `InstanceCreator` and `ThreadTimeoutException` stay where they were. The https://github.com/testng-team/testng/blob/master/CHANGELOG.md[changelog] has the full list, with the replacement of each method.
-
-[#testng8-behavior]
-=== Changes in behavior
-
-* *Package scan.* A `<package>` in `testng.xml` stops the run when TestNG cannot read a directory or a jar of the class path. TestNG 7 ran the suite without the tests of that package.
-* *Location of a DTD.* A suite file can use a DTD only from an `https` URL, a local file, or a jar at one of these. For another location, such as `ftp` or a Windows network share, set `-Dtestng.dtd.http=true`. Do this only for a server that you trust.
-* *Missing suite file.* The cause of the exception is a `java.nio.file.NoSuchFileException`. It was a `java.io.FileNotFoundException`.
-* *Absolute path in `<suite-file>`.* TestNG uses only that file. It no longer looks for it below the folder of the parent suite first.
-* *Reports.* TestNG writes its HTML reports in UTF-8. It writes over an existing report, and no longer deletes a file or a symbolic link that it cannot write to.
-* *Logs.* TestNG sends more of its diagnostics to SLF4J, and still prints them. If your SLF4J provider writes to the console, you see these messages twice.
-
-[#testng8-prerelease]
-=== Trying TestNG 8 before the release
-
-The project publishes a snapshot of `master` after each change. Add this repository and use the version `8.0.0-SNAPSHOT`:
-
-[source,xml]
-----
-<repositories>
-  <repository>
-    <id>central-snapshots</id>
-    <url>https://central.sonatype.com/repository/maven-snapshots/</url>
-    <releases><enabled>false</enabled></releases>
-    <snapshots><enabled>true</enabled></snapshots>
-  </repository>
-</repositories>
-----
-
-[source,kotlin]
-----
-repositories {
-    mavenCentral()
-    maven("https://central.sonatype.com/repository/maven-snapshots/") {
-        mavenContent { snapshotsOnly() }
-    }
-}
-----
-
-https://github.com/testng-team/testng/issues/3479[Issue 3479] has the plan for the pre-releases. When you report a problem, please give the versions of TestNG, Java and your build tool, and say if the same project works with the latest TestNG 7.
