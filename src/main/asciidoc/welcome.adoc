@@ -103,4 +103,4 @@ For more information, you can either https://testng.org/#_download[download Test
 
 === License
 
-https://testng.org/license[Apache 2.0]
+https://github.com/testng-team/testng/blob/master/LICENSE.txt[Apache 2.0]

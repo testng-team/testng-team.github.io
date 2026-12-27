@@ -2,7 +2,7 @@
 
 === Using Eclipse
 
-The easiest way to convert your JUnit tests to TestNG is to use the Eclipse TestNG plug-in refactoring support. You will find a full description of its features in the https://testng.org/doc/eclipse.html#eclipse-quickfix[Eclipse section].
+The easiest way to convert your JUnit tests to TestNG is to use the Eclipse TestNG plug-in refactoring support. You will find a full description of its features in the https://testng.org/testng-eclipse/[documentation of the plug-in].
 
 === Asserts
 

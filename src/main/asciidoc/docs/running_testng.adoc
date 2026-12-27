@@ -17,10 +17,14 @@ Assuming that you have TestNG in your class path, the simplest way to invoke Tes
 java org.testng.TestNG testng1.xml [testng2.xml testng3.xml ...]
 ----
 
+NOTE: The commands in this documentation that start `org.testng.TestNG` are for TestNG 7. With TestNG 8, add `testng-cli` and its dependencies to the class path, and use the main class `org.testng.cli.jcommander.JCommanderCliRunner`. The options do not change. See xref:migrating_to_testng_8.adoc#testng8-cli[Command line] in the migration guide.
+
 You need to specify at least one XML file describing the TestNG suite you are trying to run.
 Additionally, the following command-line switches are available:
 
 ==== Command Line Parameters
+
+If the _Argument_ column says _None_, write only the name of the option. A value after it, such as `true`, makes the run fail, because TestNG reads it as the name of a suite file.
 
 |===
 |Option |Argument |Documentation
@@ -92,8 +96,8 @@ You can have as many occurrences of this option, one for each reporter that need
 |Only tests defined in a <test> tag matching one of these names will be run.
 
 |`-testrunfactory`
-|A Java classes that can be found on your classpath.
-|Lets you specify your own test runners. The class needs to implement `org.testng.ITestRunnerFactory`.
+|A Java class that can be found on your classpath.
+|Lets you specify your own test runners. The class needs to implement `org.testng.ITestRunnerFactory`. TestNG also accepts the spelling `-testRunFactory`. They are the same option.
 
 |`-threadcount`
 |The default number of threads to use when running tests in parallel.
@@ -104,48 +108,40 @@ You can have as many occurrences of this option, one for each reporter that need
 |This attribute should contain the path to a valid XML file inside the test jar (e.g. `resources/testng.xml`). The default is `testng.xml`, which means a file called `testng.xml` at the root of the jar file. This option will be ignored unless `-testjar` is specified.
 
 |`-shareThreadPoolForDataProviders`
-|`true`,`false`
+|None
 |Indicates if TestNG should use a global shared thread-pool (at suite level) for running data driven tests. TestNG will consider the value set for the configuration parameter `-dataproviderthreadcount` as the size of the thread pool.
 
 |`-useGlobalThreadPool`
-|`true`,`false`
+|None
 |Indicates if TestNG should use a global shared thread-pool (at suite level) for running regular and data driven tests. TestNG will consider the value set for the configuration parameter `-threadcount` as the size of the thread pool.
 
 |`-log` (or) `-verbose`
 |a valid log level
 |Level of verbosity to be used when logging messages.
 
-|`-junit`
-|`true`,`false`
-|Should TestNG run in JUnit mode.
-
 |`-mixed`
-|`true`,`false`
-|Mixed mode - autodetect the type of current test and run it with appropriate runner.
+|None
+|Does nothing. TestNG 7.10.0 removed its support for JUnit tests, and the option `-junit` with it. TestNG still accepts `-mixed`, so that old commands keep working.
 
 |`-objectfactory`
 |A string that represents a fully qualified class name.
 |Fully qualified class name that implements `org.testng.ITestObjectFactory` which can be used to create test class and listener instances.
 
 |`-ignoreMissedTestNames`
-|`true`,`false`
+|None
 |Ignore missed test names given by `-testnames` and continue to run existing tests, if any.
 
 |`-skipfailedinvocationcounts`
-|`true`,`false`
+|None
 |Should TestNG skip failed invocation counts for data driven tests and tests driven by invocation counts.
-
-|`-testRunFactory`
-|A string that represents a fully qualified class name.
-|Fully qualified class name that implements `org.testng.ITestRunnerFactory` which can be used to create custom test runners for running tests.
 
 |`-suitethreadpoolsize`
 |An integer value that represents the thread pool size. When not specified, defaults to `1`.
 |Size of the thread pool to use to run suites.
 
 |`-randomizesuites`
-|`true`,`false`
-|Whether to run suites in same order as specified in XML or not.
+|None
+|Does not put the suites in a random order, despite its name. With the default of one suite thread, the suites still run in the order in which you give them.
 
 |`-alwaysrunlisteners`
 |`true`,`false`
@@ -155,8 +151,8 @@ You can have as many occurrences of this option, one for each reporter that need
 |A string that represents a fully qualified class name.
 |Fully qualified class name that implements org.testng.IInjectorFactory which can be used to handle with dependency injection.
 
-|`-failwheneverythingskipped'
-|`true`,`false`
+|`-failwheneverythingskipped`
+|None
 |Should TestNG fail execution if all tests were skipped and nothing was run.
 
 |`-spilistenerstoskip`
@@ -164,28 +160,20 @@ You can have as many occurrences of this option, one for each reporter that need
 |Comma separated fully qualified class names of listeners that should be skipped from being wired in via Service Loaders.
 
 |`-overrideincludedmethods`
-|`true`,`false`
+|None
 |Should TestNG exclude explicitly included test methods if they belong to any excluded groups as defined in the suite xml file.
 
 |`-includeAllDataDrivenTestsWhenSkipping`
-|`true`,`false`
+|None
 |Should TestNG report all iterations of a data driven test as individual skips, in-case of upstream failures.
 
 |`-propagateDataProviderFailureAsTestFailure`
-|`true`,`false`
+|None
 |Should TestNG consider failures in Data Providers as test failures.
 
 |`-generateResultsPerSuite`
-|`true`,`false`
+|None
 |Should TestNG generate results on a per suite basis by creating a sub directory for each suite and dumping results into it.
-
-|`-shareThreadPoolForDataProviders`
-|`true`,`false`
-|Should TestNG use a global Shared ThreadPool (At suite level) for running data providers.
-
-|`-useGlobalThreadPool`
-|`true`,`false`
-|Should TestNG use a global Shared ThreadPool (At suite level) for running regular and data driven tests.
 
 |===
 
