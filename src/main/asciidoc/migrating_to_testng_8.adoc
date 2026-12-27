@@ -361,23 +361,29 @@ A library can use the TestNG assertions without declaring `testng-asserts`. Then
 [#testng8-asserts-2]
 ==== Using testng-asserts 2.0
 
-`testng-asserts` 2.0 is made for TestNG 8. Choose the version with this table:
+`testng-asserts` 2.0 is the version line for TestNG 8. To choose a version, first decide if you can change the imports of all your assertions together:
 
-[cols="3,1",options="header"]
+[cols="3,3,1,2",options="header"]
 |===
-|Your tests |Version
+|Your choice |Imports |Version |Where it runs
 
-|Keep their imports for now, and run on the class path
+|*Compatibility:* keep the imports
+|`org.testng.Assert`, `org.testng.AssertJUnit`, `org.testng.FileAssert`
 |{testng-asserts1-version}
+|Class path only
 
-|Use a library that calls `org.testng.Assert`, such as `reactive-streams-tck`
-|{testng-asserts1-version}
-
-|Are in a named Java module that requires `org.testng`, and still use the TestNG assertions
+|*Migration:* change the imports
+|`org.testng.asserts.Assert`, `org.testng.asserts.AssertJUnit`, `org.testng.asserts.FileAssert`
 |{testng-asserts2-version}
+|Class path and module path
 |===
 
-A build gets only one of the two versions, because they have the same Maven coordinates. Code that needs the other version fails with a `NoClassDefFoundError`.
+Two constraints can decide for you:
+
+* If your tests are in a named Java module that requires `org.testng`, you need version {testng-asserts2-version}.
+* If you use a library that calls `org.testng.Assert`, such as `reactive-streams-tck`, you need version {testng-asserts1-version}.
+
+A build gets only one of the two versions, because they have the same Maven coordinates. Code that needs the other version fails with a `NoClassDefFoundError`. If both constraints apply, run the tests on the class path with version {testng-asserts1-version}.
 
 `testng-asserts` 2.0 moves `Assert`, `AssertJUnit` and `FileAssert` from the package `org.testng` to `org.testng.asserts`. `SoftAssert` is already in `org.testng.asserts`. To move to version 2.0:
 
