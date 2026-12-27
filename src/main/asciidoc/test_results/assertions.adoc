@@ -40,10 +40,13 @@ The rest of this section describes the TestNG assertions, for the tests that sti
 |None. The assertions are in `org.testng:testng`.
 
 |8
-|`org.testng:testng-asserts`, version 1.0.1. The imports are the same as in TestNG 7. The xref:migrating_to_testng_8.adoc#testng8-asserts-transition[migration guide] shows how to add it with Maven and Gradle.
+a|`org.testng:testng-asserts`, in one of these versions:
+
+* 1.0.1 has the same imports as TestNG 7. The xref:migrating_to_testng_8.adoc#testng8-asserts-transition[migration guide] shows how to add it with Maven and Gradle.
+* 2.0.0 also works on the module path, but `Assert`, `AssertJUnit` and `FileAssert` are in the package `org.testng.asserts`. See xref:migrating_to_testng_8.adoc#testng8-asserts-2[Using testng-asserts 2.0].
 |===
 
-`testng-asserts` has its own version number and its own https://github.com/testng-team/testng-asserts[repository]. It has these classes:
+`testng-asserts` has its own version number and its own https://github.com/testng-team/testng-asserts[repository]. It has these classes, with their packages in TestNG 7 and in `testng-asserts` 1.0.1:
 
 [cols="2,3",options="header"]
 |===
@@ -118,6 +121,8 @@ Expecting value to be true but was false
 ----
 
 `assertAll(String)` replaces the first line with your own text.
+
+`testng-asserts` 2.0 uses the soft assertions of AssertJ, so its message is different. It starts with `Multiple Failures (2 failures)`, or with your own text, and it numbers the failures.
 
 Follow these rules:
 
