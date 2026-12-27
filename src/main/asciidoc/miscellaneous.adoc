@@ -70,6 +70,7 @@ Cédric Beust, who created TestNG, wrote 82 articles about its design and its re
 ==== French
 
 * https://web.archive.org/web/20071014062635/http://spalud.info/testng/[Le framework TestNG] (Sébastien Palud, April 2006) (archived)
+
 ==== German
 
 * https://web.archive.org/web/20061112170341/http://www.qaware.de/downloads/to1-adersberger.pdf[Comparison TestNG / JUnit 4] (Josef Adersberger, May 2006, PDF) (archived)
