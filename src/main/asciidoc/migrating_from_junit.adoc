@@ -6,13 +6,17 @@ The easiest way to convert your JUnit tests to TestNG is to use the Eclipse Test
 
 === Asserts
 
-Note that the class `org.testng.Assert` uses a different argument ordering than the ones used by JUnit. If you are porting code that uses JUnit's asserts, you might want to use a static import of that class:
+We recommend a dedicated assertion library, such as https://assertj.github.io/doc/[AssertJ]. It works with JUnit and with TestNG, so you can move the assertions before or after the runner.
+
+You can also keep the calls to the JUnit 4 assertions for now, and change only the import. `org.testng.AssertJUnit` has the same argument order as `org.junit.Assert`:
 
 [source,java]
 
 ----
 import static org.testng.AssertJUnit.*;
 ----
+
+`org.testng.Assert` has another order: the actual value comes first. The TestNG assertion library is now deprecated, and TestNG 8 needs an extra dependency for it. See xref:assertions.adoc#assertions[Assertions].
 
 === Running JUnit Tests
 
