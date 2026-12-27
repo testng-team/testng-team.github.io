@@ -141,7 +141,7 @@ You can have as many occurrences of this option, one for each reporter that need
 
 |`-randomizesuites`
 |None
-|Runs the suites in a random order, instead of the order in the XML file.
+|Does not put the suites in a random order, despite its name. With the default of one suite thread, the suites still run in the order in which you give them.
 
 |`-alwaysrunlisteners`
 |`true`,`false`
