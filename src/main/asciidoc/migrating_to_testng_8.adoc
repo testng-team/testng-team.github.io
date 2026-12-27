@@ -365,15 +365,15 @@ A library can use the TestNG assertions without declaring `testng-asserts`. Then
 
 [cols="3,3,1,2",options="header"]
 |===
-|Your choice |Imports |Version |Where it runs
+|Your choice |Import, for example |Version |Where it runs
 
 |*Compatibility:* keep the imports
-|`org.testng.Assert`, `org.testng.AssertJUnit`, `org.testng.FileAssert`
+|`org.testng.Assert`
 |{testng-asserts1-version}
 |Class path only
 
 |*Migration:* change the imports
-|`org.testng.asserts.Assert`, `org.testng.asserts.AssertJUnit`, `org.testng.asserts.FileAssert`
+|`org.testng.asserts.Assert`
 |{testng-asserts2-version}
 |Class path and module path
 |===
