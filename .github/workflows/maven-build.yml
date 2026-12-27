@@ -11,6 +11,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v3
+      - name: Check that the versions of the migration guide are on Maven Central
+        run: scripts/check-published-versions.sh
       - name: Set up JDK 11
         uses: actions/setup-java@v3
         with:
