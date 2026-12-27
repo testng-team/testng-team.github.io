@@ -1,6 +1,16 @@
 [#assertions]
 === Assertions
 
+// On a phone, long code in a table cell wraps, so that the tables stay inside the page.
+++++
+<style>
+@media screen and (max-width: 767px) {
+  td.tableblock, th.tableblock { padding: .4em }
+  td.tableblock code { overflow-wrap: anywhere; font-size: .75em; padding: 0 }
+}
+</style>
+++++
+
 An assertion compares a result with the value that you expect. When the comparison fails, the assertion throws an `AssertionError`, and TestNG marks the test method as failed. TestNG accepts the assertions of any library that does this.
 
 [#assertions-recommended]
