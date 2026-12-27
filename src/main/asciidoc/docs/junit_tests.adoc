@@ -1,24 +1,43 @@
 === JUnit tests
 
-TestNG can run JUnit 3 and JUnit 4 tests.  All you need to do is put the JUnit jar file on the classpath, specify your JUnit test classes in the `testng.classNames` property and set the `testng.junit` property to true:
+TestNG no longer runs JUnit tests. TestNG 7.10.0 removed this feature.
 
-[source, xml]
+WARNING: If a suite file still has `junit="true"`, TestNG prints a message and runs no test. The run does not fail. Check the number of tests that ran.
 
+To run JUnit tests and TestNG tests in the same build, use the JUnit Platform with the https://github.com/junit-team/testng-engine[TestNG engine], which the JUnit team maintains. Each test keeps its own framework.
+
+This Maven example runs JUnit 4 tests and TestNG tests:
+
+[source,xml]
 ----
-<test name="Test1" junit="true">
-  <classes>
-    <!-- ... -->
-  </classes>
-</test>
+<dependencyManagement>
+  <dependencies>
+    <dependency>
+      <groupId>org.junit</groupId>
+      <artifactId>junit-bom</artifactId>
+      <version>5.13.4</version>
+      <type>pom</type>
+      <scope>import</scope>
+    </dependency>
+  </dependencies>
+</dependencyManagement>
+
+<dependencies>
+  <!-- Keep your dependencies on TestNG and on JUnit 4, and add these. -->
+  <dependency>
+    <groupId>org.junit.support</groupId>
+    <artifactId>testng-engine</artifactId>
+    <version>1.1.0</version>
+    <scope>test</scope>
+  </dependency>
+  <dependency>
+    <groupId>org.junit.vintage</groupId>
+    <artifactId>junit-vintage-engine</artifactId>
+    <scope>test</scope>
+  </dependency>
+</dependencies>
 ----
 
-The behavior of TestNG in this case is similar to JUnit depending on the JUnit version found on the class path:
+For JUnit 5 tests, use `org.junit.jupiter:junit-jupiter` instead of `junit-vintage-engine`.
 
-* JUnit 3:
-** All methods starting with test* in your classes will be run
-** If there is a method `setUp()` on your test class, it will be invoked before every test method
-** If there is a method `tearDown()` on your test class, it will be invoked before after every test method
-** If your test class contains a method `suite()`, all the tests returned by this method will be invoked
-* JUnit 4:
-** TestNG will use the `org.junit.runner.JUnitCore` runner to run your tests
-
+To move JUnit tests to TestNG, see xref:migrating_from_junit.adoc[Migrating from JUnit].
