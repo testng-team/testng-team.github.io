@@ -299,6 +299,8 @@ mvn org.openrewrite.maven:rewrite-maven-plugin:run \
 . Read the changes, and run your tests.
 . Change the calls to `AssertJUnit` and `FileAssert` by hand. The recipe does not change them.
 
+NOTE: This recipe is not under an open source license. It has the https://docs.moderne.io/licensing/moderne-source-available-license[Moderne Source Available License], which limits what you can do with it. Read the license before you run the recipe. It applies to the recipe, and your tests do not depend on the recipe.
+
 The https://github.com/testng-team/testng-asserts/blob/main/docs/MIGRATING_ASSERTIONS.md[assertion migration guide] has the setup for Gradle, and a table for the changes by hand.
 
 [#testng8-asserts-transition]
