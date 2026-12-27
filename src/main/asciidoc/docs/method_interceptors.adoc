@@ -32,11 +32,12 @@ NOTE: The Javadoc of `IMethodInterceptor` before TestNG 7.13.0 says that the lis
 
 You pass your interceptor to TestNG as a listener. For example:
 
-[source, bash]
-
+[source,shell]
 ----
-java -classpath "testng-jdk15.jar:test/build" org.testng.TestNG -listener test.methodinterceptors.NullMethodInterceptor
-   -testclass test.methodinterceptors.FooTest
+# TestNG 8, with testng-cli and its dependencies in the class path
+java -cp "$CLASSPATH" org.testng.cli.jcommander.JCommanderCliRunner -listener test.methodinterceptors.NullMethodInterceptor -testclass test.methodinterceptors.FooTest
+# TestNG 7
+java -cp "$CLASSPATH" org.testng.TestNG -listener test.methodinterceptors.NullMethodInterceptor -testclass test.methodinterceptors.FooTest
 ----
 
 For the equivalent ant syntax, see the listeners attribute in the https://testng.org/testng-ant[ant documentation].
