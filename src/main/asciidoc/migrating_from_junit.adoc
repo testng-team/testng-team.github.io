@@ -20,7 +20,7 @@ import static org.testng.AssertJUnit.*;
 
 === Running JUnit Tests
 
-TestNG no longer runs JUnit tests: TestNG 7.10.0 removed the JUnit mode and the "mixed" mode. You can still convert your tests step by step. Run both frameworks in the same build on the JUnit Platform, as xref:junit_tests.adoc#_junit_tests[JUnit tests] shows, and convert the classes one after the other.
+TestNG no longer runs JUnit tests: TestNG 7.10.0 removed the JUnit mode and the "mixed" mode. You can still convert your tests step by step. Run both frameworks in the same build on the JUnit Platform, as xref:junit_tests.adoc#_junit_tests[JUnit tests] shows, and convert the classes one after the other. This solution does not support `testng.xml` files.
 
 === Related reading
 
