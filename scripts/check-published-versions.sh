@@ -1,8 +1,17 @@
 #!/usr/bin/env bash
 # Fails if the TestNG 8 migration guide names a version that is not on Maven Central.
-# The deployment runs it first, so the site never shows a command that cannot work yet.
-# Usage: scripts/check-published-versions.sh
+# Each pull request runs it with --strict, and the deployment runs it again as a second guard.
+# Usage: scripts/check-published-versions.sh [--strict]
+#   --strict  also fails when Maven Central gives no answer, such as a 429 for too many requests.
+#             Without it, the script only warns, so that Maven Central cannot block the site.
 set -euo pipefail
+
+strict=0
+case ${1:-} in
+  '') ;;
+  --strict) strict=1 ;;
+  *) echo "Unknown option: $1" >&2; exit 2 ;;
+esac
 
 cd "$(dirname "$0")/.."
 docs=src/main/asciidoc
@@ -39,8 +48,14 @@ check() {
         echo "::error::org.testng:$artifact:$version is not on Maven Central"
         missing=1
         ;;
-      # Such as 429, when Maven Central gets too many requests. That must not block the site.
-      *) echo "::warning::No answer for org.testng:$artifact:$version (HTTP $status), not checked" ;;
+      *)
+        if ((strict)); then
+          echo "::error::No answer for org.testng:$artifact:$version (HTTP $status), run the check again"
+          missing=1
+        else
+          echo "::warning::No answer for org.testng:$artifact:$version (HTTP $status), not checked"
+        fi
+        ;;
     esac
   done
 }

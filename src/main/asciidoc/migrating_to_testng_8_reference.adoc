@@ -3,19 +3,6 @@
 // Keep this version equal to the one in migrating_to_testng_8.adoc.
 :testng8-version: 8.0.0-beta1
 
-// On a phone, long code in a table cell is smaller and wraps, so that the tables stay inside the page.
-// Asciidoctor removes the background of code that is alone in a cell. Put it back, so that all code looks the same.
-// The style is here because the standalone pages do not read the docinfo files.
-++++
-<style>
-p.tableblock > code:only-child { background: #f7f7f8; padding: .1em .5ex }
-@media screen and (max-width: 767px) {
-  td.tableblock, th.tableblock { padding: .4em }
-  td.tableblock code, p.tableblock > code:only-child { overflow-wrap: anywhere; font-size: .75em; padding: 0 }
-}
-</style>
-++++
-
 This page completes the link:migrating_to_testng_8.html[guide to migrate from TestNG 7 to TestNG 8]. Most test projects do not need it. Read it if your project starts TestNG from code, has its own listeners, reporters or tools, or runs in an OSGi framework.
 
 [#testng8-api]

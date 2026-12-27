@@ -9,19 +9,6 @@
 :testng-asserts1-version: 1.0.1
 :testng-asserts2-version: 2.0.0
 
-// On a phone, long code in a table cell is smaller and wraps, so that the tables stay inside the page.
-// Asciidoctor removes the background of code that is alone in a cell. Put it back, so that all code looks the same.
-// The style is here because the standalone pages do not read the docinfo files.
-++++
-<style>
-p.tableblock > code:only-child { background: #f7f7f8; padding: .1em .5ex }
-@media screen and (max-width: 767px) {
-  td.tableblock, th.tableblock { padding: .4em }
-  td.tableblock code, p.tableblock > code:only-child { overflow-wrap: anywhere; font-size: .75em; padding: 0 }
-}
-</style>
-++++
-
 This guide explains how to migrate an existing project from TestNG 7 to TestNG 8. Start with the <<testng8-quick-start,quick start>>. Then read only the sections that apply to your project.
 
 WARNING: `{testng8-version}` is a *pre-release*. Use it to try the upgrade and to report problems, not in production. TestNG 8.0.0 is not released yet, and TestNG 8 and this guide can still change. If you find a problem, please https://github.com/testng-team/testng/issues[report it].
@@ -72,6 +59,10 @@ plugins {
     id("org.openrewrite.rewrite") version "7.39.0"
 }
 
+repositories {
+    mavenCentral()
+}
+
 dependencies {
     rewrite("org.testng:testng-rewrite:{testng8-version}")
 }
@@ -86,7 +77,7 @@ rewrite {
 ----
 ./gradlew rewriteRun --no-parallel
 ----
-. Remove the plugin and the recipe from your build after the upgrade.
+. Remove the plugin and the recipe from your build after the upgrade. Also remove `repositories` if you added it.
 
 If Gradle runs out of memory, set `org.gradle.jvmargs=-Xmx3g` in `gradle.properties`.
 

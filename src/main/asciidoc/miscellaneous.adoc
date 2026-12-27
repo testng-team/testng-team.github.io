@@ -4,75 +4,76 @@
 
 Here are several articles and presentations about TestNG (English, French, German).
 
+NOTE: This list is historical reading, not a guide to the current version. Most of these articles are more than 10 years old, and some describe features and integrations that no longer exist. For example, TestNG no longer runs JUnit tests or JUnit extensions. To use TestNG today, read the xref:documentation.adoc[documentation]. A link marked _archived_ goes to a copy on archive.org.
+
 Cédric Beust, who created TestNG, wrote 82 articles about its design and its releases from 2004 to 2012. This site keeps a copy of them: link:blog/index.html[Cédric Beust's TestNG articles].
 
 ==== English
 
 * https://www.slideshare.net/LevonApreyan/testng-framework-72078619[TestNG presentation (Levon Apreyan, February 2017)]
-* https://web.archive.org/web/20131102213208/https://blogs.atlassian.com/2013/02/testng-plus-junit-bamboo/[How I Learned to Stop Worrying and Love TestNG (March 2013)]
+* https://web.archive.org/web/20131102213208/https://blogs.atlassian.com/2013/02/testng-plus-junit-bamboo/[How I Learned to Stop Worrying and Love TestNG (March 2013)] (archived)
 * https://blog.codepipes.com/testing/spock-for-java.html[Using Spock to test Groovy AND Java applications (March 2013)]
 * https://www.asjava.com/testng/testng-tutorials/[TestNG tutorials (Jammy Chen)]
 * https://kaczanowscy.pl/tomek/2012-04/why-testng-and-not-junit[Why TestNG and not JUnit? (Tomek Kaczanowski)]
-* https://web.archive.org/web/20240808230300/http://www.randomsync.net/2012/02/excel-testng-driving-testng-tests.html[TestNG and Excel]
-* https://web.archive.org/web/20130702055926/https://www.opengamma.com/blog/2011/04/04/converting-opengamma-junit-testng[Converting a large codebase from JUnit 4 to TestNG]
-* https://web.archive.org/web/20150331021211/https://seleniumexamples.com/blog/guide/using-soft-assertions-in-testng/[Using soft assertions with TestNG]
+* https://web.archive.org/web/20240808230300/http://www.randomsync.net/2012/02/excel-testng-driving-testng-tests.html[TestNG and Excel] (archived)
+* https://web.archive.org/web/20130702055926/https://www.opengamma.com/blog/2011/04/04/converting-opengamma-junit-testng[Converting a large codebase from JUnit 4 to TestNG] (archived)
+* https://web.archive.org/web/20150331021211/https://seleniumexamples.com/blog/guide/using-soft-assertions-in-testng/[Using soft assertions with TestNG] (archived)
 * https://kaczanowscy.pl/tomek/2011-02/visualization-dependent-test-methods[Visualizing live dependencies (Tomek Kaczanowski)]
-* https://web.archive.org/web/20180814022532/http://lysergicjava.com/index.php/2010/10/18/feeding-testng-data-providers-stupid-testng-tricks-volume-1/[Passing parameters to @DataProviders.]
+* https://web.archive.org/web/20180814022532/http://lysergicjava.com/index.php/2010/10/18/feeding-testng-data-providers-stupid-testng-tricks-volume-1/[Passing parameters to @DataProviders.] (archived)
 * https://barisergun.blogspot.com/2010/09/integrated-mockito-testng-and-emma-on.html[TestNG, Emma and Mockito]
-* https://web.archive.org/web/20101219010314/http://www.dotneter.org/2010/09/data-driven-testing-using-selenium-testng-part-1-of-4.html[Data-driven testing using Selenium and TestNG (video)]
-* https://web.archive.org/web/20171009105127/http://blog.meesqa.com/2010/09/11/combine-multiple-testng-resultsxml-files-into-a-single-xml-file/[Combining multiple testng-results.xml file into a single file]
-* https://web.archive.org/web/20230108033405/https://blog.jayway.com/2009/12/14/powermock-testng-true/[TestNG + PowerMock + Mockito]
-* https://web.archive.org/web/20160824125520/http://maxheapsize.com/2009/09/23/test-jboss-rules-5-with-testng/[TestNG and Drools]
+* https://web.archive.org/web/20101219010314/http://www.dotneter.org/2010/09/data-driven-testing-using-selenium-testng-part-1-of-4.html[Data-driven testing using Selenium and TestNG (video)] (archived)
+* https://web.archive.org/web/20171009105127/http://blog.meesqa.com/2010/09/11/combine-multiple-testng-resultsxml-files-into-a-single-xml-file/[Combining multiple testng-results.xml file into a single file] (archived)
+* https://web.archive.org/web/20230108033405/https://blog.jayway.com/2009/12/14/powermock-testng-true/[TestNG + PowerMock + Mockito] (archived)
+* https://web.archive.org/web/20160824125520/http://maxheapsize.com/2009/09/23/test-jboss-rules-5-with-testng/[TestNG and Drools] (archived)
 * https://functionaltestautomation.blogspot.com/2009/10/dataprovider-data-driven-testing-with.html[Data Driven Testing with Selenium and TestNG]
-* https://web.archive.org/web/20111012061619/http://www.margelatu.org/2009/06/25/java-code-coverage-reports-in-eclipse/[Code coverage with Emma and TestNG]
+* https://web.archive.org/web/20111012061619/http://www.margelatu.org/2009/06/25/java-code-coverage-reports-in-eclipse/[Code coverage with Emma and TestNG] (archived)
 * https://www.mkyong.com/unittest/junit-4-vs-testng-comparison/[Comparison between JUnit 4 and TestNG]
-* https://web.archive.org/web/20120229102945/https://michaelminella.com/testing/unit-testing-with-testng-and-jmockit.html[Unit testing with TestNG and JMockit (part 1)]
-* https://web.archive.org/web/20130502063206/https://michaelminella.com/testing/unit-testing-with-testng-and-jmockit-part-2.html[Unit testing with TestNG and JMockit (part 2)]
-* https://web.archive.org/web/20101128114816/http://techbookreport.com/tbr0332.html[Review of the book]
-* https://web.archive.org/web/20061026022906/http://thediscoblog.com/2006/10/05/testng-is-so-groovy/[TestNG and Groovy (Andrew Glover, October 2006)]
-* https://web.archive.org/web/20070817163259/http://www.ibm.com/developerworks/java/library/j-cq08296/[In pursuit of code quality (Andrew Glover, August 2006)]
-* https://web.archive.org/web/20070528172651/http://membres.lycos.fr/testng/[TestNG Tutorial (Claude Quezel, March 2006)]
-* https://web.archive.org/web/20060701130214/http://stripes.mc4j.org/confluence/display/stripes/Unit+Testing[TestNG and Stripes (Tim Fennel, April 2006)]
-* https://web.archive.org/web/20061119132142/http://www.testearly.com/2006/04/03/rerunning-of-failed-tests/[Rerunning failed tests (Andrew Glover, April 2006)]
-* https://web.archive.org/web/20060705235620/http://howardlewisship.com/tapestry-javaforge/tapestry-testng/[Tapestry and TestNG (Howard Lewis-Ship, April 2006)]
-* https://web.archive.org/web/20060618061810/http://thediscoblog.com/2006/03/27/using-junit-extensions-in-testng/[Using JUnit extensions in TestNG (Andrew Glover, March 2006)]
-* https://web.archive.org/web/20071014182000/http://www-128.ibm.com/developerworks/forums/dw_thread.jsp?forum=812&thread=110765&cat=10[Code coverage of TestNG tests with Cobertura (Andrew Glover, March 2006)]
+* https://web.archive.org/web/20120229102945/https://michaelminella.com/testing/unit-testing-with-testng-and-jmockit.html[Unit testing with TestNG and JMockit (part 1)] (archived)
+* https://web.archive.org/web/20130502063206/https://michaelminella.com/testing/unit-testing-with-testng-and-jmockit-part-2.html[Unit testing with TestNG and JMockit (part 2)] (archived)
+* https://web.archive.org/web/20101128114816/http://techbookreport.com/tbr0332.html[Review of the book] (archived)
+* https://web.archive.org/web/20061026022906/http://thediscoblog.com/2006/10/05/testng-is-so-groovy/[TestNG and Groovy (Andrew Glover, October 2006)] (archived)
+* https://web.archive.org/web/20070817163259/http://www.ibm.com/developerworks/java/library/j-cq08296/[In pursuit of code quality (Andrew Glover, August 2006)] (archived)
+* https://web.archive.org/web/20070528172651/http://membres.lycos.fr/testng/[TestNG Tutorial (Claude Quezel, March 2006)] (archived)
+* https://web.archive.org/web/20060701130214/http://stripes.mc4j.org/confluence/display/stripes/Unit+Testing[TestNG and Stripes (Tim Fennel, April 2006)] (archived)
+* https://web.archive.org/web/20061119132142/http://www.testearly.com/2006/04/03/rerunning-of-failed-tests/[Rerunning failed tests (Andrew Glover, April 2006)] (archived)
+* https://web.archive.org/web/20060705235620/http://howardlewisship.com/tapestry-javaforge/tapestry-testng/[Tapestry and TestNG (Howard Lewis-Ship, April 2006)] (archived)
+* https://web.archive.org/web/20060618061810/http://thediscoblog.com/2006/03/27/using-junit-extensions-in-testng/[Using JUnit extensions in TestNG (Andrew Glover, March 2006)] (archived)
+* https://web.archive.org/web/20071014182000/http://www-128.ibm.com/developerworks/forums/dw_thread.jsp?forum=812&thread=110765&cat=10[Code coverage of TestNG tests with Cobertura (Andrew Glover, March 2006)] (archived)
 * https://beust.com/posts/statistical-testing/[Statistical Testing (Cédric Beust, February 2006)]
-* https://web.archive.org/web/20060623113846/http://bill.dudney.net/roller/page/bill?entry=testng_is_a_leap_beyond[TestNG and JUnit (Bill Dudney, February 2006)]
+* https://web.archive.org/web/20060623113846/http://bill.dudney.net/roller/page/bill?entry=testng_is_a_leap_beyond[TestNG and JUnit (Bill Dudney, February 2006)] (archived)
 * https://beust.com/posts/distributed-testng/[Distributed TestNG (Cédric Beust, February 2006)]
-* https://web.archive.org/web/20060624080241/http://erik.thauvin.net/blog/news.jsp?date=2006-01-29#418[Testing private methods (Erik Thauvin, January 2006)]
+* https://web.archive.org/web/20060624080241/http://erik.thauvin.net/blog/news.jsp?date=2006-01-29#418[Testing private methods (Erik Thauvin, January 2006)] (archived)
 * https://in.relation.to/2005/11/25/testing-ejb-3-apps-with-test-ng/[Testing EJB3 with TestNG (Christian Bauer, November 2005)]
-* https://web.archive.org/web/20060620150649/http://www.vanwardtechnologies.com/cedricb01.php[Vanward Technologies interview (October 2005)]
-* https://web.archive.org/web/20090627104918/http://www.realsolve.co.uk/site/tech/blog.php?name=philzoio&mydate=20050826[Using JUnit libraries with TestNG (Phil Zoio, August 2005)]
-* https://web.archive.org/web/20060217145944/http://jyperion.org/articles/testng/testng.htm[Introducing TestNG (Thierry Janaudy, August 2005)]
-* https://web.archive.org/web/20051205235628/http://www.theserverside.com/news/thread.tss?thread_id=35737[Migrating to TestNG (TheServerSide, August 2005)]
-* https://web.archive.org/web/20061027170843/http://groups-beta.google.com/group/comp.lang.ruby/browse_thread/thread/3a0952199bb1bc1d/8a4a6d7931c039ce?[TestNG and Ruby (August 2005)]
-* https://web.archive.org/web/20060819205732/http://kevin.oneill.id.au/2005/04/06/testng[TestNG review (April 2005)]
-* https://web.archive.org/web/20061208093455/http://www.javaworld.com/javaworld/jw-04-2005/jw-0404-testng_p.html[JavaWorld (April 2005)]
-* https://web.archive.org/web/20060623082139/http://pcal.net/blog/archives/2005/03/a_great_new_ide.html[Solving the JUnit dependency problem (March 2005)]
+* https://web.archive.org/web/20060620150649/http://www.vanwardtechnologies.com/cedricb01.php[Vanward Technologies interview (October 2005)] (archived)
+* https://web.archive.org/web/20090627104918/http://www.realsolve.co.uk/site/tech/blog.php?name=philzoio&mydate=20050826[Using JUnit libraries with TestNG (Phil Zoio, August 2005)] (archived)
+* https://web.archive.org/web/20060217145944/http://jyperion.org/articles/testng/testng.htm[Introducing TestNG (Thierry Janaudy, August 2005)] (archived)
+* https://web.archive.org/web/20051205235628/http://www.theserverside.com/news/thread.tss?thread_id=35737[Migrating to TestNG (TheServerSide, August 2005)] (archived)
+* https://web.archive.org/web/20061027170843/http://groups-beta.google.com/group/comp.lang.ruby/browse_thread/thread/3a0952199bb1bc1d/8a4a6d7931c039ce?[TestNG and Ruby (August 2005)] (archived)
+* https://web.archive.org/web/20060819205732/http://kevin.oneill.id.au/2005/04/06/testng[TestNG review (April 2005)] (archived)
+* https://web.archive.org/web/20061208093455/http://www.javaworld.com/javaworld/jw-04-2005/jw-0404-testng_p.html[JavaWorld (April 2005)] (archived)
+* https://web.archive.org/web/20060623082139/http://pcal.net/blog/archives/2005/03/a_great_new_ide.html[Solving the JUnit dependency problem (March 2005)] (archived)
 * https://beust.com/posts/are-dependent-test-methods-really-evil/[Are dependent test methods really evil?  (March 2005)]
 * https://beust.com/posts/the-call-super-anti-pattern/[The "call super" anti-pattern (March 2005)]
 * https://beust.com/posts/testing-asynchronous-code/[Testing asynchronous code with TestNG (February 2005)]
-* https://web.archive.org/web/20050312022044/http://www-106.ibm.com/developerworks/java/library/j-testng/[Making Testing a Breeze with TestNG (DeveloperWorks, January 2005) (also in Chinese)]
-* https://web.archive.org/web/20050424101751/http://www.theserverside.com/news/thread.tss?thread_id=31214[TestNG:  Catch the Testing Fever (TheServerSide, January 2005)]
+* https://web.archive.org/web/20050312022044/http://www-106.ibm.com/developerworks/java/library/j-testng/[Making Testing a Breeze with TestNG (DeveloperWorks, January 2005) (also in Chinese)] (archived)
+* https://web.archive.org/web/20050424101751/http://www.theserverside.com/news/thread.tss?thread_id=31214[TestNG:  Catch the Testing Fever (TheServerSide, January 2005)] (archived)
 * https://beust.com/posts/xml-is-not-human-editable/[Why use XML to configure tests?  (January 2005)]
-* https://web.archive.org/web/20050902131547/http://www.javapolis.com/confluence/display/JP04/Beyond+JUnit+,+introducing+TestNG,+the+next+generation+in+testing[TestNG:  Beyond JUnit (Presentation at JavaPolis, Belgium, December 2004)]
-* https://web.archive.org/web/20060813103041/http://www.theserverside.com/news/thread.tss?thread_id=30394[Announcing TestNG 2.0 (TheServerSide, December 2004)]
-* https://web.archive.org/web/20060225112823/http://www.javalobby.org/articles/testng/[TestNG:  Catching the TestNG fever (JavaLobby, December 2004)]
+* https://web.archive.org/web/20050902131547/http://www.javapolis.com/confluence/display/JP04/Beyond+JUnit+,+introducing+TestNG,+the+next+generation+in+testing[TestNG:  Beyond JUnit (Presentation at JavaPolis, Belgium, December 2004)] (archived)
+* https://web.archive.org/web/20060813103041/http://www.theserverside.com/news/thread.tss?thread_id=30394[Announcing TestNG 2.0 (TheServerSide, December 2004)] (archived)
+* https://web.archive.org/web/20060225112823/http://www.javalobby.org/articles/testng/[TestNG:  Catching the TestNG fever (JavaLobby, December 2004)] (archived)
 * https://beust.com/posts/using-annotation-inheritance-for-testing/[Using inheritance of annotations for flexible testing (August 2004)]
 * https://beust.com/posts/more-on-junit-and-multiple-instantiations/[Multiple instantiations of tests (August 2004)]
-* https://web.archive.org/web/20051120121646/http://www.theserverside.com/blogs/showblog.tss?id=Unitized[Don't get unitized (July 2004)]
-* https://web.archive.org/web/20040606131821/http://www.theserverside.com/news/thread.tss?thread_id=25568[TestNG:  Testing, the Next Generation (TheServerSide, April 2004)]
+* https://web.archive.org/web/20051120121646/http://www.theserverside.com/blogs/showblog.tss?id=Unitized[Don't get unitized (July 2004)] (archived)
+* https://web.archive.org/web/20040606131821/http://www.theserverside.com/news/thread.tss?thread_id=25568[TestNG:  Testing, the Next Generation (TheServerSide, April 2004)] (archived)
 * https://rationaleemotions.com/tags/TestNG[TestNG features explained via use-cases]
 
 ==== French
 
-* https://web.archive.org/web/20071014062635/http://spalud.info/testng/[Le framework TestNG] (Sébastien Palud, April 2006)
+* https://web.archive.org/web/20071014062635/http://spalud.info/testng/[Le framework TestNG] (Sébastien Palud, April 2006) (archived)
 
 ==== German
 
-* https://web.archive.org/web/20061112170341/http://www.qaware.de/downloads/to1-adersberger.pdf[Comparison TestNG / JUnit 4] (Josef Adersberger, May 2006, PDF)
-
+* https://web.archive.org/web/20061112170341/http://www.qaware.de/downloads/to1-adersberger.pdf[Comparison TestNG / JUnit 4] (Josef Adersberger, May 2006, PDF) (archived)
 === CONTRIBUTORS
 
 TestNG has received a lot of help from various people throughout its existence.
