@@ -261,7 +261,7 @@ We have not checked IntelliJ IDEA and Eclipse yet. Follow https://github.com/tes
 [#testng8-asserts]
 === Assertions
 
-The TestNG assertions are deprecated in all versions of TestNG. We recommend a dedicated assertion library, such as https://assertj.github.io/doc/[AssertJ].
+The TestNG assertion library is now deprecated. We recommend a dedicated assertion library, such as https://assertj.github.io/doc/[AssertJ].
 
 TestNG 8 moves the assertion classes out of `testng.jar`. If your tests use them and you change only the version, the compiler reports `cannot find symbol` for `org.testng.Assert`. To fix this error, choose one of these solutions:
 
@@ -331,11 +331,11 @@ You need `testng-asserts` 2.0 only if both of these points are true:
 * Your tests are in a named Java module that requires `org.testng`.
 * These tests still use the TestNG assertions.
 
-`testng-asserts` 2.0 moves the assertion classes to the package `org.testng.asserts`, where they stay deprecated. It is not released yet:
+`testng-asserts` 2.0 moves `Assert`, `AssertJUnit` and `FileAssert` from the package `org.testng` to `org.testng.asserts`. `SoftAssert` is already in `org.testng.asserts`. Version 2.0 is not released yet. To use it:
 
 . Add the <<testng8-prerelease,snapshot repository>>.
 . Add the dependency `org.testng:testng-asserts:{testng-asserts2-version}`.
-. Change the imports from `org.testng` to `org.testng.asserts`. If you want to use the OpenRewrite recipe, run it first, because it looks for `org.testng.Assert`.
+. Change the imports of `Assert`, `AssertJUnit` and `FileAssert` to `org.testng.asserts`. Keep the other imports of `org.testng`, such as the annotations. If you want to use the OpenRewrite recipe, run it first, because it looks for `org.testng.Assert`.
 . Add `requires org.testng.asserts` to your `module-info.java`.
 
 The https://github.com/testng-team/testng-asserts#migration[`testng-asserts` migration notes] have the details.
@@ -654,10 +654,15 @@ Object[] parameters = method.getFactoryMethodParamsInfo().getParameters();
 int firstOfTheCall = method.getFactoryMethodParamsInfo().getIndex();
 
 // After
-Optional<IFactoryInstance> instance = method.getFactoryInstance(); // empty without a factory
+Optional<IFactoryInstance> instance = method.getFactoryInstance(); // can be empty
 Object[] parameters = instance.map(IFactoryInstance::getParameters).orElse(new Object[0]);
 int position = instance.map(IFactoryInstance::getIndex).orElse(-1);
 ----
+
+The result of `getFactoryInstance()` is empty in two cases:
+
+* No factory created the instance.
+* A factory method returned the instance in an `IInstanceInfo`. So an empty result does not always mean that there is no factory.
 
 If your code uses the old index to group the instances of one factory call, change that code. TestNG 8 has no public replacement for that number.
 
