@@ -7,7 +7,7 @@
 :testng8-version: 8.0.0-beta1
 :testng8-snapshot-version: 8.0.0-SNAPSHOT
 :testng-asserts1-version: 1.0.1
-:testng-asserts2-version: 2.0.0-SNAPSHOT
+:testng-asserts2-version: 2.0.0
 
 This guide explains how to migrate an existing project from TestNG 7 to TestNG 8. Start with the <<testng8-quick-start,quick start>>. Then read only the sections that apply to your project.
 
@@ -352,19 +352,42 @@ Keep the version in your build, even if you use the BOM. A later BOM can set `te
 A library can use the TestNG assertions without declaring `testng-asserts`. Then the tests fail with `NoClassDefFoundError: org/testng/Assert`. To fix this error, add `testng-asserts` {testng-asserts1-version} to your project. For example, `org.reactivestreams:reactive-streams-tck` 1.0.4 needs it.
 
 [#testng8-asserts-2]
-==== Using the old assertions in a named module
+==== Using testng-asserts 2.0
 
-You need `testng-asserts` 2.0 only if both of these points are true:
+`testng-asserts` 2.0 is the version line for TestNG 8. To choose a version, first decide if you can change the imports of all your assertions together:
 
-* Your tests are in a named Java module that requires `org.testng`.
-* These tests still use the TestNG assertions.
+[cols="3,3,1,2",options="header"]
+|===
+|Your choice |Import, for example |Version |Where it runs
 
-`testng-asserts` 2.0 moves `Assert`, `AssertJUnit` and `FileAssert` from the package `org.testng` to `org.testng.asserts`. `SoftAssert` is already in `org.testng.asserts`. Version 2.0 is not released yet. To use it:
+|*Compatibility:* keep the imports
+|`org.testng.Assert`
+|{testng-asserts1-version}
+|Class path only
 
-. Add the <<testng8-prerelease,snapshot repository>>.
+|*Migration:* change the imports
+|`org.testng.asserts.Assert`
+|{testng-asserts2-version}
+|Class path and module path
+|===
+
+Two constraints can decide for you:
+
+* If your tests are in a named Java module that requires `org.testng`, you need version {testng-asserts2-version}.
+* If you use a library that calls `org.testng.Assert`, such as `reactive-streams-tck`, you need version {testng-asserts1-version}.
+
+A build gets only one of the two versions, because they have the same Maven coordinates. Code that needs the other version fails with a `NoClassDefFoundError`. If both constraints apply, run the tests on the class path with version {testng-asserts1-version}.
+
+`testng-asserts` 2.0 moves `Assert`, `AssertJUnit` and `FileAssert` from the package `org.testng` to `org.testng.asserts`. `SoftAssert` is already in `org.testng.asserts`. To move to version 2.0:
+
 . Add the dependency `org.testng:testng-asserts:{testng-asserts2-version}`.
 . Change the imports of `Assert`, `AssertJUnit` and `FileAssert` to `org.testng.asserts`. Keep the other imports of `org.testng`, such as the annotations. If you want to use the OpenRewrite recipe, run it first, because it looks for `org.testng.Assert`.
-. Add `requires org.testng.asserts` to your `module-info.java`.
+. If your tests have a `module-info.java`, add `requires org.testng.asserts` to it.
+
+Two other changes can make a test fail:
+
+* `SoftAssert.assertAll()` and `assertEquals` on two strings have new failure messages. Check the code that reads these messages.
+* `assertNotEquals` on two collections now compares their size and the order of their elements, as `assertEquals` does. A `List` and a `Set` with the same elements in the same order are equal, so `assertNotEquals` now fails.
 
 The https://github.com/testng-team/testng-asserts#migration[`testng-asserts` migration notes] have the details.
 

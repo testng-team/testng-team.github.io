@@ -58,10 +58,13 @@ WARNING: The TestNG assertion library is now deprecated. Do not use it in new te
 |None. The assertions are in `org.testng:testng`.
 
 |8
-|`org.testng:testng-asserts`, version 1.0.1. The imports are the same as in TestNG 7. The xref:migrating_to_testng_8.adoc#testng8-asserts-transition[migration guide] shows how to add it with Maven and Gradle.
+a|`org.testng:testng-asserts`, in one of these versions:
+
+* 1.0.1 has the same imports as TestNG 7. The xref:migrating_to_testng_8.adoc#testng8-asserts-transition[migration guide] shows how to add it with Maven and Gradle.
+* 2.0.0 also works on the module path, but `Assert`, `AssertJUnit` and `FileAssert` are in the package `org.testng.asserts`. See xref:migrating_to_testng_8.adoc#testng8-asserts-2[Using testng-asserts 2.0].
 |===
 
-`testng-asserts` has its own version number and its own https://github.com/testng-team/testng-asserts[repository]. It has these classes:
+`testng-asserts` has its own version number and its own https://github.com/testng-team/testng-asserts[repository]. It has these classes, with their packages in TestNG 7 and in `testng-asserts` 1.0.1:
 
 [cols="2,3",options="header"]
 |===
@@ -125,7 +128,9 @@ public class UserTest {
 }
 ----
 
-The error has both failures:
+The error has both failures. Its text depends on the version of the library, so do not write code that reads it.
+
+With TestNG 7 and `testng-asserts` 1.0.1:
 
 [source,text]
 ----
@@ -135,7 +140,35 @@ java.lang.AssertionError: The following asserts failed:
 Expecting value to be true but was false
 ----
 
-`assertAll(String)` replaces the first line with your own text.
+`assertAll("User checks")` replaces the first line, `The following asserts failed:`, with `User checks`.
+
+With `testng-asserts` 2.0, which uses the soft assertions of AssertJ:
+
+[source,text]
+----
+org.assertj.core.error.AssertJMultipleFailuresError:
+Multiple Failures (2 failures)
+-- failure 1 --
+[name]
+expected: "Bob"
+ but was: "Ada"
+at Assert.assertEquals(Assert.java:674)
+-- failure 2 --
+[active]
+Expecting value to be true but was false
+at Assert.assertTrue(Assert.java:65)
+----
+
+`assertAll("User checks")` keeps this whole message, and adds `User checks` before it. It throws an `AssertionError`, whose cause is the original error of AssertJ:
+
+[source,text]
+----
+java.lang.AssertionError: User checks
+
+Multiple Failures (2 failures)
+-- failure 1 --
+...
+----
 
 Follow these rules:
 
