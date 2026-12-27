@@ -7,19 +7,6 @@
 :testng-asserts1-version: 1.0.1
 :testng-asserts2-version: 2.0.0-SNAPSHOT
 
-// On a phone, long code in a table cell is smaller and wraps, so that the tables stay inside the page.
-// Asciidoctor removes the background of code that is alone in a cell. Put it back, so that all code looks the same.
-// The style is here because the standalone pages do not read the docinfo files.
-++++
-<style>
-p.tableblock > code:only-child { background: #f7f7f8; padding: .1em .5ex }
-@media screen and (max-width: 767px) {
-  td.tableblock, th.tableblock { padding: .4em }
-  td.tableblock code, p.tableblock > code:only-child { overflow-wrap: anywhere; font-size: .75em; padding: 0 }
-}
-</style>
-++++
-
 This guide explains how to migrate an existing project from TestNG 7 to TestNG 8. Start with the <<testng8-quick-start,quick start>>. Then read only the sections that apply to your project.
 
 NOTE: TestNG 8.0.0 is not released yet, and this guide can still change. The examples use the version `{testng8-version}`, which comes from a <<testng8-prerelease,snapshot repository>>. If you find a problem in TestNG 8 or in this guide, please https://github.com/testng-team/testng/issues[report it].
