@@ -128,7 +128,9 @@ public class UserTest {
 }
 ----
 
-The error has both failures:
+The error has both failures. Its text depends on the version of the library, so do not write code that reads it.
+
+With TestNG 7 and `testng-asserts` 1.0.1:
 
 [source,text]
 ----
@@ -138,9 +140,35 @@ java.lang.AssertionError: The following asserts failed:
 Expecting value to be true but was false
 ----
 
-`assertAll(String)` replaces the first line with your own text.
+`assertAll("User checks")` replaces the first line, `The following asserts failed:`, with `User checks`.
 
-`testng-asserts` 2.0 uses the soft assertions of AssertJ, so its message is different. It starts with `Multiple Failures (2 failures)`, or with your own text, and it numbers the failures.
+With `testng-asserts` 2.0, which uses the soft assertions of AssertJ:
+
+[source,text]
+----
+org.assertj.core.error.AssertJMultipleFailuresError:
+Multiple Failures (2 failures)
+-- failure 1 --
+[name]
+expected: "Bob"
+ but was: "Ada"
+at Assert.assertEquals(Assert.java:674)
+-- failure 2 --
+[active]
+Expecting value to be true but was false
+at Assert.assertTrue(Assert.java:65)
+----
+
+`assertAll("User checks")` keeps this whole message, and adds `User checks` before it. It throws an `AssertionError`, whose cause is the original error of AssertJ:
+
+[source,text]
+----
+java.lang.AssertionError: User checks
+
+Multiple Failures (2 failures)
+-- failure 1 --
+...
+----
 
 Follow these rules:
 
