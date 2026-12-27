@@ -1,6 +1,8 @@
 == Migrating from TestNG 7 to TestNG 8
 
-// For the release of TestNG 8.0.0: change these versions, then remove the pre-release section and the note.
+// For the release of TestNG 8.0.0: change these versions. Remove the note, the quick start step about
+// the snapshot repository, the section testng8-prerelease and every link to it.
+// The site build does not fail on a broken link, so search for testng8-prerelease.
 :testng8-version: 8.0.0-SNAPSHOT
 :testng-asserts1-version: 1.0.1
 :testng-asserts2-version: 2.0.0-SNAPSHOT
@@ -500,6 +502,46 @@ open module com.example.tests {
 * With Guice 7, also install `jakarta.inject-api`.
 * With bnd and testng-asserts 1.0.1, declare `testng` before `testng-asserts` in the build. In the other order, bnd writes an import that hides the rest of `org.testng`. If a bundle uses `Assert` but not `org.testng.asserts`, also add the bundle `org.testng.asserts` to `-runrequires`.
 
+[#testng8-otr]
+=== Experimental: Open Test Reporting
+
+You do not need this module to migrate. `testng-otr` is a new experiment. Its listener writes a report in the https://github.com/ota4j-team/open-test-reporting[Open Test Reporting] (OTR) format, which does not depend on the test framework. In this report, a test that TestNG retries is one test with several attempts.
+
+WARNING: The listener, its options and its format can change or go away at any time. Do not depend on them in production.
+
+The module is not published. To try it:
+
+. Get the https://github.com/testng-team/testng[source of TestNG], and build the module with `./gradlew :testng-otr:jar`.
+. Add the jar to the class path of your tests, with `org.opentest4j.reporting:open-test-reporting-events` and `open-test-reporting-schema`, version 0.3.0.
+. Register the listener. TestNG does not add it for you:
++
+[source,xml]
+----
+<suite name="my suite">
+  <listeners>
+    <listener class-name="org.testng.otr.OpenTestReportListener"/>
+  </listeners>
+  <!-- your tests -->
+</suite>
+----
+
+Two system properties change the report:
+
+[cols="2,2,4",options="header"]
+|===
+|Property |Default |Effect
+
+|`testng.otr.file`
+|`test-output/open-test-report.xml`
+|The file to write. The listener replaces an existing file.
+
+|`testng.otr.parameters`
+|`false`
+|With `true`, the report contains the values of the test parameters. They can contain secrets.
+|===
+
+The https://github.com/testng-team/testng/blob/master/testng-otr/README.md[documentation of the module] describes the report and its known limits. Please give your feedback in https://github.com/testng-team/testng/issues/3985[issue #3985].
+
 [#testng8-api]
 === Advanced: Java API reference
 
@@ -626,7 +668,7 @@ for (ITestNGMethod method : testClass.getTestMethods()) {
 }
 ----
 
-If you only need to tell the instances apart, call `ITestNGMethod.getFactoryInstance()`. It does not create a lazy instance.
+If you only need to tell the instances apart, call `ITestNGMethod.getFactoryInstance()`. It does not create a lazy instance. Its result is empty if a factory method returned the instance in an `IInstanceInfo`. TestNG never creates these instances lazily, so you can call `getInstance()` on them.
 
 [#testng8-api-factory-index]
 ==== From `getFactoryMethodParamsInfo` to `getFactoryInstance`
