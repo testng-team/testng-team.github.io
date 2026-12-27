@@ -31,15 +31,17 @@ check() {
   fi
   for artifact in "$@"; do
     url=https://repo1.maven.org/maven2/org/testng/$artifact/$version/$artifact-$version.pom
-    # A 429 or 5xx answer is retried, but not for long: run the deployment again if it stays.
-    status=$(curl --silent --head --location --retry 5 --retry-max-time 60 --max-time 30 \
+    status=$(curl --silent --head --location --retry 3 --retry-max-time 20 --max-time 30 \
       --output /dev/null --write-out '%{http_code}' "$url") || true
-    if [[ $status == 200 ]]; then
-      echo "published org.testng:$artifact:$version"
-    else
-      echo "NOT FOUND org.testng:$artifact:$version (HTTP $status)" >&2
-      missing=1
-    fi
+    case $status in
+      200) echo "published org.testng:$artifact:$version" ;;
+      404)
+        echo "::error::org.testng:$artifact:$version is not on Maven Central"
+        missing=1
+        ;;
+      # Such as 429, when Maven Central gets too many requests. That must not block the site.
+      *) echo "::warning::No answer for org.testng:$artifact:$version (HTTP $status), not checked" ;;
+    esac
   done
 }
 

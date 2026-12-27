@@ -4,9 +4,10 @@
 // On a phone, long code in a table cell wraps, so that the tables stay inside the page.
 ++++
 <style>
+p.tableblock > code:only-child { background: #f7f7f8; padding: .1em .5ex }
 @media screen and (max-width: 767px) {
   td.tableblock, th.tableblock { padding: .4em }
-  td.tableblock code { overflow-wrap: anywhere; font-size: .75em; padding: 0 }
+  td.tableblock code, p.tableblock > code:only-child { overflow-wrap: anywhere; font-size: .75em; padding: 0 }
 }
 </style>
 ++++
