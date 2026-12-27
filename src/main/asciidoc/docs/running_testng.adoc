@@ -17,6 +17,8 @@ Assuming that you have TestNG in your class path, the simplest way to invoke Tes
 java org.testng.TestNG testng1.xml [testng2.xml testng3.xml ...]
 ----
 
+NOTE: The commands in this documentation that start `org.testng.TestNG` are for TestNG 7. With TestNG 8, add `testng-cli` and its dependencies to the class path, and use the main class `org.testng.cli.jcommander.JCommanderCliRunner`. The options do not change. See xref:migrating_to_testng_8.adoc#testng8-cli[Command line] in the migration guide.
+
 You need to specify at least one XML file describing the TestNG suite you are trying to run.
 Additionally, the following command-line switches are available:
 
