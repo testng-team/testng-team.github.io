@@ -388,7 +388,7 @@ The https://github.com/testng-team/testng-asserts#migration[`testng-asserts` mig
 
 NOTE: You need this section only if you start TestNG yourself, for example with `java`. Maven Surefire and Gradle do not use the command line of TestNG.
 
-Add `org.testng:testng-cli-jcommander` and its dependencies to the class path, and change the main class. The options and the exit codes do not change.
+Add `org.testng:testng-cli-jcommander` and its dependencies to the class path, and change the main class. The options do not change.
 
 [source,xml,subs="attributes+"]
 ----
@@ -414,7 +414,9 @@ java -cp "$CLASSPATH" org.testng.cli.jcommander.JCommanderCliRunner testng.xml
 
 If Java reports `Main method not found in class org.testng.TestNG`, your command still uses the old main class. Replace it with `org.testng.cli.jcommander.JCommanderCliRunner`.
 
-The converter between XML and YAML is now `org.testng.cli.jcommander.Converter`. It needs `testng-cli-jcommander` and `testng-yaml`.
+The new command line refuses an argument that starts with `-` and is not an option. TestNG 7 took it for a suite file. If the name of a suite file starts with `-`, write it after `--`, as in `-verbose 2 -- -suite.xml`.
+
+The converter between XML and YAML is now `org.testng.cli.jcommander.Converter`. It needs `testng-cli-jcommander` and `testng-yaml`. It refuses unknown options too, and exits with 1 when the command line is not valid. Start it in a process of its own, because it ends the JVM.
 
 [#testng8-jcommander]
 ==== JCommander 2 and JCommander 3
