@@ -1,19 +1,36 @@
 === Method Interceptors
 
-Once TestNG has calculated in what order the test methods will be invoked, these methods are split in two groups:
+A method interceptor changes the list of test methods that TestNG runs in a `<test>`. It can change their order, remove methods or add methods. To write one, implement {javadocs-base-url}/org/testng/IMethodInterceptor.html[org.testng.IMethodInterceptor].
 
-* *Methods run sequentially*. These are all the test methods that have dependencies or dependents. These methods will be run in a specific order.
-* *Methods run in no particular order*. These are all the methods that don't belong in the first category. The order in which these test methods are run is random and can vary from one run to the next (although by default, TestNG will try to group test methods by class).
+TestNG calls `intercept` before it runs the test methods. It gives the interceptor *all* the test methods that the `<test>` selects. The list also has the methods that depend on other methods, and the methods that other methods depend on. If there are several interceptors, each one gets the list that the previous one returned.
 
-In order to give you more control on the methods that belong to the second category, TestNG provides {javadocs-base-url}/org/testng/IMethodInterceptor.html[org.testng.IMethodInterceptor]
+Your `intercept` method returns the list of `IMethodInstance` to run:
 
-The list of methods passed in parameters are all the methods that can be run in any order. Your intercept method is expected to return a similar list of `IMethodInstance`, which can be either of the following:
+* TestNG does not run a method that is not in the returned list.
+* The list can be empty.
+* The list can have methods that were not in the list that you received.
 
-* The same list you received in parameter but in a different order.
-* A smaller list of `IMethodInstance` objects.
-* A bigger list of `IMethodInstance` objects.
+==== Methods with dependencies
 
-Once you have defined your interceptor, you pass it to TestNG as a listener. For example:
+A method always runs after the methods that it depends on, wherever your list puts it. `preserve-order` and `group-by-instances` can also change the order of your list. In a parallel `<test>`, methods can run at the same time.
+
+Since TestNG 7.13.0, an interceptor can read the dependencies of a method. They come from `dependsOnMethods` and `dependsOnGroups`:
+
+* `ITestNGMethod.upstreamDependencies()` gives the methods that this method must run after.
+* `ITestNGMethod.downstreamDependencies()` gives the methods that must run after this method.
+
+If both sets are empty, no dependency limits where you put the method. Before TestNG 7.13.0, both sets are always empty in an interceptor.
+
+Be careful when you remove a method that another method depends on. If the other method stays in the list, the run ends with a `TestNGException` that names the missing method or group. To avoid this error, do one of these:
+
+* Also remove the methods that depend on it.
+* Set `ignoreMissingDependencies = true` on the methods that depend on it. They then run without the missing method.
+
+NOTE: The Javadoc of `IMethodInterceptor` before TestNG 7.13.0 says that the list has only the methods that can run in any order. That was never true in TestNG 6 and 7.
+
+==== Example
+
+You pass your interceptor to TestNG as a listener. For example:
 
 [source, bash]
 
@@ -24,27 +41,24 @@ java -classpath "testng-jdk15.jar:test/build" org.testng.TestNG -listener test.m
 
 For the equivalent ant syntax, see the listeners attribute in the https://testng.org/testng-ant[ant documentation].
 
-For example, here is a Method Interceptor that will reorder the methods so that test methods that belong to the group "fast" are always run first:
+This interceptor puts the test methods of the group `fast` first. A `fast` method that depends on another method still runs after it:
 
 [source, java]
 
 ----
 public List<IMethodInstance> intercept(List<IMethodInstance> methods, ITestContext context) {
-  List<IMethodInstance> result = new ArrayList<IMethodInstance>();
-  for (IMethodInstance m : methods) {
-    Test test = m.getMethod().getConstructorOrMethod().getAnnotation(Test.class);
-    Set<String> groups = new HashSet<String>();
-    for (String group : test.groups()) {
-      groups.add(group);
-    }
+  List<IMethodInstance> fast = new ArrayList<>();
+  List<IMethodInstance> others = new ArrayList<>();
+  for (IMethodInstance method : methods) {
+    List<String> groups = Arrays.asList(method.getMethod().getGroups());
     if (groups.contains("fast")) {
-      result.add(0, m);
-    }
-    else {
-      result.add(m);
+      fast.add(method);
+    } else {
+      others.add(method);
     }
   }
-  return result;
+  fast.addAll(others);
+  return fast;
 }
 ----
 

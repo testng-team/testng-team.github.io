@@ -26,14 +26,14 @@ dependencies {
 
 ==== Snapshots
 
-TestNG automatically uploads https://oss.sonatype.org/content/repositories/snapshots/org/testng/testng/[snapshots to Sonatype] which you can access by adding the following repository:
+After each change, TestNG publishes a snapshot to the https://central.sonatype.com/repository/maven-snapshots/org/testng/testng/maven-metadata.xml[snapshot repository of Maven Central]. To use it, add this repository:
 
 [source,groovy]
 
 ----
 repositories {
     maven {
-        url 'https://oss.sonatype.org/content/repositories/snapshots'
+        url 'https://central.sonatype.com/repository/maven-snapshots/'
     }
 }
 ----
