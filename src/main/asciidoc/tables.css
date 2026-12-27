@@ -1,0 +1,18 @@
+/* The style of the tables, for all the pages. The docinfo files load it after the style of Asciidoctor. */
+
+/* Asciidoctor removes the background of code that is alone in a cell. Put it back, so that all code looks the same. */
+p.tableblock > code:only-child {
+  background: #f7f7f8;
+  padding: .1em .5ex;
+}
+
+/* Long code wraps, so that the tables stay inside the page. */
+td.tableblock code {
+  overflow-wrap: anywhere;
+}
+
+@media screen and (max-width: 767px) {
+  td.tableblock, th.tableblock {
+    padding: .4em;
+  }
+}

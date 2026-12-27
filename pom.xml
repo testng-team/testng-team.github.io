@@ -42,6 +42,8 @@
                                 <icons>font</icons>
                                 <linkcss>true</linkcss>
                                 <docinfo>shared</docinfo>
+                                <!-- The "@" lets index.adoc set its own directory. -->
+                                <docinfodir>${project.basedir}/src/main/resources/docinfos-pages@</docinfodir>
                                 <version-label>7.9.0</version-label>
                             </attributes>
                             <backend>html5</backend>
