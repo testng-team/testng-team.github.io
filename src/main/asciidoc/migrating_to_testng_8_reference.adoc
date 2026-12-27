@@ -1,7 +1,7 @@
 == TestNG 8 migration reference
 
 // Keep this version equal to the one in migrating_to_testng_8.adoc.
-:testng8-version: 8.0.0-beta1
+:testng8-version: 8.0.0-beta2
 
 This page completes the link:migrating_to_testng_8.html[guide to migrate from TestNG 7 to TestNG 8]. Most test projects do not need it. Read it if your project starts TestNG from code, has its own listeners, reporters or tools, or runs in an OSGi framework.
 
@@ -16,16 +16,16 @@ This page completes the link:migrating_to_testng_8.html[guide to migrate from Te
 |Removed |Use instead
 
 |`TestNG.main(String[])`
-|`JCommanderCliRunner.main(String[])`, in `testng-cli`
+|`JCommanderCliRunner.main(String[])`, in `testng-cli-jcommander`
 
 |`TestNG.privateMain(String[], ITestListener)`
-|`new JCommanderCliRunner().run(args, listener)`, in `testng-cli`
+|`new JCommanderCliRunner().run(args, listener)`, in `testng-cli-jcommander`
 
 |`TestNG.validateCommandLineParameters`
 |`org.testng.cli.CliConfigurer.validate`, in `testng-cli`
 
 |`org.testng.Converter`
-|`org.testng.cli.jcommander.Converter`, in `testng-cli`
+|`org.testng.cli.jcommander.Converter`, in `testng-cli-jcommander`
 
 |`IConfigurationListener2`
 |`IConfigurationListener`
@@ -203,7 +203,7 @@ Packages with `internal` in their name are not a public API, and they can change
 [#testng8-osgi]
 === OSGi
 
-* `testng-cli`, `testng-yaml` and `testng-script` are fragments of the TestNG bundle. Install them with their dependencies: the JCommander 3 bundle for the first, SnakeYAML for the second.
+* `testng-cli`, `testng-cli-jcommander`, `testng-yaml` and `testng-script` are fragments of the TestNG bundle. Install them with their dependencies: `testng-cli` and the JCommander 3 bundle for `testng-cli-jcommander`, SnakeYAML for `testng-yaml`.
 * If you still use the deprecated assertions, `testng-asserts` is the bundle `org.testng.asserts`. Install it with AssertJ and Byte Buddy.
 * Refresh the TestNG bundle after you install one of them, if the framework already resolved it.
 * With Guice 7, also install `jakarta.inject-api`.

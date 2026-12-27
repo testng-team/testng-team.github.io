@@ -62,6 +62,7 @@ check() {
 
 testng8=$(attribute "$guide" testng8-version)
 testng8_reference=$(attribute "$reference" testng8-version)
+cli_jcommander=$(attribute "$guide" testng-cli-jcommander-version)
 asserts1=$(attribute "$guide" testng-asserts1-version)
 asserts2=$(attribute "$guide" testng-asserts2-version)
 
@@ -71,6 +72,7 @@ if [[ $testng8 != "$testng8_reference" ]]; then
 fi
 
 check "$testng8" testng testng-bom testng-cli testng-yaml testng-script testng-rewrite testng-otr
+check "$cli_jcommander" testng-cli-jcommander
 check "$asserts1" testng-asserts
 check "$asserts2" testng-asserts
 exit $missing

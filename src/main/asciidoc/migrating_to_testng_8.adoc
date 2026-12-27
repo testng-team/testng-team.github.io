@@ -4,8 +4,9 @@
 // The deployment fails if a version is not on Maven Central: see scripts/check-published-versions.sh.
 // For the release of TestNG 8.0.0: also remove the warning, the section testng8-prerelease and every link to it.
 // The site build does not fail on a broken link, so search for testng8-prerelease.
-:testng8-version: 8.0.0-beta1
+:testng8-version: 8.0.0-beta2
 :testng8-snapshot-version: 8.0.0-SNAPSHOT
+:testng-cli-jcommander-version: 1.0.0-beta1
 :testng-asserts1-version: 1.0.1
 :testng-asserts2-version: 2.0.0-SNAPSHOT
 
@@ -117,7 +118,7 @@ The recipe does not change your `javax.inject` imports. If you move to <<testng8
 |<<testng8-asserts,Add `testng-asserts`, or move to AssertJ (recommended)>>
 
 |Starts TestNG with `java org.testng.TestNG`, or uses `@file` arguments
-|<<testng8-cli,Add `testng-cli` and change the main class>>
+|<<testng8-cli,Add `testng-cli-jcommander` and change the main class>>
 
 |Uses JCommander in its own code
 |<<testng8-jcommander,Declare JCommander and check its version>>
@@ -200,9 +201,13 @@ TestNG 8 moves some features from `testng.jar` to separate artifacts. Every proj
 |The deprecated assertions: `Assert`, `SoftAssert`, `AssertJUnit` and `FileAssert`. Use it only for the transition. It has its own version number.
 |AssertJ
 
+|`org.testng:testng-cli-jcommander`
+|The command line and the suite converter. It has its own version number.
+|`testng-cli`, JCommander 3
+
 |`org.testng:testng-cli`
-|The command line and the suite converter
-|JCommander 3
+|The options of the command line, without a parser. Use it alone only to write your own command line.
+|None
 
 |`org.testng:testng-yaml`
 |YAML suite files
@@ -213,7 +218,7 @@ TestNG 8 moves some features from `testng.jar` to separate artifacts. Every proj
 |None. TestNG does not include a script engine.
 
 |`org.testng:testng-bom`
-|A bill of materials (BOM), which sets the versions of these artifacts
+|A bill of materials (BOM), which sets the versions of these artifacts, except `testng-cli-jcommander`
 |None
 |===
 
@@ -257,7 +262,7 @@ dependencies {
 [#testng8-build-tools]
 === Build tools
 
-Maven Surefire and Gradle do not need `testng-cli`.
+Maven Surefire and Gradle do not need `testng-cli-jcommander`.
 
 We checked the versions in this table on 2026-12-27, on Java 21, with TestNG 8.0.0-beta1 from Maven Central. Each check ran a small project. The table shows what we checked, and it does not guarantee that every configuration of these tools works.
 
@@ -381,7 +386,23 @@ The https://github.com/testng-team/testng-asserts#migration[`testng-asserts` mig
 [#testng8-cli]
 === Command line
 
-Add `org.testng:testng-cli` and its dependencies to the class path, and change the main class. The options and the exit codes do not change.
+NOTE: You need this section only if you start TestNG yourself, for example with `java`. Maven Surefire and Gradle do not use the command line of TestNG.
+
+Add `org.testng:testng-cli-jcommander` and its dependencies to the class path, and change the main class. The options and the exit codes do not change.
+
+[source,xml,subs="attributes+"]
+----
+<dependency>
+  <groupId>org.testng</groupId>
+  <artifactId>testng-cli-jcommander</artifactId>
+  <version>{testng-cli-jcommander-version}</version>
+  <scope>test</scope>
+</dependency>
+----
+
+This artifact has its own version, which `testng-bom` does not set. It comes from the project https://github.com/testng-team/testng-cli-jcommander[testng-cli-jcommander]. The OpenRewrite recipe does not add it: it writes a `TODO TestNG 8` comment above the imports that need it.
+
+If you used TestNG 8.0.0-beta1, `testng-cli` had these classes. Replace it with `testng-cli-jcommander`, and do not mix the two versions on one class path.
 
 [source,shell]
 ----
@@ -393,20 +414,20 @@ java -cp "$CLASSPATH" org.testng.cli.jcommander.JCommanderCliRunner testng.xml
 
 If Java reports `Main method not found in class org.testng.TestNG`, your command still uses the old main class. Replace it with `org.testng.cli.jcommander.JCommanderCliRunner`.
 
-The converter between XML and YAML is now `org.testng.cli.jcommander.Converter`. It needs `testng-cli` and `testng-yaml`.
+The converter between XML and YAML is now `org.testng.cli.jcommander.Converter`. It needs `testng-cli-jcommander` and `testng-yaml`.
 
 [#testng8-jcommander]
 ==== JCommander 2 and JCommander 3
 
-`testng-cli` brings JCommander 3. JCommander 2 has the same package and the same Maven coordinates, so a class path has only one of them.
+`testng-cli-jcommander` brings JCommander 3. JCommander 2 has the same package and the same Maven coordinates, so a class path has only one of them.
 
 If your own code uses JCommander:
 
 . Declare `org.jcommander:jcommander` in your build. `org.testng:testng` no longer brings it.
-. If you also use `testng-cli`, use JCommander 3, and check that your code works with it. JCommander 3 has new rules for argument files, which can also change your own commands.
+. If you also use `testng-cli-jcommander`, use JCommander 3, and check that your code works with it. JCommander 3 has new rules for argument files, which can also change your own commands.
 . Check the version that your build selects, with `mvn dependency:tree` or `gradle dependencies`.
 
-If your code must stay on JCommander 2, run TestNG from Maven, Gradle or the Java API. They do not need `testng-cli`.
+If your code must stay on JCommander 2, run TestNG from Maven, Gradle or the Java API. They do not need `testng-cli-jcommander`.
 
 ==== Argument files
 
@@ -517,7 +538,7 @@ open module com.example.tests {
 }
 ----
 
-`jlink` accepts `testng.jar`. It refuses `testng-cli`, `testng-yaml` and `testng-script`, which are still automatic modules.
+`jlink` accepts `testng.jar`. It refuses `testng-cli`, `testng-cli-jcommander`, `testng-yaml` and `testng-script`, which are still automatic modules.
 
 [#testng8-more]
 === More details
