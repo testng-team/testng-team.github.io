@@ -1,5 +1,8 @@
 == TestNG 8 migration reference
 
+// Keep this version equal to the one in migrating_to_testng_8.adoc.
+:testng8-version: 8.0.0-beta1
+
 This page completes the link:migrating_to_testng_8.html[guide to migrate from TestNG 7 to TestNG 8]. Most test projects do not need it. Read it if your project starts TestNG from code, has its own listeners, reporters or tools, or runs in an OSGi framework.
 
 [#testng8-api]
@@ -213,10 +216,28 @@ You do not need this module to migrate. `testng-otr` is a new experiment. Its li
 
 WARNING: The listener, its options and its format can change or go away at any time. Do not depend on them in production.
 
-The module is not published. To try it:
+The module is published with TestNG 8, to collect the first feedback. It is not in the BOM. To try it:
 
-. Get the https://github.com/testng-team/testng[source of TestNG], and build the module with `./gradlew :testng-otr:jar`.
-. Add the jar to the class path of your tests, with `org.opentest4j.reporting:open-test-reporting-events` and `open-test-reporting-schema`, version 0.3.0.
+. Add the dependency to your tests, with its version.
++
+For Maven:
++
+[source,xml,subs="attributes+"]
+----
+<dependency>
+  <groupId>org.testng</groupId>
+  <artifactId>testng-otr</artifactId>
+  <version>{testng8-version}</version>
+  <scope>test</scope>
+</dependency>
+----
++
+For Gradle:
++
+[source,kotlin,subs="attributes+"]
+----
+testImplementation("org.testng:testng-otr:{testng8-version}")
+----
 . Register the listener. TestNG does not add it for you:
 +
 [source,xml]
