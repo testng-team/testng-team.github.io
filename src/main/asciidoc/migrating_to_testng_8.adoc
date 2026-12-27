@@ -90,7 +90,7 @@ If Gradle runs out of memory, set `org.gradle.jvmargs=-Xmx3g` in `gradle.propert
 
 ==== After the recipe
 
-. Read the changes.
+. Read the changes. If the version of TestNG is still the old one, look for `Failed to download` in the output, and run the recipe again. Maven Central can refuse a download when it gets too many requests.
 . Search for `TODO TestNG 8` in your code. The recipe adds this comment where TestNG 8 has no direct replacement. The link:migrating_to_testng_8_reference.html#testng8-api[API reference] explains these cases.
 . Run your tests. An assertion on an iterator, or on collections of different types, can become stricter with AssertJ and fail. Correct these assertions by hand.
 . Read the sections of this guide that <<testng8-applies,apply to your project>>. The recipe does not change a command line, for example.
@@ -266,7 +266,7 @@ dependencies {
 
 Maven Surefire and Gradle do not need `testng-cli`.
 
-We checked the versions in this table on 2026-12-26, on Java 21. TestNG was the snapshot of 2026-12-25 (commit https://github.com/testng-team/testng/commit/67a08b5[`67a08b5`]). Each check ran a small project. The table shows what we checked, and it does not guarantee that every configuration of these tools works.
+We checked the versions in this table on 2026-12-27, on Java 21, with TestNG 8.0.0-beta1 from Maven Central. Each check ran a small project. The table shows what we checked, and it does not guarantee that every configuration of these tools works.
 
 [cols="2,3,4",options="header"]
 |===
