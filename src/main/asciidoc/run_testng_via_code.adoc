@@ -87,7 +87,7 @@ int status = testng.getStatus();
 |`setTestClasses`
 
 |Run methods, by their full names
-|`setCommandLineMethods`
+|`setCommandLineMethods`. It adds a suite with these methods, and does not filter the other suites. To filter a suite, use an `IAlterSuiteListener`
 
 |Run suite files
 |`setTestSuites`
@@ -105,7 +105,7 @@ int status = testng.getStatus();
 |`addListener` for an object, `setListenerClasses` for classes
 
 |Set the threads and the failure policy
-|`setParallel`, `setThreadCount` and `setConfigFailurePolicy`
+|`setParallel`, `setThreadCount` and `setConfigFailurePolicy`. The first two do not change the suites that you give to `setXmlSuites`: set the values on each `XmlSuite`
 
 |Write the default reports
 |`setUseDefaultListeners` and `setOutputDirectory`
@@ -115,7 +115,7 @@ Do not use `CommandLineArgs` or `TestNG.configure`. They are deprecated, and Tes
 
 If your tool must accept the command line options of TestNG, add `org.testng:testng-cli` with TestNG 8. In TestNG 7.13.0, `testng.jar` has these classes. Fill a `CliOptions` object with your own parser, then call `CliConfigurer.validate` and `CliConfigurer.configure` with your `TestNG` object. These methods do not run the tests.
 
-With TestNG 8, `org.testng.xml.SuiteFileReader.read(file, false)` reads a suite file without running it and without loading the classes that it names. It also reads YAML files when `org.testng:testng-yaml` is in the class path.
+With TestNG 8.0.0-beta2 and later, `org.testng.xml.SuiteFileReader.read(file, false)` reads a suite file without running it and without loading the classes that it names. It also reads YAML files when `org.testng:testng-yaml` is in the class path.
 
 Please see the {javadocs-base-url}/org/testng/package-summary.html[JavaDocs] for the entire API.
 
