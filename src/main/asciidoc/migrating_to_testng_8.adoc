@@ -481,7 +481,7 @@ This applies to a suite that has a `<script>` tag in `<method-selectors>`.
 
 WARNING: Scripts do not run in a sandbox. Turn them on only for suites that you trust.
 
-If your launcher has several class loaders, the one that loads TestNG must also find `testng-script`. On the module path, add the modules `java.scripting` and `org.testng.script`, for example with `--add-modules java.scripting,org.testng.script`.
+If your launcher has several class loaders, the one that loads TestNG must also find `testng-script`. On the module path, you need no `--add-modules` option: TestNG finds `testng-script` and your script engine there.
 
 If the run stops with an error that names `org.testng:testng-script`, the artifact is not on the class path. Add it.
 
@@ -540,7 +540,14 @@ open module com.example.tests {
 }
 ----
 
-`jlink` accepts `testng.jar`. It refuses `testng-cli`, `testng-cli-jcommander`, `testng-yaml` and `testng-script`, which are still automatic modules.
+`testng-cli`, `testng-yaml` and `testng-script` are explicit modules too: `org.testng.cli`, `org.testng.yaml` and `org.testng.script`. TestNG finds the last two on the module path, without `--add-modules`.
+
+`testng-cli-jcommander` is still an automatic module, which cannot say that it needs `testng-cli`:
+
+* If you start its command line on the module path, add the option `--add-modules org.testng.cli`.
+* If your module requires `org.testng.cli.jcommander`, add `requires org.testng.cli` too.
+
+`jlink` accepts `testng`, `testng-cli`, `testng-yaml` and `testng-script`. It refuses every automatic module, such as `testng-cli-jcommander` and BeanShell.
 
 [#testng8-more]
 === More details

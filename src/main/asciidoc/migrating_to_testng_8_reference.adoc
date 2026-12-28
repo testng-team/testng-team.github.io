@@ -171,7 +171,11 @@ If your code uses the old index to group the instances of one factory call, chan
 
 ==== Internal packages
 
-Packages with `internal` in their name are not a public API, and they can change in any release. If your tool uses them, check these moves first. The classes keep their names:
+Packages with `internal` in their name are not a public API, and they can change in any release.
+
+If your tool reads suite files with `org.testng.xml.internal.Parser`, use the new public class `org.testng.xml.SuiteFileReader`. If your tool starts TestNG, read link:run_testng_via_code.html#_start_testng_from_an_ide_or_a_build_tool[how to start TestNG from an IDE or a build tool].
+
+If your tool uses other internal classes, check these moves first. The classes keep their names:
 
 [cols="2,2,3",options="header"]
 |===
