@@ -2,11 +2,13 @@
 
 === Using Eclipse
 
-The easiest way to convert your JUnit tests to TestNG is to use the Eclipse TestNG plug-in refactoring support. You will find a full description of its features in the https://testng.org/doc/eclipse.html#eclipse-quickfix[Eclipse section].
+The easiest way to convert your JUnit tests to TestNG is to use the Eclipse TestNG plug-in refactoring support. You will find a full description of its features in the https://testng.org/testng-eclipse/[documentation of the plug-in].
 
 === Asserts
 
-Note that the class `org.testng.Assert` uses a different argument ordering than the ones used by JUnit. If you are porting code that uses JUnit's asserts, you might want to use a static import of that class:
+We recommend a dedicated assertion library, such as https://assertj.github.io/doc/[AssertJ]. It works with JUnit and with TestNG, so you can move the assertions before or after the runner.
+
+You can also keep the calls to the JUnit 4 assertions for now, and change only the import. `org.testng.AssertJUnit` has the same argument order as `org.junit.Assert`:
 
 [source,java]
 
@@ -14,59 +16,11 @@ Note that the class `org.testng.Assert` uses a different argument ordering than 
 import static org.testng.AssertJUnit.*;
 ----
 
+`org.testng.Assert` has another order: the actual value comes first. The TestNG assertion library is now deprecated, and TestNG 8 needs an extra dependency for it. See xref:assertions.adoc#assertions[Assertions].
+
 === Running JUnit Tests
 
-TestNG can automatically recognize and run JUnit tests, so you can use TestNG as a runner for all your existing tests and write new tests using TestNG.
-
-All you have to do is to put JUnit library on the TestNG classpath, so it can find and use JUnit classes, change your test runner from JUnit to TestNG in Ant and then run TestNG in "mixed" mode. This way you can have all your tests in the same project, even in the same package, and start using TestNG. This approach also allows you to convert your existing JUnit tests to TestNG incrementally.
-
-*Example - replacing JUnit Ant task with TestNG one*
-
-JUnit version:
-
-[source, xml]
-
-----
-<junit dir="${work.dir}" errorproperty="tests.failed" failureproperty="tests.failed" fork="true">
-	<batchtest todir="${build.test.results.dir}">
-		<fileset dir="${test.src.dir}">
-			<include name="**/*Test.*"/>
-		</batchtest>
-		<classpath>
-			<path path="${run.test.classpath}"/>
-		</classpath>
-		<syspropertyset>
-			<propertyref prefix="test-sys-prop."/>
-			<mapper from="test-sys-prop.*" to="*" type="glob"/>
-		</syspropertyset>
-		<formatter type="xml"/>
-		<jvmarg value="-ea"/>
-		<jvmarg line="${run.jvmargs}"/>
-</junit>
-----
-
-TestNG version:
-
-[source, xml]
-
-----
-<taskdef name="testng" classname="org.testng.TestNGAntTask" classpath="${run.test.classpath}"/>
-<fileset id="mixed.tests" dir="${test.src.dir}">
-	<include name="**/*Test.*"/>
-</fileset>
-<testng mode="mixed" classfilesetref="mixed.tests" workingDir="${work.dir}" failureProperty="tests.failed" outputdir="${build.test.results.dir}">
-	<classpath>
-		<pathelement path="${build.test.classes.dir}"/>
-		<pathelement path="${run.test.classpath}"/>
-		<pathelement path="${junit.lib}"/>
-	</classpath>
-	<propertyset>
-		<propertyref prefix="test-sys-prop."/>
-		<mapper from="test-sys-prop.*" to="*" type="glob"/>
-	</propertyset>
-	<jvmarg line="${run.jvmargs}"/>
-</testng>
-----
+TestNG no longer runs JUnit tests: TestNG 7.10.0 removed the JUnit mode and the "mixed" mode. You can still convert your tests step by step. Run both frameworks in the same build on the JUnit Platform, as xref:junit_tests.adoc#_junit_tests[JUnit tests] shows, and convert the classes one after the other. This solution does not support `testng.xml` files.
 
 === Related reading
 

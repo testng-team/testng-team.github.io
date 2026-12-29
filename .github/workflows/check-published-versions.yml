@@ -1,0 +1,15 @@
+name: Check the published versions
+
+# For every pull request, also when its base is another pull request.
+on:
+  pull_request:
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Check that the versions of the migration guide are on Maven Central
+        run: scripts/check-published-versions.sh --strict

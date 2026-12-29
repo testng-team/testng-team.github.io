@@ -1,35 +1,108 @@
 == Migrating from TestNG 7 to TestNG 8
 
-// For the release of TestNG 8.0.0: change these versions. Remove the note, the quick start step about
-// the snapshot repository, the section testng8-prerelease and every link to it.
+// For each pre-release: change testng8-version here and in migrating_to_testng_8_reference.adoc.
+// The deployment fails if a version is not on Maven Central: see scripts/check-published-versions.sh.
+// For the release of TestNG 8.0.0: also remove the warning, the section testng8-prerelease and every link to it.
 // The site build does not fail on a broken link, so search for testng8-prerelease.
-:testng8-version: 8.0.0-SNAPSHOT
+:testng8-version: 8.0.0-beta2
+:testng8-snapshot-version: 8.0.0-SNAPSHOT
+// After the first release of testng-cli-jcommander: set its version here, and remove the note in the section testng8-cli.
+:testng-cli-jcommander-version: 1.0.0-SNAPSHOT
 :testng-asserts1-version: 1.0.1
 :testng-asserts2-version: 2.0.0-SNAPSHOT
 
 This guide explains how to migrate an existing project from TestNG 7 to TestNG 8. Start with the <<testng8-quick-start,quick start>>. Then read only the sections that apply to your project.
 
-NOTE: TestNG 8.0.0 is not released yet, and this guide can still change. The examples use the version `{testng8-version}`, which comes from a <<testng8-prerelease,snapshot repository>>. If you find a problem in TestNG 8 or in this guide, please https://github.com/testng-team/testng/issues[report it].
+WARNING: `{testng8-version}` is a *pre-release*. Use it to try the upgrade and to report problems, not in production. TestNG 8.0.0 is not released yet, and TestNG 8 and this guide can still change. If you find a problem, please https://github.com/testng-team/testng/issues[report it].
 
 [#testng8-quick-start]
 === Quick start
 
-==== Before the upgrade: recommended
-
-These steps make the upgrade easier, but TestNG 8 does not require them. Do them while you still use TestNG 7.
-
 . Move to the latest TestNG 7 release and make your build pass. For each release that you skip, read _Possible backward incompatible changes_ in the https://github.com/testng-team/testng/blob/master/CHANGELOG.md[changelog]. This guide covers only the changes after 7.13.0.
-. Replace calls to deprecated TestNG APIs. TestNG 8 link:migrating_to_testng_8_reference.html#testng8-api-removed[removes some of them].
-. Replace the TestNG assertions with a dedicated library, such as <<testng8-asserts,AssertJ>>. You can also do this after the upgrade.
-
-==== The upgrade: required
-
-. Run the tests on <<testng8-java,Java 21 or later>>.
-. Add the <<testng8-prerelease,snapshot repository>> to your build. You need it until the release of TestNG 8.0.0.
-. Change the version of TestNG to `{testng8-version}`.
-. Add the <<testng8-artifacts,artifacts>> that your project needs. For example, tests that still use `org.testng.Assert` need `testng-asserts`.
+. Run the build and the tests on <<testng8-java,Java 21 or later>>, still with TestNG 7.
+. Upgrade your project. Choose one of these solutions:
+** *Recommended:* run the <<testng8-openrewrite,OpenRewrite recipe>>.
+** Make the <<testng8-by-hand,changes by hand>>.
 . Run the tests, and compare the number of tests with the number before the upgrade. A test that no longer runs does not make a build fail.
 
+[#testng8-openrewrite]
+=== Upgrade with OpenRewrite (recommended)
+
+https://docs.openrewrite.org/[OpenRewrite] is a tool that changes source code and build files. TestNG 8 comes with a recipe for it, in the artifact `org.testng:testng-rewrite`. The recipe does these changes:
+
+* It changes the version of TestNG, and adds the artifacts that your project needs.
+* It moves the TestNG assertions to <<testng8-asserts,AssertJ>>.
+* It replaces the link:migrating_to_testng_8_reference.html#testng8-api[removed and deprecated APIs] that have an equivalent.
+
+The recipe does not change the Java version of your project. First https://github.com/testng-team/testng/blob/master/testng-rewrite/README.md#move-the-build-to-java-21[move the build to Java 21].
+
+Commit your work before you run the recipe, so that you can review its changes. The https://github.com/testng-team/testng/blob/master/testng-rewrite/README.md[documentation of the recipe] lists its limits.
+
+NOTE: The recipe of TestNG has the Apache 2.0 license. To move the assertions to AssertJ, it runs a recipe of OpenRewrite that is not under an open source license. That recipe has the https://docs.moderne.io/licensing/moderne-source-available-license[Moderne Source Available License], which limits what you can do with it. OpenRewrite downloads it when you run the upgrade. Read the license first. Your project does not depend on these recipes after the upgrade.
+
+==== With Maven
+
+This command needs no change in your `pom.xml`:
+
+[source,shell,subs="attributes+"]
+----
+mvn org.openrewrite.maven:rewrite-maven-plugin:6.46.1:run \
+  -Drewrite.recipeArtifactCoordinates=org.testng:testng-rewrite:{testng8-version} \
+  -Drewrite.activeRecipes=org.testng.rewrite.MigrateToTestNG8
+----
+
+==== With Gradle
+
+. Add the plugin and the recipe to the `build.gradle.kts` of the root project:
++
+[source,kotlin,subs="attributes+"]
+----
+plugins {
+    id("org.openrewrite.rewrite") version "7.39.0"
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    rewrite("org.testng:testng-rewrite:{testng8-version}")
+}
+
+rewrite {
+    activeRecipe("org.testng.rewrite.MigrateToTestNG8")
+}
+----
+. Run the recipe:
++
+[source,shell]
+----
+./gradlew rewriteRun --no-parallel
+----
+. Remove the plugin and the recipe from your build after the upgrade. Also remove `repositories` if you added it.
+
+If Gradle runs out of memory, set `org.gradle.jvmargs=-Xmx3g` in `gradle.properties`.
+
+==== After the recipe
+
+. Read the changes. If the version of TestNG is still the old one, look for `Failed to download` in the output, and run the recipe again. Maven Central can refuse a download when it gets too many requests.
+. Search for `TODO TestNG 8` in your code. The recipe adds this comment where TestNG 8 has no direct replacement. The link:migrating_to_testng_8_reference.html#testng8-api[API reference] explains these cases.
+. Run your tests. An assertion on an iterator, or on collections of different types, can become stricter with AssertJ and fail. Correct these assertions by hand.
+. Read the sections of this guide that <<testng8-applies,apply to your project>>. The recipe does not change a command line, for example.
+
+The recipe also adds `testng-asserts` if a library that you use calls the TestNG assertions. If your tests still fail with `NoClassDefFoundError: org/testng/Assert`, <<testng8-asserts-transition,add the artifact>> yourself. The recipe cannot find a library that it cannot download, or whose POM does not name TestNG.
+
+The recipe does not change your `javax.inject` imports. If you move to <<testng8-guice,Guice 7>>, also run the recipe `org.testng.rewrite.MigrateGuiceInjectToJakarta`.
+
+[#testng8-by-hand]
+=== Upgrade by hand
+
+. Replace calls to deprecated TestNG APIs. TestNG 8 link:migrating_to_testng_8_reference.html#testng8-api-removed[removes some of them].
+. Change the version of TestNG to `{testng8-version}`.
+. Add the <<testng8-artifacts,artifacts>> that your project needs. For example, tests that still use `org.testng.Assert` need `testng-asserts`.
+. Replace the TestNG assertions with a dedicated library, such as <<testng8-asserts,AssertJ>>. We recommend this step, but TestNG 8 does not require it.
+
+[#testng8-applies]
 === What applies to your project
 
 [cols="3,4",options="header"]
@@ -46,7 +119,7 @@ These steps make the upgrade easier, but TestNG 8 does not require them. Do them
 |<<testng8-asserts,Add `testng-asserts`, or move to AssertJ (recommended)>>
 
 |Starts TestNG with `java org.testng.TestNG`, or uses `@file` arguments
-|<<testng8-cli,Add `testng-cli` and change the main class>>
+|<<testng8-cli,Add `testng-cli-jcommander` and change the main class>>
 
 |Uses JCommander in its own code
 |<<testng8-jcommander,Declare JCommander and check its version>>
@@ -112,41 +185,6 @@ tasks.compileJava { options.release = 17 }
 
 With this setup, the tests do not run on Java 17 itself.
 
-[#testng8-prerelease]
-=== Snapshot repository
-
-The project publishes a snapshot of the `master` branch after each change. Until the release of TestNG 8.0.0, add this repository to your build.
-
-For Maven, in `pom.xml`:
-
-[source,xml]
-----
-<repositories>
-  <repository>
-    <id>central-snapshots</id>
-    <url>https://central.sonatype.com/repository/maven-snapshots/</url>
-    <releases><enabled>false</enabled></releases>
-    <snapshots><enabled>true</enabled></snapshots>
-  </repository>
-</repositories>
-----
-
-For Gradle, in `build.gradle.kts`:
-
-[source,kotlin]
-----
-repositories {
-    mavenCentral()
-    maven("https://central.sonatype.com/repository/maven-snapshots/") {
-        mavenContent { snapshotsOnly() }
-    }
-}
-----
-
-If the build reports that it cannot find `{testng8-version}`, check that it reads this repository. A company mirror can hide it.
-
-A snapshot can change every day. Follow https://github.com/testng-team/testng/issues/3479[issue #3479] for updates on the pre-releases. When you report a problem, please give the versions of TestNG, Java and your build tool. Also say if the same project works with the latest TestNG 7.
-
 [#testng8-artifacts]
 === Version and artifacts
 
@@ -164,9 +202,13 @@ TestNG 8 moves some features from `testng.jar` to separate artifacts. Every proj
 |The deprecated assertions: `Assert`, `SoftAssert`, `AssertJUnit` and `FileAssert`. Use it only for the transition. It has its own version number.
 |AssertJ
 
+|`org.testng:testng-cli-jcommander`
+|The command line and the suite converter. It has its own version number.
+|`testng-cli`, JCommander 3
+
 |`org.testng:testng-cli`
-|The command line and the suite converter
-|JCommander 3
+|The options of the command line, without a parser. Use it alone only to write your own command line.
+|None
 
 |`org.testng:testng-yaml`
 |YAML suite files
@@ -177,13 +219,11 @@ TestNG 8 moves some features from `testng.jar` to separate artifacts. Every proj
 |None. TestNG does not include a script engine.
 
 |`org.testng:testng-bom`
-|A bill of materials (BOM), which sets the versions of these artifacts
+|A bill of materials (BOM), which sets the versions of these artifacts, except `testng-cli-jcommander`
 |None
 |===
 
 `org.testng:testng` no longer depends on AssertJ or JCommander. If your code uses one of them, declare it in your build.
-
-These examples use the <<testng8-prerelease,snapshot repository>>.
 
 ==== Maven
 
@@ -223,20 +263,20 @@ dependencies {
 [#testng8-build-tools]
 === Build tools
 
-Maven Surefire and Gradle do not need `testng-cli`.
+Maven Surefire and Gradle do not need `testng-cli-jcommander`.
 
-We checked the versions in this table on 2026-12-26, on Java 21. TestNG was the snapshot of 2026-12-25 (commit https://github.com/testng-team/testng/commit/67a08b5[`67a08b5`]). Each check ran a small project. The table shows what we checked, and it does not guarantee that every configuration of these tools works.
+We checked the versions in this table on 2026-12-29, on Java 21, with TestNG 8.0.0-beta2 from Maven Central. Each check ran a small project. The table shows what we checked, and it does not guarantee that every configuration of these tools works.
 
 [cols="2,3,4",options="header"]
 |===
 |Tool |Checks that passed |Known limitations
 
 |Maven Surefire 3.5.6
-|Test classes, an XML suite and a YAML suite
+|Test classes, an XML suite, a YAML suite, and test methods in parallel
 |None found in these checks
 
 |Maven Surefire 3.7.0
-|Test classes
+|Test classes, and test methods in parallel
 |Surefire refuses the `suiteXmlFiles` parameter, with every version of TestNG. Since 3.6.0, it runs TestNG through the JUnit Platform. To keep your suite files, stay on Surefire 3.5.
 
 |Maven Surefire 2.22.2
@@ -275,7 +315,7 @@ AssertJUnit.assertEquals("Ada", user.getName()); // the expected value is first
 assertThat(user.getName()).isEqualTo("Ada");
 ----
 
-An https://docs.openrewrite.org/[OpenRewrite] recipe changes the calls to `Assert` and `SoftAssert` for you. Run it while your tests still compile with the old assertions, on TestNG 7 or with `testng-asserts` {testng-asserts1-version}:
+The <<testng8-openrewrite,TestNG 8 recipe>> does this change with the rest of the upgrade. You can also run only the AssertJ recipe of https://docs.openrewrite.org/[OpenRewrite]. It changes the calls to `Assert` and `SoftAssert`. Run it while your tests still compile with the old assertions, on TestNG 7 or with `testng-asserts` {testng-asserts1-version}:
 
 . Add `org.assertj:assertj-core` to your test dependencies.
 . Run the recipe. With Maven, this command needs no change in your `pom.xml`:
@@ -347,7 +387,25 @@ The https://github.com/testng-team/testng-asserts#migration[`testng-asserts` mig
 [#testng8-cli]
 === Command line
 
-Add `org.testng:testng-cli` and its dependencies to the class path, and change the main class. The options and the exit codes do not change.
+NOTE: You need this section only if you start TestNG yourself, for example with `java`. Maven Surefire and Gradle do not use the command line of TestNG.
+
+Add `org.testng:testng-cli-jcommander` and its dependencies to the class path, and change the main class. The options do not change.
+
+NOTE: `testng-cli-jcommander` is not released yet. Until its first release, use its snapshot: add the <<testng8-prerelease,snapshot repository>> to your build. The snapshot works with TestNG `{testng8-version}`, and it can change every day.
+
+[source,xml,subs="attributes+"]
+----
+<dependency>
+  <groupId>org.testng</groupId>
+  <artifactId>testng-cli-jcommander</artifactId>
+  <version>{testng-cli-jcommander-version}</version>
+  <scope>test</scope>
+</dependency>
+----
+
+This artifact has its own version, which `testng-bom` does not set. It comes from the project https://github.com/testng-team/testng-cli-jcommander[testng-cli-jcommander]. The OpenRewrite recipe does not add it: it writes a `TODO TestNG 8` comment above the imports that need it.
+
+If you used TestNG 8.0.0-beta1, `testng-cli` had these classes. Replace it with `testng-cli-jcommander`, and do not mix the two versions on one class path.
 
 [source,shell]
 ----
@@ -359,20 +417,22 @@ java -cp "$CLASSPATH" org.testng.cli.jcommander.JCommanderCliRunner testng.xml
 
 If Java reports `Main method not found in class org.testng.TestNG`, your command still uses the old main class. Replace it with `org.testng.cli.jcommander.JCommanderCliRunner`.
 
-The converter between XML and YAML is now `org.testng.cli.jcommander.Converter`. It needs `testng-cli` and `testng-yaml`.
+The new command line refuses an argument that starts with `-` and is not an option. TestNG 7 took it for a suite file. If the name of a suite file starts with `-`, write it after `--`, as in `-verbose 2 -- -suite.xml`.
+
+The converter between XML and YAML is now `org.testng.cli.jcommander.Converter`. It needs `testng-cli-jcommander` and `testng-yaml`. It refuses unknown options too, and exits with 1 when the command line is not valid. Start it in a process of its own, because it ends the JVM.
 
 [#testng8-jcommander]
 ==== JCommander 2 and JCommander 3
 
-`testng-cli` brings JCommander 3. JCommander 2 has the same package and the same Maven coordinates, so a class path has only one of them.
+`testng-cli-jcommander` brings JCommander 3. JCommander 2 has the same package and the same Maven coordinates, so a class path has only one of them.
 
 If your own code uses JCommander:
 
 . Declare `org.jcommander:jcommander` in your build. `org.testng:testng` no longer brings it.
-. If you also use `testng-cli`, use JCommander 3, and check that your code works with it. JCommander 3 has new rules for argument files, which can also change your own commands.
+. If you also use `testng-cli-jcommander`, use JCommander 3, and check that your code works with it. JCommander 3 has new rules for argument files, which can also change your own commands.
 . Check the version that your build selects, with `mvn dependency:tree` or `gradle dependencies`.
 
-If your code must stay on JCommander 2, run TestNG from Maven, Gradle or the Java API. They do not need `testng-cli`.
+If your code must stay on JCommander 2, run TestNG from Maven, Gradle or the Java API. They do not need `testng-cli-jcommander`.
 
 ==== Argument files
 
@@ -424,7 +484,7 @@ This applies to a suite that has a `<script>` tag in `<method-selectors>`.
 
 WARNING: Scripts do not run in a sandbox. Turn them on only for suites that you trust.
 
-If your launcher has several class loaders, the one that loads TestNG must also find `testng-script`. On the module path, add the modules `java.scripting` and `org.testng.script`, for example with `--add-modules java.scripting,org.testng.script`.
+If your launcher has several class loaders, the one that loads TestNG must also find `testng-script`. On the module path, you need no `--add-modules` option: TestNG finds `testng-script` and your script engine there.
 
 If the run stops with an error that names `org.testng:testng-script`, the artifact is not on the class path. Add it.
 
@@ -483,7 +543,14 @@ open module com.example.tests {
 }
 ----
 
-`jlink` accepts `testng.jar`. It refuses `testng-cli`, `testng-yaml` and `testng-script`, which are still automatic modules.
+`testng-cli`, `testng-yaml` and `testng-script` are explicit modules too: `org.testng.cli`, `org.testng.yaml` and `org.testng.script`. TestNG finds the last two on the module path, without `--add-modules`.
+
+`testng-cli-jcommander` is still an automatic module, which cannot say that it needs `testng-cli`:
+
+* If you start its command line on the module path, add the option `--add-modules org.testng.cli`.
+* If your module requires `org.testng.cli.jcommander`, add `requires org.testng.cli` too.
+
+`jlink` accepts `testng`, `testng-cli`, `testng-yaml` and `testng-script`. It refuses every automatic module, such as `testng-cli-jcommander` and BeanShell.
 
 [#testng8-more]
 === More details
@@ -493,3 +560,38 @@ The link:migrating_to_testng_8_reference.html[TestNG 8 migration reference] is a
 * link:migrating_to_testng_8_reference.html#testng8-api[Java API]: the removed and the deprecated APIs with their replacements, and the internal packages that moved.
 * link:migrating_to_testng_8_reference.html#testng8-osgi[OSGi]: the bundles to install.
 * link:migrating_to_testng_8_reference.html#testng8-otr[Open Test Reporting]: an experimental report.
+
+[#testng8-prerelease]
+=== Trying the latest snapshot
+
+The project publishes a snapshot of the `master` branch after each change. You need a snapshot of TestNG only to try a change that is not in `{testng8-version}` yet. Add this repository to your build, and use the version `{testng8-snapshot-version}`. The snapshot of <<testng8-cli,`testng-cli-jcommander`>> is in the same repository.
+
+For Maven, in `pom.xml`:
+
+[source,xml]
+----
+<repositories>
+  <repository>
+    <id>central-snapshots</id>
+    <url>https://central.sonatype.com/repository/maven-snapshots/</url>
+    <releases><enabled>false</enabled></releases>
+    <snapshots><enabled>true</enabled></snapshots>
+  </repository>
+</repositories>
+----
+
+For Gradle, in `build.gradle.kts`:
+
+[source,kotlin]
+----
+repositories {
+    mavenCentral()
+    maven("https://central.sonatype.com/repository/maven-snapshots/") {
+        mavenContent { snapshotsOnly() }
+    }
+}
+----
+
+If the build reports that it cannot find `{testng8-snapshot-version}`, check that it reads this repository. A company mirror can hide it.
+
+A snapshot can change every day. Follow https://github.com/testng-team/testng/issues/3479[issue #3479] for updates on the pre-releases. When you report a problem, please give the versions of TestNG, Java and your build tool. Also say if the same project works with the latest TestNG 7.

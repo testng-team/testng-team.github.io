@@ -1,0 +1,206 @@
+[#assertions]
+=== Assertions
+
+An assertion compares a result with the value that you expect. When the comparison fails, the assertion throws an `AssertionError`, and TestNG marks the test method as failed. TestNG accepts the assertions of any library that does this.
+
+[#assertions-recommended]
+==== Recommended: a dedicated assertion library
+
+Use a dedicated assertion library, such as https://assertj.github.io/doc/[AssertJ]. Add `org.assertj:assertj-core` to your test dependencies, and call it from your test methods:
+
+[source,java]
+----
+import static org.assertj.core.api.Assertions.assertThat;
+
+import org.testng.annotations.Test;
+
+public class UserTest {
+
+  @Test
+  public void nameIsAda() {
+    assertThat(new User("Ada", true).getName()).isEqualTo("Ada");
+  }
+}
+----
+
+This assertion stops the test method when it fails. To check several values and report all the failures together, use the soft assertions of AssertJ:
+
+[source,java]
+----
+import org.assertj.core.api.SoftAssertions;
+
+@Test
+public void user() {
+  User user = new User("Ada", true);
+
+  SoftAssertions.assertSoftly(softly -> {
+    softly.assertThat(user.getName()).isEqualTo("Ada");
+    softly.assertThat(user.isActive()).isTrue();
+  });
+}
+----
+
+If your tests use the TestNG assertions, read xref:migrating_to_testng_8.adoc#testng8-assertj[Moving to AssertJ]. You can move while you stay on TestNG 7.
+
+[#assertions-legacy]
+==== Legacy TestNG assertions: compatibility reference
+
+WARNING: The TestNG assertion library is now deprecated. Do not use it in new tests. This reference is only for the tests that already use it.
+
+[#assertions-dependency]
+===== Where the TestNG assertions are
+
+[cols="1,3",options="header"]
+|===
+|TestNG version |Dependency
+
+|7
+|None. The assertions are in `org.testng:testng`.
+
+|8
+|`org.testng:testng-asserts`, version 1.0.1. The imports are the same as in TestNG 7. The xref:migrating_to_testng_8.adoc#testng8-asserts-transition[migration guide] shows how to add it with Maven and Gradle.
+|===
+
+`testng-asserts` has its own version number and its own https://github.com/testng-team/testng-asserts[repository]. It has these classes:
+
+[cols="2,3",options="header"]
+|===
+|Class |Use
+
+|`org.testng.Assert`
+|Hard assertions, as static methods. The actual value comes first: `assertEquals(actual, expected)`.
+
+|`org.testng.AssertJUnit`
+|The same idea, with the argument order of JUnit 4: `assertEquals(expected, actual)`.
+
+|`org.testng.FileAssert`
+|Assertions on files and directories.
+
+|`org.testng.asserts.SoftAssert`
+|<<assertions-soft,Soft assertions>>.
+
+|`org.testng.asserts.Assertion`
+|Hard assertions with <<assertions-lifecycle,callbacks>>, as instance methods.
+
+|`org.testng.asserts.LoggingAssert`
+|An `Assertion` that <<assertions-logging,records the messages>>.
+|===
+
+[#assertions-hard]
+===== Hard assertions
+
+A hard assertion stops the test method at the first failure. The lines after it do not run:
+
+[source,java]
+----
+@Test
+public void user() {
+  Assert.assertEquals(user.getName(), "Ada", "name"); // fails and throws an AssertionError
+  Assert.assertTrue(user.isActive(), "active");       // does not run
+}
+----
+
+[#assertions-soft]
+===== Soft assertions
+
+A soft assertion records the failure, and the test method continues. `assertAll()` then throws one `AssertionError` that lists all the failures:
+
+[source,java]
+----
+import org.testng.annotations.Test;
+import org.testng.asserts.SoftAssert;
+
+public class UserTest {
+
+  @Test
+  public void user() {
+    User user = new User("Ada", false);
+    SoftAssert softly = new SoftAssert();
+
+    softly.assertEquals(user.getName(), "Bob", "name"); // fails, and the test continues
+    softly.assertTrue(user.isActive(), "active");       // runs, and fails too
+
+    softly.assertAll();
+  }
+}
+----
+
+The error has both failures:
+
+[source,text]
+----
+java.lang.AssertionError: The following asserts failed:
+	name expected [Bob] but found [Ada],
+	[active]
+Expecting value to be true but was false
+----
+
+`assertAll(String)` replaces the first line with your own text.
+
+Follow these rules:
+
+* *Always call `assertAll()` at the end of the test method.* Without this call, the test passes, even if assertions failed.
+* *Create a new `SoftAssert` in each test method.* `assertAll()` does not clear the failures. If two test methods share an instance, the second one also reports the failures of the first one.
+* *Use a hard assertion for a condition that the next lines need.* If another exception, such as a `NullPointerException`, stops the method before `assertAll()`, the report shows only that exception.
+
+[#assertions-lifecycle]
+===== Assertion callbacks
+
+`Assertion` calls a method before and after each assertion. To add your own behavior, extend the class and override these methods. The interface `IAssertLifecycle` declares them.
+
+[cols="2,3",options="header"]
+|===
+|Method |When it runs
+
+|`onBeforeAssert(IAssert<?>)`
+|Before the assertion
+
+|`executeAssert(IAssert<?>)`
+|To run the assertion. The default implementation calls `doAssert()` on its parameter. `SoftAssert` does not call this method.
+
+|`onAssertSuccess(IAssert<?>)`
+|After an assertion that passes
+
+|`onAssertFailure(IAssert<?>, AssertionError)`
+|After an assertion that fails, before the error reaches the test method. `SoftAssert` records the error after this method.
+
+|`onAfterAssert(IAssert<?>)`
+|At the end, after a success and after a failure
+|===
+
+The parameter `IAssert` describes the assertion: `getActual()`, `getExpected()` and `getMessage()`. The message is `null` when the assertion has none.
+
+This example prints each failure at the moment that it happens:
+
+[source,java]
+----
+import org.testng.asserts.IAssert;
+import org.testng.asserts.SoftAssert;
+
+public class PrintingSoftAssert extends SoftAssert {
+
+  @Override
+  public void onAssertFailure(IAssert<?> assertCommand, AssertionError ex) {
+    System.err.println("Failed: " + assertCommand.getMessage()
+        + ", expected " + assertCommand.getExpected()
+        + ", found " + assertCommand.getActual());
+  }
+}
+----
+
+The callbacks run only for the methods of an `Assertion` object. The static methods of `Assert` do not call them.
+
+[#assertions-logging]
+===== Recording the messages
+
+`LoggingAssert` is an `Assertion` that keeps the message of each assertion that runs, also when it passes. Its assertions are hard assertions.
+
+[source,java]
+----
+LoggingAssert logging = new LoggingAssert();
+logging.assertTrue(user.isActive(), "active");
+logging.assertEquals(user.getName(), "Ada", "name");
+System.out.println(logging.getMessages()); // [Test:active, Test:name]
+----
+
+An assertion without a message gives `Test:null`.
