@@ -58,6 +58,65 @@ tng.setXmlSuites(suites);
 tng.run();
 ----
 
+==== Start TestNG from an IDE or a build tool
+
+A tool that has its own launch arguments and its own report format does not need the command line of TestNG. Configure a `TestNG` object with its public methods. You need only the `org.testng:testng` artifact: no command line artifact, and no JCommander. This works with TestNG 7.13.0 and later.
+
+[source, java]
+
+----
+TestNG testng = new TestNG(false); // no default reports
+testng.addListener(new MyResultListener());
+testng.setTestSuites(List.of("testng.xml"));
+testng.setGroups("fast");
+try {
+  testng.run();
+} catch (TestNGException e) {
+  // TestNG cannot run the suite, for example because a file is missing
+}
+int status = testng.getStatus();
+----
+
+`run()` does not end the JVM.
+
+[cols="1,1"]
+|===
+|What you want |What you call
+
+|Run classes
+|`setTestClasses`
+
+|Run methods, by their full names
+|`setCommandLineMethods`. It adds a suite with these methods, and does not filter the other suites. To filter a suite, use an `IAlterSuiteListener`
+
+|Run suite files
+|`setTestSuites`
+
+|Run suites that you build in memory
+|`setXmlSuites`
+
+|Select groups
+|`setGroups` and `setExcludedGroups`
+
+|Change the suites after TestNG reads the files, for example to keep one invocation of a method with `XmlInclude`
+|`addListener`, with an `IAlterSuiteListener`
+
+|Add your listeners, or the ones of the user
+|`addListener` for an object, `setListenerClasses` for classes
+
+|Set the threads and the failure policy
+|`setParallel`, `setThreadCount` and `setConfigFailurePolicy`. The first two do not change the suites that you give to `setXmlSuites`: set the values on each `XmlSuite`
+
+|Write the default reports
+|`setUseDefaultListeners` and `setOutputDirectory`
+|===
+
+Do not use `CommandLineArgs` or `TestNG.configure`. They are deprecated, and TestNG 9.0 removes them.
+
+If your tool must accept the command line options of TestNG, add `org.testng:testng-cli` with TestNG 8. In TestNG 7.13.0, `testng.jar` has these classes. Fill a `CliOptions` object with your own parser, then call `CliConfigurer.validate` and `CliConfigurer.configure` with your `TestNG` object. These methods do not run the tests.
+
+With TestNG 8.0.0-beta2 and later, `org.testng.xml.SuiteFileReader.read(file, false)` reads a suite file without running it and without loading the classes that it names. It also reads YAML files when `org.testng:testng-yaml` is in the class path.
+
 Please see the {javadocs-base-url}/org/testng/package-summary.html[JavaDocs] for the entire API.
 
 

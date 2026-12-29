@@ -1,24 +1,83 @@
 === JUnit tests
 
-TestNG can run JUnit 3 and JUnit 4 tests.  All you need to do is put the JUnit jar file on the classpath, specify your JUnit test classes in the `testng.classNames` property and set the `testng.junit` property to true:
+TestNG no longer runs JUnit tests. TestNG 7.10.0 removed this feature.
 
-[source, xml]
+WARNING: If a suite file still has `junit="true"`, TestNG prints a message and runs no test. The run does not fail. Check the number of tests that ran.
 
+To run JUnit tests and TestNG tests in the same build, use the JUnit Platform with the https://github.com/junit-team/testng-engine[TestNG engine], which the JUnit team maintains. Each test keeps its own framework.
+
+==== Limits of the TestNG engine
+
+The engine runs test classes. It does not replace a suite file that mixes JUnit and TestNG:
+
+* *It does not support `testng.xml` files.* In our check, Surefire ignored `suiteXmlFiles` without an error, and ran all the test classes. To keep your suite files, run the TestNG tests and the JUnit tests separately. For example, put them in two Maven modules, and use the engine in neither of them.
+* *It runs TestNG several times.* TestNG first runs in dry-run mode to find the tests, and then runs them. Your TestNG listeners receive the events of all these runs. In our check, a listener received the events two times in dry-run mode, and one time in the real run.
+
+Read the https://github.com/junit-team/testng-engine#limitations[full list of limits] before you choose this solution.
+
+==== Example with Maven
+
+This example runs JUnit 4 tests and TestNG tests:
+
+[source,xml]
 ----
-<test name="Test1" junit="true">
-  <classes>
-    <!-- ... -->
-  </classes>
-</test>
+<dependencyManagement>
+  <dependencies>
+    <dependency>
+      <groupId>org.junit</groupId>
+      <artifactId>junit-bom</artifactId>
+      <version>5.13.4</version>
+      <type>pom</type>
+      <scope>import</scope>
+    </dependency>
+  </dependencies>
+</dependencyManagement>
+
+<dependencies>
+  <!-- Keep your dependencies on TestNG and on JUnit 4, and add these. -->
+  <dependency>
+    <groupId>org.junit.support</groupId>
+    <artifactId>testng-engine</artifactId>
+    <version>1.1.0</version>
+    <scope>test</scope>
+  </dependency>
+  <dependency>
+    <groupId>org.junit.vintage</groupId>
+    <artifactId>junit-vintage-engine</artifactId>
+    <scope>test</scope>
+  </dependency>
+</dependencies>
+
+<build>
+  <plugins>
+    <plugin>
+      <groupId>org.apache.maven.plugins</groupId>
+      <artifactId>maven-surefire-plugin</artifactId>
+      <version>3.5.6</version>
+    </plugin>
+  </plugins>
+</build>
 ----
 
-The behavior of TestNG in this case is similar to JUnit depending on the JUnit version found on the class path:
+Surefire must use its JUnit Platform provider. With this configuration, version 3.5.6 selects it. Two cases run only a part of the tests, and the build still passes:
 
-* JUnit 3:
-** All methods starting with test* in your classes will be run
-** If there is a method `setUp()` on your test class, it will be invoked before every test method
-** If there is a method `tearDown()` on your test class, it will be invoked before after every test method
-** If your test class contains a method `suite()`, all the tests returned by this method will be invoked
-* JUnit 4:
-** TestNG will use the `org.junit.runner.JUnitCore` runner to run your tests
+* An older version of Surefire. Version 2.22.2 ran only the TestNG tests in our check.
+* A dependency of the plugin on another provider, such as `surefire-testng`. Remove it.
 
+To check your build, run `mvn test`. The output must have one line for each test class of both frameworks:
+
+[source,text]
+----
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.034 s -- in x.NTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.035 s -- in x.JTest
+----
+
+For JUnit 5 tests, use `org.junit.jupiter:junit-jupiter` instead of `junit-vintage-engine`.
+
+==== With Gradle
+
+Use `useJUnitPlatform()` in the test task. The https://github.com/junit-team/testng-engine#usage[documentation of the engine] shows how. We have not tried it.
+
+==== Moving to TestNG
+
+To move JUnit tests to TestNG, see xref:migrating_from_junit.adoc[Migrating from JUnit].

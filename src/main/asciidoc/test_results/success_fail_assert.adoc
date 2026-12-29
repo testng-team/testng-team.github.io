@@ -16,16 +16,4 @@ public void verifyLastName() {
 }
 ----
 
-TestNG also include JUnit's Assert class, which lets you perform assertions on complex objects:
-
-[source, java]
-
-----
-import static org.testng.AssertJUnit.*;
-//...
-@Test
-public void verify() {
-  assertEquals("Beust", m_lastName);
-}
-----
-Note that the above code use a static import in order to be able to use the `assertEquals` method without having to prefix it by its class.
+To compare complex objects and get a clear failure message, use an assertion library. See xref:assertions.adoc#assertions[Assertions].
